@@ -1,0 +1,9 @@
+ProductID,SuggestedProductID,Score,ProductName,CategoryName,SuggestedProductName,SuggestedCategoryName
+1,3,0.06799684956681544,Pirinç 1 kg,Bakliyat,Süt 1 L,Süt Ürünleri
+1,4,0.005250721974271462,Pirinç 1 kg,Bakliyat,Yumurta 10 adet,Kahvaltılık
+2,3,0.06799684956681544,Pirinç 2 kg,Bakliyat,Süt 1 L,Süt Ürünleri
+2,4,0.005250721974271462,Pirinç 2 kg,Bakliyat,Yumurta 10 adet,Kahvaltılık
+3,4,0.0087059479036077445,Süt 1 L,Süt Ürünleri,Yumurta 10 adet,Kahvaltılık
+3,1,0.0012025816037516831,Süt 1 L,Süt Ürünleri,Pirinç 1 kg,Bakliyat
+4,3,0.10970044465246899,Yumurta 10 adet,Kahvaltılık,Süt 1 L,Süt Ürünleri
+4,1,0.0011701380762930026,Yumurta 10 adet,Kahvaltılık,Pirinç 1 kg,Bakliyat
