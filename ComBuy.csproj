@@ -59,7 +59,7 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="Program.cs" />
+<Compile Include="Program.cs" />
     <Compile Include="Recommendations\ProductRecommendationsControl.cs">
       <SubType>UserControl</SubType>
     </Compile>

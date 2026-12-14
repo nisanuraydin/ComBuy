@@ -22,6 +22,7 @@ namespace ComBuy
         private Panel _pageHost;
         private Label _pageTitle;
         private Label _pageSubtitle;
+        private Button _backButton;
         private Button _activeNavButton;
         private Form _activeChildForm;
         private PictureBox _brandLogoPictureBox;
@@ -31,6 +32,7 @@ namespace ComBuy
             new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Func<Form>> _pageFactories =
             new Dictionary<string, Func<Form>>(StringComparer.OrdinalIgnoreCase);
+        private readonly Stack<string> _navigationHistory = new Stack<string>();
 
         public MainForm()
         {
@@ -218,13 +220,33 @@ namespace ComBuy
                 Dock = DockStyle.Fill,
                 BackColor = Color.White,
                 Padding = new Padding(32, 17, 28, 14),
-                ColumnCount = 2,
+                ColumnCount = 3,
                 RowCount = 1,
                 Margin = Padding.Empty
             };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 86F));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F));
             header.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            _backButton = new Button
+            {
+                Text = "← Geri",
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 14, 12, 14),
+                BackColor = Color.FromArgb(242, 244, 247),
+                ForeColor = _navColor,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat,
+                UseVisualStyleBackColor = false,
+                Cursor = Cursors.Hand,
+                Enabled = false
+            };
+            _backButton.FlatAppearance.BorderSize = 0;
+            _backButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(218, 246, 240);
+            _backButton.Click += (sender, args) => GoBack();
+            header.Controls.Add(_backButton, 0, 0);
+
             var titleStack = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
             _pageTitle = new Label
             {
@@ -246,7 +268,7 @@ namespace ComBuy
             };
             titleStack.Controls.Add(_pageSubtitle);
             titleStack.Controls.Add(_pageTitle);
-            header.Controls.Add(titleStack, 0, 0);
+            header.Controls.Add(titleStack, 1, 0);
             var readyBadge = new RoundedPanel
             {
                 Dock = DockStyle.Fill,
@@ -264,7 +286,7 @@ namespace ComBuy
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 BackColor = Color.Transparent
             });
-            header.Controls.Add(readyBadge, 1, 0);
+            header.Controls.Add(readyBadge, 2, 0);
             header.Paint += (sender, args) =>
             {
                 using (var pen = new Pen(Color.FromArgb(220, _outlineColor)))
@@ -364,8 +386,14 @@ namespace ComBuy
             }
         }
 
-        private void Navigate(Button button, string title, string subtitle, string placeholder)
+        private void Navigate(Button button, string title, string subtitle, string placeholder, bool recordHistory = true)
         {
+            if (recordHistory && !string.IsNullOrEmpty(_currentPageKey) &&
+                !string.Equals(_currentPageKey, title, StringComparison.OrdinalIgnoreCase))
+            {
+                _navigationHistory.Push(_currentPageKey);
+            }
+
             if (_activeNavButton != null)
             {
                 _activeNavButton.BackColor = _navColor;
@@ -378,6 +406,7 @@ namespace ComBuy
             _currentPageKey = title;
             _pageTitle.Text = title;
             _pageSubtitle.Text = subtitle;
+            UpdateBackButtonState();
 
             if (title == "Genel Bakış")
                 ShowHome();
@@ -385,6 +414,23 @@ namespace ComBuy
                 ShowChildForm(pageFactory());
             else
                 ShowIntegrationPlaceholder(placeholder);
+        }
+
+        private void GoBack()
+        {
+            if (_navigationHistory.Count == 0)
+                return;
+
+            var previousPage = _navigationHistory.Pop();
+            var button = _navigationButtons[previousPage];
+            var placeholder = previousPage == "Genel Bakış" ? "Özet ekranı" : previousPage + " ekranı";
+            Navigate(button, previousPage, GetNavigationSubtitle(previousPage), placeholder, false);
+        }
+
+        private void UpdateBackButtonState()
+        {
+            if (_backButton != null)
+                _backButton.Enabled = _navigationHistory.Count > 0;
         }
 
         private void SetActiveButton(Button button)
@@ -397,6 +443,8 @@ namespace ComBuy
 
         private void ShowHome()
         {
+            _currentPageKey = "Genel Bakış";
+            UpdateBackButtonState();
             _pageTitle.Text = "Genel Bakış";
             _pageSubtitle.Text = "Fiyatları karşılaştır, alışverişini daha kolay yönet.";
             ClearPageHost();
@@ -646,13 +694,13 @@ namespace ComBuy
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             EventHandler openPage = (sender, args) => Navigate(_navigationButtons[navigationTitle], navigationTitle, GetNavigationSubtitle(navigationTitle), navigationTitle + " ekranı");
-            BindCardAction(card, openPage);
             card.Controls.Add(heading);
             card.Controls.Add(detail);
             card.Controls.Add(separator);
             card.Controls.Add(openLabel);
             card.Controls.Add(numberBadge);
             card.Controls.Add(iconTile);
+            BindCardAction(card, openPage);
             return card;
         }
 
