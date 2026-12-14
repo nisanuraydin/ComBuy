@@ -15,6 +15,7 @@ namespace ComBuy
         public Form1()
         {
             InitializeComponent();
+            Controls.Add(new Recommendations.ProductRecommendationsControl { Dock = DockStyle.Fill });
         }
     }
 }
