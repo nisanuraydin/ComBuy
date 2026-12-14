@@ -694,13 +694,13 @@ namespace ComBuy
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             EventHandler openPage = (sender, args) => Navigate(_navigationButtons[navigationTitle], navigationTitle, GetNavigationSubtitle(navigationTitle), navigationTitle + " ekranı");
-            BindCardAction(card, openPage);
             card.Controls.Add(heading);
             card.Controls.Add(detail);
             card.Controls.Add(separator);
             card.Controls.Add(openLabel);
             card.Controls.Add(numberBadge);
             card.Controls.Add(iconTile);
+            BindCardAction(card, openPage);
             return card;
         }
 
