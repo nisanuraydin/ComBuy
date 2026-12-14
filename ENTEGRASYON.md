@@ -1,6 +1,6 @@
 # ComBuy ana arayüz ve form entegrasyonu
 
-Ana pencere `ComBuy/MainForm.cs` içindedir. Sol menü, sayfa başlığı ve içerik alanı burada yönetilir. Ana yerleşim `TableLayoutPanel` ile kurulur; menü ve ana sayfa kartları `FlowLayoutPanel` kullanır. Paneller `Dock`, kart metinleri ve içerik alanı `Anchor` ile pencere boyutuna uyum sağlar.
+Ana pencere `MainForm.cs` içindedir. Sol menü, sayfa başlığı ve içerik alanı burada yönetilir. Ana yerleşim `TableLayoutPanel` ile kurulur; menü ve ana sayfa kartları `FlowLayoutPanel` kullanır. Paneller `Dock`, kart metinleri ve içerik alanı `Anchor` ile pencere boyutuna uyum sağlar.
 
 ## Takım formlarını menüye bağlama
 
