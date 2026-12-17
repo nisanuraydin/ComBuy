@@ -79,4 +79,6 @@ HAVING COUNT(*) > 3;
 
 ## WinForms entegrasyonu
 
-`ComBuy.Recommendations.ProductRecommendationsControl` bir `UserControl`’dür. Demo için `Form1` içinde gösterilir. Ana navigasyonda ürün önerilerine ayrılan panele aynı bileşen eklenebilir. Parametresiz kurucu yerel `ComBuyDB` bağlantısını kullanır. Uygulama ortak bir bağlantı dizesi sağlıyorsa `new ProductRecommendationsControl(connectionString)` kullanılabilir.
+`ComBuy.Recommendations.ProductRecommendationsControl` bir `UserControl`’dür ve `Form1` içinde gösterilir. `Form1.cs` içindeki `MainForm` partial bölümü, ana pencere yüklenirken bu formu mevcut `RegisterPage` API’siyle **Ürün Önerileri** menüsüne bağlar. Böylece kayıt işlemi öneri modülünün kendi dosyasında tutulur.
+
+Parametresiz kurucu katalog ekranıyla aynı `Catalog.DatabaseConfig.GetConnectionString()` ayarını kullanır. Önce `COMBUY_CONNECTION_STRING` ortam değişkeni, ardından `App.config` içindeki `ComBuyDB` bağlantısı, son olarak varsayılan LocalDB bağlantısı kullanılır. İstenirse `new ProductRecommendationsControl(connectionString)` ile açık bir bağlantı dizesi verilebilir.
