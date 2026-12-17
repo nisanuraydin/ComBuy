@@ -12,8 +12,6 @@ namespace ComBuy.Recommendations
 {
     public sealed class ProductRecommendationsControl : UserControl
     {
-        private const string LocalDb = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=ComBuyDB;Integrated Security=True;Connect Timeout=5";
-
         private readonly SuggestionStore store;
         private readonly ComboBox productPicker = new ComboBox
         {
@@ -42,7 +40,7 @@ namespace ComBuy.Recommendations
         private bool initialized;
         private bool busy;
 
-        public ProductRecommendationsControl() : this(LocalDb)
+        public ProductRecommendationsControl() : this(Catalog.DatabaseConfig.GetConnectionString())
         {
         }
 
