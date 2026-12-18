@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -169,6 +169,7 @@ namespace ComBuy
 
             AddNavigationButton(navigation, "▦", "Genel Bakış", "Alışverişine genel bakış", "Özet ekranı");
             AddNavigationButton(navigation, "▣", "Ürün ve Marketler", "Kayıtlı ürünleri ve marketleri yönet", "Ürün ve market ekranı");
+            AddNavigationButton(navigation, "◎", "Yakındaki Marketler", "Seçtiğin merkeze yakın marketleri keşfet", "Yakındaki Marketler");
             AddNavigationButton(navigation, "↔", "Fiyat Karşılaştırma", "Market fiyatlarını yan yana gör", "Fiyat karşılaştırma ekranı");
             AddNavigationButton(navigation, "☷", "Alışveriş Listem", "Listeni ve sepetini planla", "Alışveriş listesi ekranı");
             AddNavigationButton(navigation, "✦", "Ürün Önerileri", "Birlikte alınan ürünleri keşfet", "Ürün önerileri ekranı");
@@ -538,7 +539,7 @@ namespace ComBuy
             {
                 Text = "Ürünleri gör  ›",
                 Size = new Size(136, 42),
-                Location = new Point(14, 58),
+                Location = new Point(0, 78),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = Color.White,
                 ForeColor = _navColor,
@@ -549,6 +550,21 @@ namespace ComBuy
             };
             actionButton.FlatAppearance.BorderSize = 0;
             actionButton.Click += (sender, args) => Navigate(_navigationButtons["Ürün ve Marketler"], "Ürün ve Marketler", GetNavigationSubtitle("Ürün ve Marketler"), "Ürün ve market ekranı");
+            actionButton.Width = 158;
+            actionButton.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            var nearby = new Button
+            {
+                Text = "Yakındaki Marketler",
+                Bounds = new Rectangle(0, 24, 158, 42),
+                BackColor = Color.FromArgb(218, 247, 241),
+                ForeColor = _navColor,
+                Font = actionButton.Font,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            nearby.FlatAppearance.BorderSize = 0;
+            nearby.Click += (s, e) => _navigationButtons["Yakındaki Marketler"].PerformClick();
+            actionHost.Controls.Add(nearby);
             actionHost.Controls.Add(actionButton);
             heroLayout.Controls.Add(actionHost, 1, 0);
             hero.Controls.Add(heroLayout);
@@ -791,6 +807,7 @@ namespace ComBuy
             switch (navigationTitle)
             {
                 case "Ürün ve Marketler": return "Kayıtlı ürünleri ve marketleri yönet";
+                case "Yakındaki Marketler": return "Seçtiğin merkeze yakın marketleri keşfet";
                 case "Fiyat Karşılaştırma": return "Market fiyatlarını yan yana gör";
                 case "Alışveriş Listem": return "Listeni ve sepetini planla";
                 case "Ürün Önerileri": return "Birlikte alınan ürünleri keşfet";

@@ -19,6 +19,8 @@ namespace ComBuy
             Application.SetCompatibleTextRenderingDefault(false);
             var mainForm = new MainForm();
             mainForm.RegisterPage("Ürün ve Marketler", () => new UrunMarketForm());
+            mainForm.RegisterPage("Yakındaki Marketler", () => new NearbyMarketsForm());
+            mainForm.RegisterPage("Fiyat Karşılaştırma", () => new Pricing.PriceComparisonForm());
             Application.Run(mainForm);
         }
     }
