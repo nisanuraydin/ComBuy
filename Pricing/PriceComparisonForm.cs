@@ -28,7 +28,7 @@ namespace ComBuy.Pricing
         private List<ProductModel> products = new List<ProductModel>();
         private Dictionary<int, List<MarketOffer>> offers = new Dictionary<int, List<MarketOffer>>();
         private int category;
-        private readonly Label note = new Label { AutoSize=true, ForeColor=Muted, Text="Demo fiyatlar içerir" };
+        private readonly Label note = new Label { AutoSize=true, ForeColor=Muted, Visible=false };
 
         private sealed class SearchBar : TableLayoutPanel
         {
@@ -123,12 +123,12 @@ namespace ComBuy.Pricing
                         products.Add(new ProductModel { ProductName=item.Name ?? item.Barcode, Brand=item.Brands,
                             Barcode=item.Barcode, Unit=unit, PackageSize=size, CategoryName="Open Food Facts" });
                     }
-                    note.Text="Demo fiyatlar içerir";
+                    note.Visible=false;
                 }
                 catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException ||
                     ex is System.Runtime.Serialization.SerializationException)
                 {
-                    note.Text="API listesi okunamadı";
+                    note.Visible=true; note.Text="API listesi okunamadı";
                 }
                 ClearControls(categories);
                 AddCategory(0,"Tümü");
@@ -438,7 +438,7 @@ namespace ComBuy.Pricing
             graph.Dock=DockStyle.Top;
             var note=new Label { Dock=DockStyle.Top, Height=44, Padding=new Padding(8,0,8,0),
                 TextAlign=ContentAlignment.MiddleLeft, ForeColor=Muted,
-                Text="Yeni kayıt olmayan günlerde son bilinen fiyat gösterilir. Demo fiyatlar örnektir." };
+                Text="Yeni kayıt olmayan günlerde son bilinen fiyat gösterilir." };
             content.Controls.Add(note);
             content.Controls.Add(graph);
             content.Controls.Add(table);

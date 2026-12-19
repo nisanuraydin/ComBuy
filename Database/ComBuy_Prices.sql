@@ -273,4 +273,51 @@ CROSS APPLY (SELECT TOP(1) Price,IsDiscounted FROM dbo.MarketPrices m
 WHERE NOT EXISTS (SELECT 1 FROM dbo.MarketPrices z WITH (UPDLOCK,HOLDLOCK)
     WHERE z.ProductID=p.ProductID AND z.MarketID=p.MarketID AND z.PriceDate>=d.dt AND z.PriceDate<DATEADD(day,1,d.dt));
 SELECT @@ROWCOUNT AS EklenenGunlukDemoSayisi;
+-- Başlangıç ürünleri ve miktarı eksik olan cips için sentetik paket ve fiyat bilgileri.
+DECLARE @Extra TABLE (N int PRIMARY KEY, Name nvarchar(200), Brand nvarchar(100),
+    Category nvarchar(100), Unit nvarchar(10), Size decimal(10,3), BaseTL decimal(10,2), Code nvarchar(20));
+INSERT INTO @Extra VALUES
+(1,N'Pirinç 1 kg',N'Bereket Ovası',N'Bakliyat',N'kg',1,49.90,NULL),
+(2,N'Pirinç 2 kg',N'Bereket Ovası',N'Bakliyat',N'kg',2,94.90,NULL),
+(3,N'Süt 1 L',N'Gün Çiftliği',N'Süt Ürünleri',N'L',1,42.90,NULL),
+(4,N'Yumurta 10 adet',N'Gün Çiftliği',N'Kahvaltılık',N'adet',10,79.90,NULL),
+(5,N'Altınbaşak Tahıl Cipsi',N'Altınbaşak',N'Atıştırmalık',N'kg',0.050,29.90,N'50099528');
+
+INSERT dbo.Products(Barcode,ProductName,Brand,CategoryID,Unit,PackageSize)
+SELECT e.Code,e.Name,e.Brand,c.CategoryID,e.Unit,e.Size
+FROM @Extra e CROSS APPLY (SELECT MIN(CategoryID) CategoryID FROM dbo.Categories WHERE CategoryName=e.Category) c
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Products WITH(UPDLOCK,HOLDLOCK)
+    WHERE Barcode=e.Code OR (e.Code IS NULL AND ProductName=e.Name));
+
+UPDATE p SET Brand=e.Brand,CategoryID=c.CategoryID,Unit=e.Unit,PackageSize=e.Size
+FROM dbo.Products p JOIN @Extra e ON e.Name=p.ProductName AND e.Code IS NULL
+JOIN dbo.Categories c ON c.CategoryName=e.Category
+WHERE p.Barcode IS NULL AND p.Brand=N'Demo Marka';
+
+DECLARE @ExtraIDs TABLE(ProductID int PRIMARY KEY,N int);
+INSERT @ExtraIDs SELECT p.ProductID,e.N FROM dbo.Products p JOIN @Extra e
+ON p.Barcode=e.Code OR (e.Code IS NULL AND p.Barcode IS NULL AND p.ProductName=e.Name AND p.Brand=e.Brand);
+
+-- Yalnızca başlangıç betiğindeki eski demo satırlarını zincirlere taşı, geçmiş fiyatları koru.
+UPDATE mp SET MarketID=m.MarketID
+FROM dbo.MarketPrices mp JOIN @ExtraIDs i ON i.ProductID=mp.ProductID AND i.N<=4
+JOIN dbo.Markets old ON old.MarketID=mp.MarketID
+JOIN dbo.Markets m ON m.City=N'Bandırma' AND m.MarketName=CASE old.MarketName
+    WHEN N'Örnek Market A' THEN N'A101' WHEN N'Örnek Market B' THEN N'Migros' END
+WHERE mp.Source=N'Demo' AND mp.PriceDate IN ('2026-11-10T12:00:00','2026-11-17T12:00:00')
+AND NOT EXISTS(SELECT 1 FROM dbo.MarketPrices z WHERE z.ProductID=i.ProductID AND z.MarketID=m.MarketID AND z.PriceDate=mp.PriceDate);
+
+INSERT dbo.MarketPrices(ProductID,MarketID,Price,PriceDate,IsDiscounted,Source)
+SELECT i.ProductID,m.MarketID,
+    ROUND(e.BaseTL*(1+(d.pos-2)*0.027+((DATEDIFF(day,'20200101',d.dt)/2+s.Slot)%3-1)*0.009)
+        *CASE WHEN d.pos=0 AND i.N IN(2,5) THEN 0.92 ELSE 1 END,1),
+    d.dt,CASE WHEN d.pos=0 AND i.N IN(2,5) THEN 1 ELSE 0 END,N'Demo'
+FROM @ExtraIDs i JOIN @Extra e ON e.N=i.N
+CROSS JOIN @Stores s JOIN dbo.Markets m ON m.MarketName=s.MarketName AND m.City=N'Bandırma'
+CROSS JOIN (VALUES(0),(1),(2),(3),(4),(5),(6)) v(n)
+CROSS APPLY(SELECT DATEADD(day,-v.n,@Today) dt,(s.Slot+i.N)%5 pos) d
+WHERE NOT EXISTS(SELECT 1 FROM dbo.MarketPrices z WITH(UPDLOCK,HOLDLOCK)
+ WHERE z.ProductID=i.ProductID AND z.MarketID=m.MarketID AND
+ (z.Source<>N'Demo' OR z.Source IS NULL OR (z.PriceDate>=d.dt AND z.PriceDate<DATEADD(day,1,d.dt))));
+SELECT @@ROWCOUNT AS EklenenEkFiyatSayisi;
 COMMIT TRANSACTION;

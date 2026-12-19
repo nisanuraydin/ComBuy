@@ -1,9 +1,607 @@
 ProductID,SuggestedProductID,Score,ProductName,CategoryName,SuggestedProductName,SuggestedCategoryName
-1,3,0.06799684956681544,Pirinç 1 kg,Bakliyat,Süt 1 L,Süt Ürünleri
-1,4,0.005250721974271462,Pirinç 1 kg,Bakliyat,Yumurta 10 adet,Kahvaltılık
-2,3,0.06799684956681544,Pirinç 2 kg,Bakliyat,Süt 1 L,Süt Ürünleri
-2,4,0.005250721974271462,Pirinç 2 kg,Bakliyat,Yumurta 10 adet,Kahvaltılık
-3,4,0.0087059479036077445,Süt 1 L,Süt Ürünleri,Yumurta 10 adet,Kahvaltılık
-3,1,0.0012025816037516831,Süt 1 L,Süt Ürünleri,Pirinç 1 kg,Bakliyat
-4,3,0.10970044465246899,Yumurta 10 adet,Kahvaltılık,Süt 1 L,Süt Ürünleri
-4,1,0.0011701380762930026,Yumurta 10 adet,Kahvaltılık,Pirinç 1 kg,Bakliyat
+5,10,,Green peas,Bakliyat,Frozen Green Peas,Bakliyat
+5,23,,Green peas,Bakliyat,Feast Green Beans 450 g,Bakliyat
+5,17,,Green peas,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+6,9,,"Kichererbsen, eingelegt",Bakliyat,pois chiche,Bakliyat
+6,20,,"Kichererbsen, eingelegt",Bakliyat,Yurdum Bezelye Konservesi,Bakliyat
+6,24,,"Kichererbsen, eingelegt",Bakliyat,Linser Lentils,Bakliyat
+7,11,,Köz Biberli Humus,Bakliyat,Tadım White Roasted Chickpeas 180 g,Bakliyat
+7,12,,Köz Biberli Humus,Bakliyat,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat
+7,8,,Köz Biberli Humus,Bakliyat,Barbunya pilaki,Bakliyat
+8,9,,Barbunya pilaki,Bakliyat,pois chiche,Bakliyat
+8,11,,Barbunya pilaki,Bakliyat,Tadım White Roasted Chickpeas 180 g,Bakliyat
+8,12,,Barbunya pilaki,Bakliyat,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat
+9,8,,pois chiche,Bakliyat,Barbunya pilaki,Bakliyat
+9,6,,pois chiche,Bakliyat,"Kichererbsen, eingelegt",Bakliyat
+9,20,,pois chiche,Bakliyat,Yurdum Bezelye Konservesi,Bakliyat
+10,5,,Frozen Green Peas,Bakliyat,Green peas,Bakliyat
+10,23,,Frozen Green Peas,Bakliyat,Feast Green Beans 450 g,Bakliyat
+10,17,,Frozen Green Peas,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+11,12,,Tadım White Roasted Chickpeas 180 g,Bakliyat,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat
+11,21,,Tadım White Roasted Chickpeas 180 g,Bakliyat,Roasted&salted peanuts,Bakliyat
+11,8,,Tadım White Roasted Chickpeas 180 g,Bakliyat,Barbunya pilaki,Bakliyat
+12,11,,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat,Tadım White Roasted Chickpeas 180 g,Bakliyat
+12,21,,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat,Roasted&salted peanuts,Bakliyat
+12,8,,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat,Barbunya pilaki,Bakliyat
+13,19,,Reis Kırmızı Mercimek,Bakliyat,Yeşil İç Mercimek,Bakliyat
+13,16,,Reis Kırmızı Mercimek,Bakliyat,Yayla Red Lentils 1 kg,Bakliyat
+13,17,,Reis Kırmızı Mercimek,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+14,18,,Duru- červená fazuľa 400g,Bakliyat,Haşlanmış Nohut,Bakliyat
+14,10,,Duru- červená fazuľa 400g,Bakliyat,Frozen Green Peas,Bakliyat
+14,23,,Duru- červená fazuľa 400g,Bakliyat,Feast Green Beans 450 g,Bakliyat
+15,18,,Burcu organik Haşlanmış Fasulye,Bakliyat,Haşlanmış Nohut,Bakliyat
+15,5,,Burcu organik Haşlanmış Fasulye,Bakliyat,Green peas,Bakliyat
+15,10,,Burcu organik Haşlanmış Fasulye,Bakliyat,Frozen Green Peas,Bakliyat
+16,17,,Yayla Red Lentils 1 kg,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+16,24,,Yayla Red Lentils 1 kg,Bakliyat,Linser Lentils,Bakliyat
+16,18,,Yayla Red Lentils 1 kg,Bakliyat,Haşlanmış Nohut,Bakliyat
+17,16,,Yayla Green Lentils 1 kg,Bakliyat,Yayla Red Lentils 1 kg,Bakliyat
+17,24,,Yayla Green Lentils 1 kg,Bakliyat,Linser Lentils,Bakliyat
+17,5,,Yayla Green Lentils 1 kg,Bakliyat,Green peas,Bakliyat
+18,15,,Haşlanmış Nohut,Bakliyat,Burcu organik Haşlanmış Fasulye,Bakliyat
+18,16,,Haşlanmış Nohut,Bakliyat,Yayla Red Lentils 1 kg,Bakliyat
+18,17,,Haşlanmış Nohut,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+19,13,,Yeşil İç Mercimek,Bakliyat,Reis Kırmızı Mercimek,Bakliyat
+19,16,,Yeşil İç Mercimek,Bakliyat,Yayla Red Lentils 1 kg,Bakliyat
+19,17,,Yeşil İç Mercimek,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+20,6,,Yurdum Bezelye Konservesi,Bakliyat,"Kichererbsen, eingelegt",Bakliyat
+20,9,,Yurdum Bezelye Konservesi,Bakliyat,pois chiche,Bakliyat
+20,24,,Yurdum Bezelye Konservesi,Bakliyat,Linser Lentils,Bakliyat
+21,11,,Roasted&salted peanuts,Bakliyat,Tadım White Roasted Chickpeas 180 g,Bakliyat
+21,12,,Roasted&salted peanuts,Bakliyat,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat
+21,22,,Roasted&salted peanuts,Bakliyat,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat
+22,21,,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat,Roasted&salted peanuts,Bakliyat
+22,8,,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat,Barbunya pilaki,Bakliyat
+22,11,,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat,Tadım White Roasted Chickpeas 180 g,Bakliyat
+23,10,,Feast Green Beans 450 g,Bakliyat,Frozen Green Peas,Bakliyat
+23,5,,Feast Green Beans 450 g,Bakliyat,Green peas,Bakliyat
+23,17,,Feast Green Beans 450 g,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+24,16,,Linser Lentils,Bakliyat,Yayla Red Lentils 1 kg,Bakliyat
+24,17,,Linser Lentils,Bakliyat,Yayla Green Lentils 1 kg,Bakliyat
+24,20,,Linser Lentils,Bakliyat,Yurdum Bezelye Konservesi,Bakliyat
+25,35,,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri,Yarım Yağlı Tost Peyniri,Süt Ürünleri
+25,30,,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri,Taze Kaşar,Süt Ürünleri
+25,44,,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+26,27,,İçim Light Skimmed Milk 1 L,Süt Ürünleri,İçim Kefir,Süt Ürünleri
+26,28,,İçim Light Skimmed Milk 1 L,Süt Ürünleri,İçim Cream Cheese 300 g,Süt Ürünleri
+26,37,,İçim Light Skimmed Milk 1 L,Süt Ürünleri,Light Beyaz Peynir,Süt Ürünleri
+27,26,,İçim Kefir,Süt Ürünleri,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+27,28,,İçim Kefir,Süt Ürünleri,İçim Cream Cheese 300 g,Süt Ürünleri
+27,39,,İçim Kefir,Süt Ürünleri,Ayran,Süt Ürünleri
+28,26,,İçim Cream Cheese 300 g,Süt Ürünleri,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+28,27,,İçim Cream Cheese 300 g,Süt Ürünleri,İçim Kefir,Süt Ürünleri
+28,36,,İçim Cream Cheese 300 g,Süt Ürünleri,Dr Oetker Do Whipped Cream,Süt Ürünleri
+29,42,,Dimes milkshake 310 çilekli,Süt Ürünleri,Çilekli süt,Süt Ürünleri
+29,26,,Dimes milkshake 310 çilekli,Süt Ürünleri,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+29,27,,Dimes milkshake 310 çilekli,Süt Ürünleri,İçim Kefir,Süt Ürünleri
+30,25,,Taze Kaşar,Süt Ürünleri,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+30,34,,Taze Kaşar,Süt Ürünleri,Labne,Süt Ürünleri
+30,31,,Taze Kaşar,Süt Ürünleri,Beyaz Krem Peynir,Süt Ürünleri
+31,33,,Beyaz Krem Peynir,Süt Ürünleri,Cheddarlı Krem Peynir,Süt Ürünleri
+31,37,,Beyaz Krem Peynir,Süt Ürünleri,Light Beyaz Peynir,Süt Ürünleri
+31,41,,Beyaz Krem Peynir,Süt Ürünleri,Sütaş Süzme Peynir 250 G,Süt Ürünleri
+32,31,,Labne,Süt Ürünleri,Beyaz Krem Peynir,Süt Ürünleri
+32,33,,Labne,Süt Ürünleri,Cheddarlı Krem Peynir,Süt Ürünleri
+32,47,,Labne,Süt Ürünleri,Çırpılmış Yoğurt,Süt Ürünleri
+33,31,,Cheddarlı Krem Peynir,Süt Ürünleri,Beyaz Krem Peynir,Süt Ürünleri
+33,41,,Cheddarlı Krem Peynir,Süt Ürünleri,Sütaş Süzme Peynir 250 G,Süt Ürünleri
+33,37,,Cheddarlı Krem Peynir,Süt Ürünleri,Light Beyaz Peynir,Süt Ürünleri
+34,31,,Labne,Süt Ürünleri,Beyaz Krem Peynir,Süt Ürünleri
+34,33,,Labne,Süt Ürünleri,Cheddarlı Krem Peynir,Süt Ürünleri
+34,30,,Labne,Süt Ürünleri,Taze Kaşar,Süt Ürünleri
+35,25,,Yarım Yağlı Tost Peyniri,Süt Ürünleri,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+35,44,,Yarım Yağlı Tost Peyniri,Süt Ürünleri,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+35,40,,Yarım Yağlı Tost Peyniri,Süt Ürünleri,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+36,28,,Dr Oetker Do Whipped Cream,Süt Ürünleri,İçim Cream Cheese 300 g,Süt Ürünleri
+36,33,,Dr Oetker Do Whipped Cream,Süt Ürünleri,Cheddarlı Krem Peynir,Süt Ürünleri
+36,25,,Dr Oetker Do Whipped Cream,Süt Ürünleri,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+37,31,,Light Beyaz Peynir,Süt Ürünleri,Beyaz Krem Peynir,Süt Ürünleri
+37,41,,Light Beyaz Peynir,Süt Ürünleri,Sütaş Süzme Peynir 250 G,Süt Ürünleri
+37,33,,Light Beyaz Peynir,Süt Ürünleri,Cheddarlı Krem Peynir,Süt Ürünleri
+38,41,,Sütaş Plain Yogurt 1000 g,Süt Ürünleri,Sütaş Süzme Peynir 250 G,Süt Ürünleri
+38,40,,Sütaş Plain Yogurt 1000 g,Süt Ürünleri,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+38,37,,Sütaş Plain Yogurt 1000 g,Süt Ürünleri,Light Beyaz Peynir,Süt Ürünleri
+39,40,,Ayran,Süt Ürünleri,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+39,38,,Ayran,Süt Ürünleri,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+39,37,,Ayran,Süt Ürünleri,Light Beyaz Peynir,Süt Ürünleri
+40,35,,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri,Yarım Yağlı Tost Peyniri,Süt Ürünleri
+40,25,,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+40,44,,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+41,37,,Sütaş Süzme Peynir 250 G,Süt Ürünleri,Light Beyaz Peynir,Süt Ürünleri
+41,38,,Sütaş Süzme Peynir 250 G,Süt Ürünleri,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+41,40,,Sütaş Süzme Peynir 250 G,Süt Ürünleri,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+42,29,,Çilekli süt,Süt Ürünleri,Dimes milkshake 310 çilekli,Süt Ürünleri
+42,40,,Çilekli süt,Süt Ürünleri,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+42,26,,Çilekli süt,Süt Ürünleri,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+43,35,,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri,Yarım Yağlı Tost Peyniri,Süt Ürünleri
+43,38,,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+43,46,,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri
+44,35,,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri,Yarım Yağlı Tost Peyniri,Süt Ürünleri
+44,25,,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+44,40,,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+45,46,,Eker Kaymak 100 G,Süt Ürünleri,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri
+45,47,,Eker Kaymak 100 G,Süt Ürünleri,Çırpılmış Yoğurt,Süt Ürünleri
+45,44,,Eker Kaymak 100 G,Süt Ürünleri,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+46,47,,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri,Çırpılmış Yoğurt,Süt Ürünleri
+46,45,,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri,Eker Kaymak 100 G,Süt Ürünleri
+46,44,,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+47,46,,Çırpılmış Yoğurt,Süt Ürünleri,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri
+47,44,,Çırpılmış Yoğurt,Süt Ürünleri,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+47,45,,Çırpılmış Yoğurt,Süt Ürünleri,Eker Kaymak 100 G,Süt Ürünleri
+48,25,,Güney lor peyniri,Süt Ürünleri,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+48,35,,Güney lor peyniri,Süt Ürünleri,Yarım Yağlı Tost Peyniri,Süt Ürünleri
+48,47,,Güney lor peyniri,Süt Ürünleri,Çırpılmış Yoğurt,Süt Ürünleri
+49,45,,Sek Quark Çilek 140 G,Süt Ürünleri,Eker Kaymak 100 G,Süt Ürünleri
+49,41,,Sek Quark Çilek 140 G,Süt Ürünleri,Sütaş Süzme Peynir 250 G,Süt Ürünleri
+49,33,,Sek Quark Çilek 140 G,Süt Ürünleri,Cheddarlı Krem Peynir,Süt Ürünleri
+50,53,,Kakaolu fındık kreması,Kahvaltılık,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık
+50,60,,Kakaolu fındık kreması,Kahvaltılık,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık
+50,66,,Kakaolu fındık kreması,Kahvaltılık,Peripella Kakaolu Fındıklı Krema,Kahvaltılık
+51,67,,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık,Süzme Çiçek Balı,Kahvaltılık
+51,68,,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+51,62,,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık,Balparmak Çam Balı 850 G,Kahvaltılık
+52,58,,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık
+52,57,,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+52,68,,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+53,50,,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık,Kakaolu fındık kreması,Kahvaltılık
+53,66,,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık,Peripella Kakaolu Fındıklı Krema,Kahvaltılık
+53,63,,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık,Şekerli Fındık Ezmesi,Kahvaltılık
+54,56,,Special K classic,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+54,66,,Special K classic,Kahvaltılık,Peripella Kakaolu Fındıklı Krema,Kahvaltılık
+54,69,,Special K classic,Kahvaltılık,Findux,Kahvaltılık
+55,60,,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık
+55,50,,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık,Kakaolu fındık kreması,Kahvaltılık
+55,51,,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+56,57,,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+56,66,,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık,Peripella Kakaolu Fındıklı Krema,Kahvaltılık
+56,64,,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık
+57,56,,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+57,52,,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık
+57,58,,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık
+58,52,,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık
+58,57,,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+58,68,,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+59,61,,Çilek Reçeli,Kahvaltılık,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık
+59,64,,Çilek Reçeli,Kahvaltılık,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık
+59,56,,Çilek Reçeli,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+60,55,,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık
+60,50,,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık,Kakaolu fındık kreması,Kahvaltılık
+60,53,,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık
+61,59,,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık,Çilek Reçeli,Kahvaltılık
+61,64,,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık
+61,56,,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+62,51,,Balparmak Çam Balı 850 G,Kahvaltılık,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+62,67,,Balparmak Çam Balı 850 G,Kahvaltılık,Süzme Çiçek Balı,Kahvaltılık
+62,68,,Balparmak Çam Balı 850 G,Kahvaltılık,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+63,53,,Şekerli Fındık Ezmesi,Kahvaltılık,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık
+63,50,,Şekerli Fındık Ezmesi,Kahvaltılık,Kakaolu fındık kreması,Kahvaltılık
+63,68,,Şekerli Fındık Ezmesi,Kahvaltılık,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+64,59,,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık,Çilek Reçeli,Kahvaltılık
+64,61,,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık
+64,56,,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+65,61,,Çilek Reçeli,Kahvaltılık,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık
+65,64,,Çilek Reçeli,Kahvaltılık,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık
+65,55,,Çilek Reçeli,Kahvaltılık,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık
+66,56,,Peripella Kakaolu Fındıklı Krema,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+66,53,,Peripella Kakaolu Fındıklı Krema,Kahvaltılık,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık
+66,50,,Peripella Kakaolu Fındıklı Krema,Kahvaltılık,Kakaolu fındık kreması,Kahvaltılık
+67,68,,Süzme Çiçek Balı,Kahvaltılık,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+67,51,,Süzme Çiçek Balı,Kahvaltılık,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+67,62,,Süzme Çiçek Balı,Kahvaltılık,Balparmak Çam Balı 850 G,Kahvaltılık
+68,67,,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık,Süzme Çiçek Balı,Kahvaltılık
+68,51,,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+68,62,,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık,Balparmak Çam Balı 850 G,Kahvaltılık
+69,56,,Findux,Kahvaltılık,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+69,66,,Findux,Kahvaltılık,Peripella Kakaolu Fındıklı Krema,Kahvaltılık
+69,54,,Findux,Kahvaltılık,Special K classic,Kahvaltılık
+70,78,,Ülker Taç Crackers 76 g,Atıştırmalık,Eti Fish Crackers 40 g,Atıştırmalık
+70,84,,Ülker Taç Crackers 76 g,Atıştırmalık,Crackers,Atıştırmalık
+70,79,,Ülker Taç Crackers 76 g,Atıştırmalık,Crax,Atıştırmalık
+71,73,,Altınbaşak tahıl cipsi,Atıştırmalık,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+71,77,,Altınbaşak tahıl cipsi,Atıştırmalık,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık
+71,80,,Altınbaşak tahıl cipsi,Atıştırmalık,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık
+72,73,,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+72,71,,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık,Altınbaşak tahıl cipsi,Atıştırmalık
+72,83,,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık,Çizi Peynirli Kraker,Atıştırmalık
+73,71,,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık,Altınbaşak tahıl cipsi,Atıştırmalık
+73,72,,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık
+73,88,,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+74,75,,Pizza Kraker,Atıştırmalık,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık
+74,83,,Pizza Kraker,Atıştırmalık,Çizi Peynirli Kraker,Atıştırmalık
+74,79,,Pizza Kraker,Atıştırmalık,Crax,Atıştırmalık
+75,74,,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık,Pizza Kraker,Atıştırmalık
+75,79,,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık,Crax,Atıştırmalık
+75,83,,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık,Çizi Peynirli Kraker,Atıştırmalık
+76,78,,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık,Eti Fish Crackers 40 g,Atıştırmalık
+76,77,,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık
+76,75,,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık
+77,71,,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık,Altınbaşak tahıl cipsi,Atıştırmalık
+77,73,,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+77,80,,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık
+78,76,,Eti Fish Crackers 40 g,Atıştırmalık,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık
+78,70,,Eti Fish Crackers 40 g,Atıştırmalık,Ülker Taç Crackers 76 g,Atıştırmalık
+78,84,,Eti Fish Crackers 40 g,Atıştırmalık,Crackers,Atıştırmalık
+79,75,,Crax,Atıştırmalık,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık
+79,74,,Crax,Atıştırmalık,Pizza Kraker,Atıştırmalık
+79,76,,Crax,Atıştırmalık,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık
+80,81,,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık
+80,88,,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+80,85,,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık,Tırtıklı Sade Patates Cipsi,Atıştırmalık
+81,80,,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık
+81,73,,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+81,82,,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık,Doritos Turca,Atıştırmalık
+82,87,,Doritos Turca,Atıştırmalık,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık
+82,81,,Doritos Turca,Atıştırmalık,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık
+82,88,,Doritos Turca,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+83,74,,Çizi Peynirli Kraker,Atıştırmalık,Pizza Kraker,Atıştırmalık
+83,75,,Çizi Peynirli Kraker,Atıştırmalık,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık
+83,73,,Çizi Peynirli Kraker,Atıştırmalık,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+84,70,,Crackers,Atıştırmalık,Ülker Taç Crackers 76 g,Atıştırmalık
+84,78,,Crackers,Atıştırmalık,Eti Fish Crackers 40 g,Atıştırmalık
+84,85,,Crackers,Atıştırmalık,Tırtıklı Sade Patates Cipsi,Atıştırmalık
+85,89,,Tırtıklı Sade Patates Cipsi,Atıştırmalık,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık
+85,86,,Tırtıklı Sade Patates Cipsi,Atıştırmalık,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık
+85,88,,Tırtıklı Sade Patates Cipsi,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+86,89,,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık
+86,88,,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+86,85,,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık,Tırtıklı Sade Patates Cipsi,Atıştırmalık
+87,88,,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+87,89,,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık
+87,86,,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık
+88,89,,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık
+88,86,,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık
+88,73,,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+89,86,,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık
+89,88,,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+89,85,,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık,Tırtıklı Sade Patates Cipsi,Atıştırmalık
+90,86,,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık
+90,89,,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık
+90,88,,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+91,95,,Altınbaşak Light,Bisküvi,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi
+91,94,,Altınbaşak Light,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+91,92,,Altınbaşak Light,Bisküvi,Laviva selection,Bisküvi
+92,96,,Laviva selection,Bisküvi,laviva,Bisküvi
+92,98,,Laviva selection,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+92,91,,Laviva selection,Bisküvi,Altınbaşak Light,Bisküvi
+93,109,,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi
+93,107,,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+93,111,,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi
+94,116,,ülker Bitter Cikolatali Gofret,Bisküvi,Premium Bitter Çikolatalı Gofret,Bisküvi
+94,98,,ülker Bitter Cikolatali Gofret,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+94,97,,ülker Bitter Cikolatali Gofret,Bisküvi,Ülker Albeni Mini,Bisküvi
+95,91,,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi,Altınbaşak Light,Bisküvi
+95,98,,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+95,92,,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi,Laviva selection,Bisküvi
+96,92,,laviva,Bisküvi,Laviva selection,Bisküvi
+96,98,,laviva,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+96,91,,laviva,Bisküvi,Altınbaşak Light,Bisküvi
+97,94,,Ülker Albeni Mini,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+97,95,,Ülker Albeni Mini,Bisküvi,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi
+97,98,,Ülker Albeni Mini,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+98,116,,Çikolatalı Gofret Maxi,Bisküvi,Premium Bitter Çikolatalı Gofret,Bisküvi
+98,115,,Çikolatalı Gofret Maxi,Bisküvi,4 Kat Sütlü Çikolatalı Gofret,Bisküvi
+98,94,,Çikolatalı Gofret Maxi,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+99,111,,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi
+99,98,,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+99,94,,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+100,103,,Eti Petito Gofret Kakaolu 26 G,Bisküvi,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+100,113,,Eti Petito Gofret Kakaolu 26 G,Bisküvi,Kakaolu Gofret,Bisküvi
+100,108,,Eti Petito Gofret Kakaolu 26 G,Bisküvi,eti puf gold,Bisküvi
+101,103,,Cin,Bisküvi,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+101,104,,Cin,Bisküvi,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi
+101,99,,Cin,Bisküvi,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi
+102,108,,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi,eti puf gold,Bisküvi
+102,105,,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+102,107,,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+103,104,,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi
+103,107,,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+103,100,,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi,Eti Petito Gofret Kakaolu 26 G,Bisküvi
+104,103,,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+104,109,,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi
+104,105,,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+105,107,,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+105,109,,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi
+105,102,,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi
+106,104,,Benim O Kombo Fındıklı,Bisküvi,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi
+106,100,,Benim O Kombo Fındıklı,Bisküvi,Eti Petito Gofret Kakaolu 26 G,Bisküvi
+106,99,,Benim O Kombo Fındıklı,Bisküvi,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi
+107,105,,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+107,109,,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi
+107,103,,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+108,102,,eti puf gold,Bisküvi,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi
+108,105,,eti puf gold,Bisküvi,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+108,107,,eti puf gold,Bisküvi,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+109,105,,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+109,107,,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+109,93,,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi
+110,94,,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+110,116,,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi,Premium Bitter Çikolatalı Gofret,Bisküvi
+110,105,,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+111,99,,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi
+111,98,,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+111,94,,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+112,115,,Nutymax Sütlü,Bisküvi,4 Kat Sütlü Çikolatalı Gofret,Bisküvi
+112,103,,Nutymax Sütlü,Bisküvi,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+112,104,,Nutymax Sütlü,Bisküvi,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi
+113,100,,Kakaolu Gofret,Bisküvi,Eti Petito Gofret Kakaolu 26 G,Bisküvi
+113,103,,Kakaolu Gofret,Bisküvi,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+113,111,,Kakaolu Gofret,Bisküvi,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi
+114,104,,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi
+114,93,,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi
+114,113,,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi,Kakaolu Gofret,Bisküvi
+115,116,,4 Kat Sütlü Çikolatalı Gofret,Bisküvi,Premium Bitter Çikolatalı Gofret,Bisküvi
+115,98,,4 Kat Sütlü Çikolatalı Gofret,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+115,94,,4 Kat Sütlü Çikolatalı Gofret,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+116,115,,Premium Bitter Çikolatalı Gofret,Bisküvi,4 Kat Sütlü Çikolatalı Gofret,Bisküvi
+116,94,,Premium Bitter Çikolatalı Gofret,Bisküvi,ülker Bitter Cikolatali Gofret,Bisküvi
+116,98,,Premium Bitter Çikolatalı Gofret,Bisküvi,Çikolatalı Gofret Maxi,Bisküvi
+117,137,,Karam Bitter Çikolata,Çikolata,Tablet Çikolata Bitter,Çikolata
+117,124,,Karam Bitter Çikolata,Çikolata,Ülker %60 Bitter Çikolata 60 G,Çikolata
+117,129,,Karam Bitter Çikolata,Çikolata,Eti Karam Bitter,Çikolata
+118,132,,no:1 Hazelnut,Çikolata,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata
+118,119,,no:1 Hazelnut,Çikolata,Extra Milk Chocolate,Çikolata
+118,127,,no:1 Hazelnut,Çikolata,Ülker Bol Sütlü Çikolata,Çikolata
+119,132,,Extra Milk Chocolate,Çikolata,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata
+119,121,,Extra Milk Chocolate,Çikolata,Ülker pistachio white chocolate,Çikolata
+119,120,,Extra Milk Chocolate,Çikolata,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata
+120,125,,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata
+120,132,,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata
+120,121,,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata,Ülker pistachio white chocolate,Çikolata
+121,125,,Ülker pistachio white chocolate,Çikolata,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata
+121,120,,Ülker pistachio white chocolate,Çikolata,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata
+121,122,,Ülker pistachio white chocolate,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+122,127,,Ülker Bol Sütlü Kare Çikolata,Çikolata,Ülker Bol Sütlü Çikolata,Çikolata
+122,123,,Ülker Bol Sütlü Kare Çikolata,Çikolata,Fındıklı Sütlü Kare Çikolata,Çikolata
+122,124,,Ülker Bol Sütlü Kare Çikolata,Çikolata,Ülker %60 Bitter Çikolata 60 G,Çikolata
+123,122,,Fındıklı Sütlü Kare Çikolata,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+123,138,,Fındıklı Sütlü Kare Çikolata,Çikolata,Bütün Fındıklı Sütlü Çikolata,Çikolata
+123,127,,Fındıklı Sütlü Kare Çikolata,Çikolata,Ülker Bol Sütlü Çikolata,Çikolata
+124,122,,Ülker %60 Bitter Çikolata 60 G,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+124,137,,Ülker %60 Bitter Çikolata 60 G,Çikolata,Tablet Çikolata Bitter,Çikolata
+124,127,,Ülker %60 Bitter Çikolata 60 G,Çikolata,Ülker Bol Sütlü Çikolata,Çikolata
+125,121,,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata,Ülker pistachio white chocolate,Çikolata
+125,120,,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata
+125,130,,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata
+126,125,,Godiva dark chocolate,Çikolata,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata
+126,121,,Godiva dark chocolate,Çikolata,Ülker pistachio white chocolate,Çikolata
+126,119,,Godiva dark chocolate,Çikolata,Extra Milk Chocolate,Çikolata
+127,122,,Ülker Bol Sütlü Çikolata,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+127,124,,Ülker Bol Sütlü Çikolata,Çikolata,Ülker %60 Bitter Çikolata 60 G,Çikolata
+127,123,,Ülker Bol Sütlü Çikolata,Çikolata,Fındıklı Sütlü Kare Çikolata,Çikolata
+128,137,,Kuvertür %54 Bitter Çikolata,Çikolata,Tablet Çikolata Bitter,Çikolata
+128,124,,Kuvertür %54 Bitter Çikolata,Çikolata,Ülker %60 Bitter Çikolata 60 G,Çikolata
+128,117,,Kuvertür %54 Bitter Çikolata,Çikolata,Karam Bitter Çikolata,Çikolata
+129,117,,Eti Karam Bitter,Çikolata,Karam Bitter Çikolata,Çikolata
+129,124,,Eti Karam Bitter,Çikolata,Ülker %60 Bitter Çikolata 60 G,Çikolata
+129,137,,Eti Karam Bitter,Çikolata,Tablet Çikolata Bitter,Çikolata
+130,131,,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata,Eti Canga Caramel Cookie Bar 45 g,Çikolata
+130,125,,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata
+130,120,,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata
+131,130,,Eti Canga Caramel Cookie Bar 45 g,Çikolata,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata
+131,129,,Eti Canga Caramel Cookie Bar 45 g,Çikolata,Eti Karam Bitter,Çikolata
+131,117,,Eti Canga Caramel Cookie Bar 45 g,Çikolata,Karam Bitter Çikolata,Çikolata
+132,119,,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata,Extra Milk Chocolate,Çikolata
+132,120,,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata
+132,121,,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata,Ülker pistachio white chocolate,Çikolata
+133,134,,damak karamel krokan,Çikolata,nestle damak karamel krokan,Çikolata
+133,135,,damak karamel krokan,Çikolata,Nestle Damak inci,Çikolata
+133,136,,damak karamel krokan,Çikolata,Damak gece,Çikolata
+134,133,,nestle damak karamel krokan,Çikolata,damak karamel krokan,Çikolata
+134,135,,nestle damak karamel krokan,Çikolata,Nestle Damak inci,Çikolata
+134,136,,nestle damak karamel krokan,Çikolata,Damak gece,Çikolata
+135,134,,Nestle Damak inci,Çikolata,nestle damak karamel krokan,Çikolata
+135,133,,Nestle Damak inci,Çikolata,damak karamel krokan,Çikolata
+135,136,,Nestle Damak inci,Çikolata,Damak gece,Çikolata
+136,133,,Damak gece,Çikolata,damak karamel krokan,Çikolata
+136,134,,Damak gece,Çikolata,nestle damak karamel krokan,Çikolata
+136,135,,Damak gece,Çikolata,Nestle Damak inci,Çikolata
+137,124,,Tablet Çikolata Bitter,Çikolata,Ülker %60 Bitter Çikolata 60 G,Çikolata
+137,128,,Tablet Çikolata Bitter,Çikolata,Kuvertür %54 Bitter Çikolata,Çikolata
+137,117,,Tablet Çikolata Bitter,Çikolata,Karam Bitter Çikolata,Çikolata
+138,123,,Bütün Fındıklı Sütlü Çikolata,Çikolata,Fındıklı Sütlü Kare Çikolata,Çikolata
+138,122,,Bütün Fındıklı Sütlü Çikolata,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+138,140,,Bütün Fındıklı Sütlü Çikolata,Çikolata,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata
+139,132,,Choco spoons,Çikolata,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata
+139,119,,Choco spoons,Çikolata,Extra Milk Chocolate,Çikolata
+139,122,,Choco spoons,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+140,141,,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata
+140,127,,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata,Ülker Bol Sütlü Çikolata,Çikolata
+140,122,,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata,Ülker Bol Sütlü Kare Çikolata,Çikolata
+141,140,,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata
+141,123,,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata,Fındıklı Sütlü Kare Çikolata,Çikolata
+141,138,,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata,Bütün Fındıklı Sütlü Çikolata,Çikolata
+142,151,,Beden pınarı su,İçecekler,Mango Loco Energy Drink,İçecekler
+142,152,,Beden pınarı su,İçecekler,Monster ultra,İçecekler
+142,153,,Beden pınarı su,İçecekler,monster enerji,İçecekler
+143,160,,Doğadan Ihlamur Çayı,İçecekler,DOĞAL MİNERALLİ SU,İçecekler
+143,148,,Doğadan Ihlamur Çayı,İçecekler,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler
+143,156,,Doğadan Ihlamur Çayı,İçecekler,Sprite,İçecekler
+144,147,,coca-cola 1 L,İçecekler,Coca-Cola Light Gazlı İçecek 1 L,İçecekler
+144,155,,coca-cola 1 L,İçecekler,Coca-Cola Orijinal Tat,İçecekler
+144,148,,coca-cola 1 L,İçecekler,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler
+145,150,,Fuse tea mango,İçecekler,Fuse tea kavun çilek,İçecekler
+145,151,,Fuse tea mango,İçecekler,Mango Loco Energy Drink,İçecekler
+145,159,,Fuse tea mango,İçecekler,Naturali,İçecekler
+146,158,,Fanta Portakal,İçecekler,Fanta alma,İçecekler
+146,163,,Fanta Portakal,İçecekler,Torku süt 180 kakaolu,İçecekler
+146,164,,Fanta Portakal,İçecekler,Beyoğlu sade gazoz,İçecekler
+147,155,,Coca-Cola Light Gazlı İçecek 1 L,İçecekler,Coca-Cola Orijinal Tat,İçecekler
+147,148,,Coca-Cola Light Gazlı İçecek 1 L,İçecekler,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler
+147,144,,Coca-Cola Light Gazlı İçecek 1 L,İçecekler,coca-cola 1 L,İçecekler
+148,147,,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler,Coca-Cola Light Gazlı İçecek 1 L,İçecekler
+148,155,,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler,Coca-Cola Orijinal Tat,İçecekler
+148,144,,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler,coca-cola 1 L,İçecekler
+149,147,,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler,Coca-Cola Light Gazlı İçecek 1 L,İçecekler
+149,144,,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler,coca-cola 1 L,İçecekler
+149,154,,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler,Predator Enerji İçeceği 1 L,İçecekler
+150,145,,Fuse tea kavun çilek,İçecekler,Fuse tea mango,İçecekler
+150,159,,Fuse tea kavun çilek,İçecekler,Naturali,İçecekler
+150,164,,Fuse tea kavun çilek,İçecekler,Beyoğlu sade gazoz,İçecekler
+151,145,,Mango Loco Energy Drink,İçecekler,Fuse tea mango,İçecekler
+151,152,,Mango Loco Energy Drink,İçecekler,Monster ultra,İçecekler
+151,153,,Mango Loco Energy Drink,İçecekler,monster enerji,İçecekler
+152,153,,Monster ultra,İçecekler,monster enerji,İçecekler
+152,151,,Monster ultra,İçecekler,Mango Loco Energy Drink,İçecekler
+152,142,,Monster ultra,İçecekler,Beden pınarı su,İçecekler
+153,152,,monster enerji,İçecekler,Monster ultra,İçecekler
+153,157,,monster enerji,İçecekler,Karışık Meyveli Enerji İçeceği,İçecekler
+153,154,,monster enerji,İçecekler,Predator Enerji İçeceği 1 L,İçecekler
+154,157,,Predator Enerji İçeceği 1 L,İçecekler,Karışık Meyveli Enerji İçeceği,İçecekler
+154,153,,Predator Enerji İçeceği 1 L,İçecekler,monster enerji,İçecekler
+154,144,,Predator Enerji İçeceği 1 L,İçecekler,coca-cola 1 L,İçecekler
+155,147,,Coca-Cola Orijinal Tat,İçecekler,Coca-Cola Light Gazlı İçecek 1 L,İçecekler
+155,148,,Coca-Cola Orijinal Tat,İçecekler,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler
+155,144,,Coca-Cola Orijinal Tat,İçecekler,coca-cola 1 L,İçecekler
+156,165,,Sprite,İçecekler,"Su 1,5 L",İçecekler
+156,166,,Sprite,İçecekler,Ayran,İçecekler
+156,144,,Sprite,İçecekler,coca-cola 1 L,İçecekler
+157,154,,Karışık Meyveli Enerji İçeceği,İçecekler,Predator Enerji İçeceği 1 L,İçecekler
+157,153,,Karışık Meyveli Enerji İçeceği,İçecekler,monster enerji,İçecekler
+157,142,,Karışık Meyveli Enerji İçeceği,İçecekler,Beden pınarı su,İçecekler
+158,146,,Fanta alma,İçecekler,Fanta Portakal,İçecekler
+158,142,,Fanta alma,İçecekler,Beden pınarı su,İçecekler
+158,151,,Fanta alma,İçecekler,Mango Loco Energy Drink,İçecekler
+159,145,,Naturali,İçecekler,Fuse tea mango,İçecekler
+159,150,,Naturali,İçecekler,Fuse tea kavun çilek,İçecekler
+159,164,,Naturali,İçecekler,Beyoğlu sade gazoz,İçecekler
+160,162,,DOĞAL MİNERALLİ SU,İçecekler,Elmacık mineralli su,İçecekler
+160,148,,DOĞAL MİNERALLİ SU,İçecekler,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler
+160,156,,DOĞAL MİNERALLİ SU,İçecekler,Sprite,İçecekler
+161,142,,Firatsu,İçecekler,Beden pınarı su,İçecekler
+161,151,,Firatsu,İçecekler,Mango Loco Energy Drink,İçecekler
+161,152,,Firatsu,İçecekler,Monster ultra,İçecekler
+162,160,,Elmacık mineralli su,İçecekler,DOĞAL MİNERALLİ SU,İçecekler
+162,142,,Elmacık mineralli su,İçecekler,Beden pınarı su,İçecekler
+162,151,,Elmacık mineralli su,İçecekler,Mango Loco Energy Drink,İçecekler
+163,146,,Torku süt 180 kakaolu,İçecekler,Fanta Portakal,İçecekler
+163,164,,Torku süt 180 kakaolu,İçecekler,Beyoğlu sade gazoz,İçecekler
+163,145,,Torku süt 180 kakaolu,İçecekler,Fuse tea mango,İçecekler
+164,146,,Beyoğlu sade gazoz,İçecekler,Fanta Portakal,İçecekler
+164,163,,Beyoğlu sade gazoz,İçecekler,Torku süt 180 kakaolu,İçecekler
+164,145,,Beyoğlu sade gazoz,İçecekler,Fuse tea mango,İçecekler
+165,156,,"Su 1,5 L",İçecekler,Sprite,İçecekler
+165,166,,"Su 1,5 L",İçecekler,Ayran,İçecekler
+165,144,,"Su 1,5 L",İçecekler,coca-cola 1 L,İçecekler
+166,156,,Ayran,İçecekler,Sprite,İçecekler
+166,165,,Ayran,İçecekler,"Su 1,5 L",İçecekler
+166,144,,Ayran,İçecekler,coca-cola 1 L,İçecekler
+167,180,,Tel şehriye,Makarna,OBA ARPA ŞEHRİYE,Makarna
+167,168,,Tel şehriye,Makarna,İnce Uzun Makarna,Makarna
+167,169,,Tel şehriye,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+168,169,,İnce Uzun Makarna,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+168,171,,İnce Uzun Makarna,Makarna,Barilla makarna,Makarna
+168,183,,İnce Uzun Makarna,Makarna,Makaroma Linguine Makarna 500 G,Makarna
+169,168,,Filiz Yüksük Makarna 500 G,Makarna,İnce Uzun Makarna,Makarna
+169,174,,Filiz Yüksük Makarna 500 G,Makarna,Filiz Bukle Yumurtalı,Makarna
+169,171,,Filiz Yüksük Makarna 500 G,Makarna,Barilla makarna,Makarna
+170,171,,Gnocchetti N°85,Makarna,Barilla makarna,Makarna
+170,172,,Gnocchetti N°85,Makarna,Pipette,Makarna
+170,173,,Gnocchetti N°85,Makarna,Farfalle #65,Makarna
+171,175,,Barilla makarna,Makarna,Barilla Pipe Rigate Pasta 500 g,Makarna
+171,176,,Barilla makarna,Makarna,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna
+171,177,,Barilla makarna,Makarna,Tam buğday kalem makarna,Makarna
+172,170,,Pipette,Makarna,Gnocchetti N°85,Makarna
+172,171,,Pipette,Makarna,Barilla makarna,Makarna
+172,173,,Pipette,Makarna,Farfalle #65,Makarna
+173,170,,Farfalle #65,Makarna,Gnocchetti N°85,Makarna
+173,171,,Farfalle #65,Makarna,Barilla makarna,Makarna
+173,172,,Farfalle #65,Makarna,Pipette,Makarna
+174,169,,Filiz Bukle Yumurtalı,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+174,167,,Filiz Bukle Yumurtalı,Makarna,Tel şehriye,Makarna
+174,168,,Filiz Bukle Yumurtalı,Makarna,İnce Uzun Makarna,Makarna
+175,176,,Barilla Pipe Rigate Pasta 500 g,Makarna,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna
+175,171,,Barilla Pipe Rigate Pasta 500 g,Makarna,Barilla makarna,Makarna
+175,178,,Barilla Pipe Rigate Pasta 500 g,Makarna,Penne rigate,Makarna
+176,175,,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna,Barilla Pipe Rigate Pasta 500 g,Makarna
+176,171,,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna,Barilla makarna,Makarna
+176,181,,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna,Mutlu Manti Pasta 500 g,Makarna
+177,171,,Tam buğday kalem makarna,Makarna,Barilla makarna,Makarna
+177,168,,Tam buğday kalem makarna,Makarna,İnce Uzun Makarna,Makarna
+177,169,,Tam buğday kalem makarna,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+178,175,,Penne rigate,Makarna,Barilla Pipe Rigate Pasta 500 g,Makarna
+178,167,,Penne rigate,Makarna,Tel şehriye,Makarna
+178,168,,Penne rigate,Makarna,İnce Uzun Makarna,Makarna
+179,181,,Manti Türkische Teigwaren,Makarna,Mutlu Manti Pasta 500 g,Makarna
+179,184,,Manti Türkische Teigwaren,Makarna,Sade Makarna,Makarna
+179,174,,Manti Türkische Teigwaren,Makarna,Filiz Bukle Yumurtalı,Makarna
+180,167,,OBA ARPA ŞEHRİYE,Makarna,Tel şehriye,Makarna
+180,168,,OBA ARPA ŞEHRİYE,Makarna,İnce Uzun Makarna,Makarna
+180,169,,OBA ARPA ŞEHRİYE,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+181,175,,Mutlu Manti Pasta 500 g,Makarna,Barilla Pipe Rigate Pasta 500 g,Makarna
+181,186,,Mutlu Manti Pasta 500 g,Makarna,Arbella Bow-Tie Pasta 500 g,Makarna
+181,176,,Mutlu Manti Pasta 500 g,Makarna,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna
+182,181,,Spagetti,Makarna,Mutlu Manti Pasta 500 g,Makarna
+182,167,,Spagetti,Makarna,Tel şehriye,Makarna
+182,168,,Spagetti,Makarna,İnce Uzun Makarna,Makarna
+183,168,,Makaroma Linguine Makarna 500 G,Makarna,İnce Uzun Makarna,Makarna
+183,169,,Makaroma Linguine Makarna 500 G,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+183,171,,Makaroma Linguine Makarna 500 G,Makarna,Barilla makarna,Makarna
+184,177,,Sade Makarna,Makarna,Tam buğday kalem makarna,Makarna
+184,168,,Sade Makarna,Makarna,İnce Uzun Makarna,Makarna
+184,169,,Sade Makarna,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+185,168,,Makarna Burgu,Makarna,İnce Uzun Makarna,Makarna
+185,169,,Makarna Burgu,Makarna,Filiz Yüksük Makarna 500 G,Makarna
+185,171,,Makarna Burgu,Makarna,Barilla makarna,Makarna
+186,175,,Arbella Bow-Tie Pasta 500 g,Makarna,Barilla Pipe Rigate Pasta 500 g,Makarna
+186,181,,Arbella Bow-Tie Pasta 500 g,Makarna,Mutlu Manti Pasta 500 g,Makarna
+186,176,,Arbella Bow-Tie Pasta 500 g,Makarna,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna
+187,194,,Tortilla Lavaş,Unlu Mamuller,Dürüm Lavaş,Unlu Mamuller
+187,188,,Tortilla Lavaş,Unlu Mamuller,Tost Ekmeği,Unlu Mamuller
+187,191,,Tortilla Lavaş,Unlu Mamuller,Tam Buğday Unlu Ekmek,Unlu Mamuller
+188,196,,Tost Ekmeği,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+188,189,,Tost Ekmeği,Unlu Mamuller,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller
+188,191,,Tost Ekmeği,Unlu Mamuller,Tam Buğday Unlu Ekmek,Unlu Mamuller
+189,191,,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller,Tam Buğday Unlu Ekmek,Unlu Mamuller
+189,192,,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller
+189,196,,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+190,189,,Altın Çörek Zeytinli Kekikli,Unlu Mamuller,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller
+190,195,,Altın Çörek Zeytinli Kekikli,Unlu Mamuller,Kepekli Galeta,Unlu Mamuller
+190,193,,Altın Çörek Zeytinli Kekikli,Unlu Mamuller,Bazlama,Unlu Mamuller
+191,192,,Tam Buğday Unlu Ekmek,Unlu Mamuller,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller
+191,189,,Tam Buğday Unlu Ekmek,Unlu Mamuller,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller
+191,196,,Tam Buğday Unlu Ekmek,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+192,196,,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+192,191,,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller,Tam Buğday Unlu Ekmek,Unlu Mamuller
+192,189,,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller
+193,195,,Bazlama,Unlu Mamuller,Kepekli Galeta,Unlu Mamuller
+193,194,,Bazlama,Unlu Mamuller,Dürüm Lavaş,Unlu Mamuller
+193,196,,Bazlama,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+194,187,,Dürüm Lavaş,Unlu Mamuller,Tortilla Lavaş,Unlu Mamuller
+194,196,,Dürüm Lavaş,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+194,193,,Dürüm Lavaş,Unlu Mamuller,Bazlama,Unlu Mamuller
+195,193,,Kepekli Galeta,Unlu Mamuller,Bazlama,Unlu Mamuller
+195,194,,Kepekli Galeta,Unlu Mamuller,Dürüm Lavaş,Unlu Mamuller
+195,196,,Kepekli Galeta,Unlu Mamuller,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+196,192,,tam buğdaylı unlu köy ekmeği,Unlu Mamuller,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller
+196,191,,tam buğdaylı unlu köy ekmeği,Unlu Mamuller,Tam Buğday Unlu Ekmek,Unlu Mamuller
+196,188,,tam buğdaylı unlu köy ekmeği,Unlu Mamuller,Tost Ekmeği,Unlu Mamuller
+197,203,,Riviera Zeytinyağı,Yağlar,Natürel süzme zeytinyağı,Yağlar
+197,198,,Riviera Zeytinyağı,Yağlar,Zeytinyağı,Yağlar
+197,201,,Riviera Zeytinyağı,Yağlar,Sırma Corn Oil 2 L,Yağlar
+198,199,,Zeytinyağı,Yağlar,Riviera Zeytinyağı,Yağlar
+198,203,,Zeytinyağı,Yağlar,Natürel süzme zeytinyağı,Yağlar
+198,202,,Zeytinyağı,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+199,198,,Riviera Zeytinyağı,Yağlar,Zeytinyağı,Yağlar
+199,203,,Riviera Zeytinyağı,Yağlar,Natürel süzme zeytinyağı,Yağlar
+199,202,,Riviera Zeytinyağı,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+200,198,,Nero,Yağlar,Zeytinyağı,Yağlar
+200,199,,Nero,Yağlar,Riviera Zeytinyağı,Yağlar
+200,202,,Nero,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+201,205,,Sırma Corn Oil 2 L,Yağlar,Komili Sunflower Oil 2 l,Yağlar
+201,202,,Sırma Corn Oil 2 L,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+201,206,,Sırma Corn Oil 2 L,Yağlar,Komili Sunflower Oil 5 l,Yağlar
+202,201,,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar,Sırma Corn Oil 2 L,Yağlar
+202,205,,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar,Komili Sunflower Oil 2 l,Yağlar
+202,206,,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar,Komili Sunflower Oil 5 l,Yağlar
+203,197,,Natürel süzme zeytinyağı,Yağlar,Riviera Zeytinyağı,Yağlar
+203,198,,Natürel süzme zeytinyağı,Yağlar,Zeytinyağı,Yağlar
+203,201,,Natürel süzme zeytinyağı,Yağlar,Sırma Corn Oil 2 L,Yağlar
+204,199,,Ayçiçek yağı,Yağlar,Riviera Zeytinyağı,Yağlar
+204,202,,Ayçiçek yağı,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+204,198,,Ayçiçek yağı,Yağlar,Zeytinyağı,Yağlar
+205,206,,Komili Sunflower Oil 2 l,Yağlar,Komili Sunflower Oil 5 l,Yağlar
+205,201,,Komili Sunflower Oil 2 l,Yağlar,Sırma Corn Oil 2 L,Yağlar
+205,202,,Komili Sunflower Oil 2 l,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+206,205,,Komili Sunflower Oil 5 l,Yağlar,Komili Sunflower Oil 2 l,Yağlar
+206,201,,Komili Sunflower Oil 5 l,Yağlar,Sırma Corn Oil 2 L,Yağlar
+206,202,,Komili Sunflower Oil 5 l,Yağlar,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
