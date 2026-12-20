@@ -138,6 +138,15 @@
     <Compile Include="Pricing\PriceManagement.cs" />
     <Compile Include="Shopping\ShoppingModels.cs" />
     <Compile Include="Shopping\ShoppingListRepository.cs" />
+    <Compile Include="Shopping\ListEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Shopping\ShoppingListForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Shopping\ShoppingListForm.Designer.cs">
+      <DependentUpon>ShoppingListForm.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
