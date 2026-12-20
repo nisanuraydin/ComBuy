@@ -1,0 +1,43 @@
+﻿<!doctype html>
+<html lang="tr"><meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+body,#map{height:100vh;margin:0;background:#edf3fa;color:#052e65;font:14px Segoe UI,sans-serif}
+.pin{position:absolute;bottom:36px;left:0;transform:translateX(-50%);white-space:nowrap;color:#10284c;font:800 13px/17px "Segoe UI",sans-serif;paint-order:stroke fill;-webkit-text-stroke:3px white;text-shadow:0 1px 3px #fff}
+
+.branch svg{position:absolute;left:-12px;top:-35px;filter:drop-shadow(0 1px 2px #4225);z-index:1}
+.branch:hover .pin{color:#b10e19}
+#warning{position:absolute;top:8px;right:8px;background:white;padding:6px;z-index:1000}
+</style>
+<div id="map">Harita yükleniyor…</div><div hidden id="warning">Harita görüntüsü alınamadı.</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const host=document.getElementById('map');
+host.textContent='Harita yüklenemedi. İnternet bağlantını kontrol et.';
+if(window.L){
+ host.textContent='';
+ const map=L.map(host), group=L.layerGroup().addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+   maxZoom:19, attribution:'© <a target="_blank" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Photon API'
+ }).on('tileerror',()=>document.getElementById('warning').hidden=false).addTo(map);
+ new ResizeObserver(()=>map.invalidateSize()).observe(host);
+ window.chrome.webview.addEventListener('message',({data})=>{
+   group.clearLayers();
+   const center=data[0].point;
+
+   map.fitBounds(data.map(r=>r.point),{padding:[75,70],maxZoom:16,animate:false});
+   L.circleMarker(center,{radius:7,color:'white',fillColor:'#095adc',fillOpacity:1}).bindTooltip('Arama merkezi').addTo(group);
+   data.slice(1).forEach(({point,label,name,address})=>{
+     const text=document.createElement('div'), title=document.createElement('strong');
+     title.textContent=label;text.append(title,document.createElement('br'),address);
+     const icon=L.divIcon({className:'branch',html:'<div class="pin"></div><svg width="24" height="35" viewBox="0 0 24 35"><path fill="#ed1c24" d="M12 35C9 30 0 18 0 12a12 12 0 1 1 24 0c0 6-9 18-12 23Z"/><circle cx="12" cy="12" r="5.6" fill="white"/></svg>',iconSize:[0,0],popupAnchor:[0,-51]});
+     const pin=L.marker(point,{icon,title:label,riseOnHover:true}).addTo(group).bindPopup(text);
+     pin.getElement().firstChild.textContent=name;
+
+   });
+ });
+
+ window.chrome.webview.postMessage('ready');
+}
+</script></html>
+

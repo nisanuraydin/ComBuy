@@ -7,9 +7,9 @@ ComBuy, seçilen ürün için katalogdan en fazla üç öneri gösterir. Python 
 1. Visual Studio’da `ComBuy.slnx` çözümünü açın. Windows Forms projesinin hedefi **.NET Framework 4.8**’dir.
 2. İlk veritabanı kurulumunda Visual Studio sorgu penceresi veya SSMS üzerinden `(localdb)\MSSQLLocalDB` sunucusuna bağlanın. Sırayla [ComBuyDB_Schema.sql](../Database/ComBuyDB_Schema.sql) ve [ComBuy_SampleData.sql](../Database/ComBuy_SampleData.sql) dosyalarını çalıştırın. `ComBuyDB` kuruluysa mevcut veritabanını kullanın.
 3. ComBuy’u çalıştırın. **Ürün önerileri** ekranında **Önerileri CSV’den yenile** düğmesine basıp [demo_suggestions.csv](demo_suggestions.csv) dosyasını seçin.
-4. **Pirinç 1 kg** seçildiğinde sırasıyla **Süt 1 L** ve **Yumurta 10 adet** görünür. **Süt 1 L** seçildiğinde ilk öneri **Yumurta 10 adet** olarak güncellenir.
+4. **Altınbaşak Light** seçildiğinde aynı kategoriden üç öneri görünür.
 
-Demo CSV’si, [Instacart Market Basket Analysis](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) arşivi ve [demo_catalog.csv](demo_catalog.csv) kullanılarak üretildi. İki pirinç kaydı tek grup sayıldığı için katalogdaki dört kayıt üç ürün grubuna karşılık gelir. Veri seti bu katalog için sekiz yönlü öneri üretti. Kategoriye dayalı öneri yolu otomatik testlerde örnek katalogla ayrıca doğrulanır.
+Hazır [katalog](demo_catalog.csv), Open Food Facts kaynaklı 202 ComBuy ürününü içerir. Her ürün için aynı kategorideki farklı isimli ürünler arasından ortak kelimeler, marka, birim ve paket miktarı yakınlığına göre üç alternatif seçildi. Bu 606 kayıtta Score boştur. Bunlar birlikte satın alma istatistikleri değildir. Aşağıdaki Python akışı ayrı olarak Instacart sepetlerini işler.
 
 ## Yeni öneri üretme
 
@@ -60,7 +60,7 @@ Yeni bir ürüne eşleşme eklemek için `product_aliases.csv` dosyasının bir 
 & $py -m unittest discover -s Recommendations -v
 ```
 
-Python testleri, adın doğru Instacart koridorunda eşleşmesini, parçalar arasında kalan siparişlerin tek sayılmasını, üç öneri sınırını ve kategoriye dayalı önerileri denetler. WinForms’u elle kontrol etmek için demo CSV’sini iki kez yükleyin. Ardından farklı ürünler seçip önerilerin güncellendiğini doğrulayın. Demo dosyası yüklendikten sonra `ComBuyDB` içinde aşağıdaki ilk sorgunun sonucu `8`, ikinci sorgunun sonucu boş olmalıdır.
+Python testleri, adın doğru Instacart koridorunda eşleşmesini, parçalar arasında kalan siparişlerin tek sayılmasını, üç öneri sınırını ve kategoriye dayalı önerileri denetler. WinForms’u elle kontrol etmek için demo CSV’sini iki kez yükleyin. Ardından farklı ürünler seçip önerilerin güncellendiğini doğrulayın. Demo dosyası yüklendikten sonra `ComBuyDB` içinde aşağıdaki ilk sorgunun sonucu `606`, ikinci sorgunun sonucu boş olmalıdır.
 
 ```sql
 SELECT COUNT(*) AS OneriSayisi FROM dbo.ProductSuggestions;

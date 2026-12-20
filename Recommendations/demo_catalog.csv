@@ -1,5 +1,203 @@
 ProductID,ProductName,CategoryName
-1,Pirinç 1 kg,Bakliyat
-2,Pirinç 2 kg,Bakliyat
-3,Süt 1 L,Süt Ürünleri
-4,Yumurta 10 adet,Kahvaltılık
+5,Green peas,Bakliyat
+6,"Kichererbsen, eingelegt",Bakliyat
+7,Köz Biberli Humus,Bakliyat
+8,Barbunya pilaki,Bakliyat
+9,pois chiche,Bakliyat
+10,Frozen Green Peas,Bakliyat
+11,Tadım White Roasted Chickpeas 180 g,Bakliyat
+12,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat
+13,Reis Kırmızı Mercimek,Bakliyat
+14,Duru- červená fazuľa 400g,Bakliyat
+15,Burcu organik Haşlanmış Fasulye,Bakliyat
+16,Yayla Red Lentils 1 kg,Bakliyat
+17,Yayla Green Lentils 1 kg,Bakliyat
+18,Haşlanmış Nohut,Bakliyat
+19,Yeşil İç Mercimek,Bakliyat
+20,Yurdum Bezelye Konservesi,Bakliyat
+21,Roasted&salted peanuts,Bakliyat
+22,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat
+23,Feast Green Beans 450 g,Bakliyat
+24,Linser Lentils,Bakliyat
+25,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+26,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+27,İçim Kefir,Süt Ürünleri
+28,İçim Cream Cheese 300 g,Süt Ürünleri
+29,Dimes milkshake 310 çilekli,Süt Ürünleri
+30,Taze Kaşar,Süt Ürünleri
+31,Beyaz Krem Peynir,Süt Ürünleri
+32,Labne,Süt Ürünleri
+33,Cheddarlı Krem Peynir,Süt Ürünleri
+34,Labne,Süt Ürünleri
+35,Yarım Yağlı Tost Peyniri,Süt Ürünleri
+36,Dr Oetker Do Whipped Cream,Süt Ürünleri
+37,Light Beyaz Peynir,Süt Ürünleri
+38,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+39,Ayran,Süt Ürünleri
+40,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri
+41,Sütaş Süzme Peynir 250 G,Süt Ürünleri
+42,Çilekli süt,Süt Ürünleri
+43,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+44,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri
+45,Eker Kaymak 100 G,Süt Ürünleri
+46,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri
+47,Çırpılmış Yoğurt,Süt Ürünleri
+48,Güney lor peyniri,Süt Ürünleri
+49,Sek Quark Çilek 140 G,Süt Ürünleri
+50,Kakaolu fındık kreması,Kahvaltılık
+51,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+52,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık
+53,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık
+54,Special K classic,Kahvaltılık
+55,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık
+56,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+57,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+58,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık
+59,Çilek Reçeli,Kahvaltılık
+60,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık
+61,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık
+62,Balparmak Çam Balı 850 G,Kahvaltılık
+63,Şekerli Fındık Ezmesi,Kahvaltılık
+64,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık
+65,Çilek Reçeli,Kahvaltılık
+66,Peripella Kakaolu Fındıklı Krema,Kahvaltılık
+67,Süzme Çiçek Balı,Kahvaltılık
+68,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık
+69,Findux,Kahvaltılık
+70,Ülker Taç Crackers 76 g,Atıştırmalık
+71,Altınbaşak tahıl cipsi,Atıştırmalık
+72,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık
+73,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık
+74,Pizza Kraker,Atıştırmalık
+75,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık
+76,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık
+77,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık
+78,Eti Fish Crackers 40 g,Atıştırmalık
+79,Crax,Atıştırmalık
+80,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık
+81,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık
+82,Doritos Turca,Atıştırmalık
+83,Çizi Peynirli Kraker,Atıştırmalık
+84,Crackers,Atıştırmalık
+85,Tırtıklı Sade Patates Cipsi,Atıştırmalık
+86,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık
+87,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık
+88,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık
+89,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık
+90,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık
+91,Altınbaşak Light,Bisküvi
+92,Laviva selection,Bisküvi
+93,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi
+94,ülker Bitter Cikolatali Gofret,Bisküvi
+95,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi
+96,laviva,Bisküvi
+97,Ülker Albeni Mini,Bisküvi
+98,Çikolatalı Gofret Maxi,Bisküvi
+99,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi
+100,Eti Petito Gofret Kakaolu 26 G,Bisküvi
+101,Cin,Bisküvi
+102,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi
+103,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi
+104,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi
+105,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi
+106,Benim O Kombo Fındıklı,Bisküvi
+107,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi
+108,eti puf gold,Bisküvi
+109,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi
+110,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi
+111,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi
+112,Nutymax Sütlü,Bisküvi
+113,Kakaolu Gofret,Bisküvi
+114,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi
+115,4 Kat Sütlü Çikolatalı Gofret,Bisküvi
+116,Premium Bitter Çikolatalı Gofret,Bisküvi
+117,Karam Bitter Çikolata,Çikolata
+118,no:1 Hazelnut,Çikolata
+119,Extra Milk Chocolate,Çikolata
+120,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata
+121,Ülker pistachio white chocolate,Çikolata
+122,Ülker Bol Sütlü Kare Çikolata,Çikolata
+123,Fındıklı Sütlü Kare Çikolata,Çikolata
+124,Ülker %60 Bitter Çikolata 60 G,Çikolata
+125,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata
+126,Godiva dark chocolate,Çikolata
+127,Ülker Bol Sütlü Çikolata,Çikolata
+128,Kuvertür %54 Bitter Çikolata,Çikolata
+129,Eti Karam Bitter,Çikolata
+130,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata
+131,Eti Canga Caramel Cookie Bar 45 g,Çikolata
+132,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata
+133,damak karamel krokan,Çikolata
+134,nestle damak karamel krokan,Çikolata
+135,Nestle Damak inci,Çikolata
+136,Damak gece,Çikolata
+137,Tablet Çikolata Bitter,Çikolata
+138,Bütün Fındıklı Sütlü Çikolata,Çikolata
+139,Choco spoons,Çikolata
+140,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata
+141,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata
+142,Beden pınarı su,İçecekler
+143,Doğadan Ihlamur Çayı,İçecekler
+144,coca-cola 1 L,İçecekler
+145,Fuse tea mango,İçecekler
+146,Fanta Portakal,İçecekler
+147,Coca-Cola Light Gazlı İçecek 1 L,İçecekler
+148,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler
+149,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler
+150,Fuse tea kavun çilek,İçecekler
+151,Mango Loco Energy Drink,İçecekler
+152,Monster ultra,İçecekler
+153,monster enerji,İçecekler
+154,Predator Enerji İçeceği 1 L,İçecekler
+155,Coca-Cola Orijinal Tat,İçecekler
+156,Sprite,İçecekler
+157,Karışık Meyveli Enerji İçeceği,İçecekler
+158,Fanta alma,İçecekler
+159,Naturali,İçecekler
+160,DOĞAL MİNERALLİ SU,İçecekler
+161,Firatsu,İçecekler
+162,Elmacık mineralli su,İçecekler
+163,Torku süt 180 kakaolu,İçecekler
+164,Beyoğlu sade gazoz,İçecekler
+165,"Su 1,5 L",İçecekler
+166,Ayran,İçecekler
+167,Tel şehriye,Makarna
+168,İnce Uzun Makarna,Makarna
+169,Filiz Yüksük Makarna 500 G,Makarna
+170,Gnocchetti N°85,Makarna
+171,Barilla makarna,Makarna
+172,Pipette,Makarna
+173,Farfalle #65,Makarna
+174,Filiz Bukle Yumurtalı,Makarna
+175,Barilla Pipe Rigate Pasta 500 g,Makarna
+176,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna
+177,Tam buğday kalem makarna,Makarna
+178,Penne rigate,Makarna
+179,Manti Türkische Teigwaren,Makarna
+180,OBA ARPA ŞEHRİYE,Makarna
+181,Mutlu Manti Pasta 500 g,Makarna
+182,Spagetti,Makarna
+183,Makaroma Linguine Makarna 500 G,Makarna
+184,Sade Makarna,Makarna
+185,Makarna Burgu,Makarna
+186,Arbella Bow-Tie Pasta 500 g,Makarna
+187,Tortilla Lavaş,Unlu Mamuller
+188,Tost Ekmeği,Unlu Mamuller
+189,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller
+190,Altın Çörek Zeytinli Kekikli,Unlu Mamuller
+191,Tam Buğday Unlu Ekmek,Unlu Mamuller
+192,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller
+193,Bazlama,Unlu Mamuller
+194,Dürüm Lavaş,Unlu Mamuller
+195,Kepekli Galeta,Unlu Mamuller
+196,tam buğdaylı unlu köy ekmeği,Unlu Mamuller
+197,Riviera Zeytinyağı,Yağlar
+198,Zeytinyağı,Yağlar
+199,Riviera Zeytinyağı,Yağlar
+200,Nero,Yağlar
+201,Sırma Corn Oil 2 L,Yağlar
+202,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar
+203,Natürel süzme zeytinyağı,Yağlar
+204,Ayçiçek yağı,Yağlar
+205,Komili Sunflower Oil 2 l,Yağlar
+206,Komili Sunflower Oil 5 l,Yağlar

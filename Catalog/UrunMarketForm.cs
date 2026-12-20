@@ -38,6 +38,10 @@ namespace ComBuy.Catalog
         private ComboBox _cmbUnit;
         private NumericUpDown _nudPackageSize;
         private int _selectedProductId;
+        private CheckBox _apiOnly;
+        private PictureBox _productPhoto;
+        private Label _photoCaption;
+        private readonly Dictionary<ProductModel, string> _apiAmounts = new Dictionary<ProductModel, string>();
 
         // Categories controls
         private DataGridView _dgvCategories;
@@ -105,6 +109,8 @@ namespace ComBuy.Catalog
             tabs.TabPages.Add(BuildProductsTab());
             tabs.TabPages.Add(BuildCategoriesTab());
             tabs.TabPages.Add(BuildMarketsTab());
+            tabs.Multiline = true;
+            tabs.TabPages.Add(BuildPriceTab());
             root.Controls.Add(tabs, 0, 0);
 
             var statusBar = new Panel
@@ -198,11 +204,22 @@ namespace ComBuy.Catalog
             btnSearch.Click += (s, e) => LoadProducts();
             searchFlow.Controls.Add(btnSearch);
 
+            _apiOnly = new CheckBox { Text = "Yalnız API ürünleri", AutoSize = true, Margin = new Padding(6, 9, 8, 0) };
+            _apiOnly.CheckedChanged += (s, e) =>
+            {
+                _cmbFilterCategory.Enabled = !_apiOnly.Checked;
+                if (!_suppressSelectionEvents) LoadProducts();
+            };
+            searchFlow.Controls.Add(_apiOnly);
+            var import = CreateButton("API’den içe aktar", _accentColor, Color.White);
+            import.Click += async (s, e) => await ImportProductsAsync(import);
+            searchFlow.Controls.Add(import);
+
             var btnResetSearch = CreateButton("Temizle", _neutralBg, _headingColor);
             btnResetSearch.Click += (s, e) =>
             {
                 _suppressSelectionEvents = true;
-                _txtProductSearch.Clear();
+                _txtProductSearch.Clear(); _apiOnly.Checked = false;
                 if (_cmbFilterCategory.Items.Count > 0)
                     _cmbFilterCategory.SelectedIndex = 0;
                 _suppressSelectionEvents = false;
@@ -237,6 +254,7 @@ namespace ComBuy.Catalog
             _dgvProducts = CreateStyledGrid();
             _dgvProducts.DataSource = _productsBindingSource;
             ConfigureProductGridColumns();
+            _dgvProducts.CellFormatting += FormatProductCell;
             _dgvProducts.SelectionChanged += OnProductGridSelectionChanged;
             gridCard.Controls.Add(_dgvProducts);
             body.Controls.Add(gridCard, 0, 0);
@@ -257,10 +275,23 @@ namespace ComBuy.Catalog
             formTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var title = CreateSectionTitle("Ürün Bilgileri");
-            formTable.Controls.Add(title, 0, 0);
+            var header = new Panel { Dock = DockStyle.Top, Height = 98 };
+            _productPhoto = new PictureBox { Dock = DockStyle.Right, Width = 98,
+                SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White };
+            _photoCaption = new Label { Dock = DockStyle.Fill, ForeColor = _mutedColor,
+                Font = new Font("Segoe UI", 8.5F), Text = "Görsel için ürün seçin." };
+            var info = new Panel { Dock = DockStyle.Fill };
+            title.Dock = DockStyle.Top;
+            info.Controls.Add(_photoCaption);
+            info.Controls.Add(title);
+            header.Controls.Add(info);
+            header.Controls.Add(_productPhoto);
+            formTable.Controls.Add(header, 0, 0);
+            _productPhoto.Disposed += (s, e) => _productPhoto.Image?.Dispose();
 
             _txtProductName = new TextBox { Dock = DockStyle.Fill, MaxLength = 200 };
             _txtBarcode = new TextBox { Dock = DockStyle.Fill, MaxLength = 20 };
+            _txtBarcode.TextChanged += (s, e) => ShowProductPhoto(_txtBarcode.Text.Trim());
             _txtBrand = new TextBox { Dock = DockStyle.Fill, MaxLength = 100 };
             _cmbProductCategory = new ComboBox
             {
@@ -279,7 +310,7 @@ namespace ComBuy.Catalog
             {
                 Dock = DockStyle.Fill,
                 DecimalPlaces = 3,
-                Minimum = 0.001M,
+                Minimum = 0M,
                 Maximum = 100000M,
                 Increment = 0.5M,
                 Value = 1.000M
@@ -495,51 +526,42 @@ namespace ComBuy.Catalog
             return page;
         }
 
+        private readonly Dictionary<string, Image> _thumbnails = new Dictionary<string, Image>();
+
         private void ConfigureProductGridColumns()
         {
-            _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
+            _dgvProducts.RowTemplate.Height = 62;
+            _dgvProducts.Columns.Add(new DataGridViewImageColumn
             {
-                DataPropertyName = nameof(ProductModel.ProductID),
-                HeaderText = "ID",
-                Width = 52
+                Name = "Photo", HeaderText = "Görsel", Width = 82,
+                ImageLayout = DataGridViewImageCellLayout.Zoom,
+                DefaultCellStyle = new DataGridViewCellStyle { NullValue = null, Padding = new Padding(5) }
             });
             _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
             {
-                DataPropertyName = nameof(ProductModel.Barcode),
-                HeaderText = "Barkod",
-                Width = 115
+                DataPropertyName = nameof(ProductModel.ProductName), HeaderText = "Ürün Adı",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, MinimumWidth = 135,
+                DefaultCellStyle = new DataGridViewCellStyle { WrapMode = DataGridViewTriState.True }
             });
             _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
             {
-                DataPropertyName = nameof(ProductModel.ProductName),
-                HeaderText = "Ürün Adı",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+                DataPropertyName = nameof(ProductModel.Brand), HeaderText = "Marka", Width = 110
             });
             _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
             {
-                DataPropertyName = nameof(ProductModel.Brand),
-                HeaderText = "Marka",
-                Width = 110
+                DataPropertyName = nameof(ProductModel.CategoryName), HeaderText = "Kategori", Width = 120
             });
             _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
             {
-                DataPropertyName = nameof(ProductModel.CategoryName),
-                HeaderText = "Kategori",
-                Width = 120
+                Name = "Amount", HeaderText = "Miktar", Width = 100
             });
-            _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                DataPropertyName = nameof(ProductModel.Unit),
-                HeaderText = "Birim",
-                Width = 60
-            });
-            _dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                DataPropertyName = nameof(ProductModel.PackageSize),
-                HeaderText = "Paket",
-                Width = 75,
-                DefaultCellStyle = new DataGridViewCellStyle { Format = "0.###" }
-            });
+            _dgvProducts.Disposed += (sender, args) => ClearThumbnails();
+        }
+
+        private void ClearThumbnails()
+        {
+            foreach (var image in _thumbnails.Values) image?.Dispose();
+            _thumbnails.Clear();
         }
 
         #endregion
@@ -635,21 +657,34 @@ namespace ComBuy.Catalog
             try
             {
                 var search = _txtProductSearch.Text;
-                var categoryId = GetSelectedFilterCategoryId();
-                var products = _repository.SearchProducts(search, categoryId);
-
+                var categoryId = _apiOnly.Checked ? null : GetSelectedFilterCategoryId();
+                var products = _apiOnly.Checked ? new List<ProductModel>() : _repository.SearchProducts(search, categoryId);
+                _apiAmounts.Clear();
+                if (!categoryId.HasValue)
+                {
+                    var codes = new HashSet<string>(products.Select(x => x.Barcode));
+                    foreach (var item in Services.SavedApiProducts.Load())
+                    {
+                        if (!Services.SavedApiProducts.Matches(item, search) || !codes.Add(item.Barcode)) continue;
+                        var row = new ProductModel { ProductName = item.Name, Barcode = item.Barcode, Brand = item.Brands };
+                        _apiAmounts[row] = item.Quantity;
+                        products.Add(row);
+                    }
+                }
                 _suppressSelectionEvents = true;
                 try
                 {
                     _productsBindingSource.DataSource = products;
                     _dgvProducts.ClearSelection();
+                    _dgvProducts.CurrentCell = null;
                 }
                 finally
                 {
                     _suppressSelectionEvents = false;
                 }
 
-                SetStatus(string.Format("{0} ürün listelendi.", products.Count), false);
+                if (_selectedProductId > 0) ClearProductForm();
+                SetStatus(products.Count + " ürün listelendi. " + _apiAmounts.Count + " kayıt Open Food Facts listesinden.", false);
             }
             catch (Exception ex)
             {
@@ -677,10 +712,10 @@ namespace ComBuy.Catalog
 
         private void OnProductGridSelectionChanged(object sender, EventArgs e)
         {
-            if (_suppressSelectionEvents || _dgvProducts.CurrentRow == null)
+            if (_suppressSelectionEvents || _dgvProducts.SelectedRows.Count == 0)
                 return;
 
-            if (!(_dgvProducts.CurrentRow.DataBoundItem is ProductModel product))
+            if (!(_dgvProducts.SelectedRows[0].DataBoundItem is ProductModel product))
                 return;
 
             _errorProvider.Clear();
@@ -688,6 +723,24 @@ namespace ComBuy.Catalog
             _txtProductName.Text = product.ProductName;
             _txtBarcode.Text = product.Barcode;
             _txtBrand.Text = product.Brand;
+            if (string.IsNullOrEmpty(product.Barcode)) ShowProductPhoto(null);
+            if (_apiAmounts.TryGetValue(product, out var amount))
+            {
+                _cmbProductCategory.SelectedIndex = -1;
+                if (Services.ApiProductModel.TryGetPackage(amount, out var unit, out var size))
+                {
+                    _cmbUnit.SelectedItem = unit;
+                    _nudPackageSize.Value = size;
+                    SetStatus($"Open Food Facts • {amount} → {size:0.###} {unit}. Kategoriyi seçip bilgileri kontrol edin.", false);
+                }
+                else
+                {
+                    _cmbUnit.SelectedIndex = -1;
+                    _nudPackageSize.Value = 0;
+                    SetStatus("Miktar eksik veya tanınmadı. Birim ve paket boyutunu elle girin.", true);
+                }
+                return;
+            }
             _cmbProductCategory.SelectedValue = product.CategoryID;
             _cmbUnit.SelectedItem = product.Unit;
             _nudPackageSize.Value = Math.Max(_nudPackageSize.Minimum, Math.Min(_nudPackageSize.Maximum, product.PackageSize));
@@ -801,12 +854,89 @@ namespace ComBuy.Catalog
             return true;
         }
 
+        private void ShowProductPhoto(string barcode)
+        {
+            var old = _productPhoto.Image;
+            _productPhoto.Image = Services.OpenFoodFactsService.ReadPhoto(barcode);
+            old?.Dispose();
+            _productPhoto.Visible = _productPhoto.Image != null;
+            _photoCaption.Text = _productPhoto.Image != null ? "Fotoğraf: Open Food Facts\nCC BY-SA 3.0"
+                : string.IsNullOrEmpty(barcode) ? "Barkod veya görsel yok." : "Kayıtlı görsel yok.";
+        }
+
+        private Image GetThumbnail(string barcode)
+        {
+            if (string.IsNullOrWhiteSpace(barcode)) return null;
+            if (_thumbnails.TryGetValue(barcode, out var image)) return image;
+            using (var source = Services.OpenFoodFactsService.ReadPhoto(barcode))
+            {
+                if (source != null)
+                {
+                    double scale = Math.Min(1.0, 96.0 / Math.Max(source.Width, source.Height));
+                    image = new Bitmap(source, Math.Max(1, (int)(source.Width * scale)),
+                        Math.Max(1, (int)(source.Height * scale)));
+                }
+            }
+            _thumbnails[barcode] = image;
+            return image;
+        }
+
+        private void FormatProductCell(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            var column = _dgvProducts.Columns[e.ColumnIndex].Name;
+            if (column != "Photo" && column != "Amount") return;
+            if (!(_dgvProducts.Rows[e.RowIndex].DataBoundItem is ProductModel row)) return;
+            if (column == "Photo")
+                e.Value = GetThumbnail(row.Barcode);
+            else if (_apiAmounts.TryGetValue(row, out var amount))
+                e.Value = string.IsNullOrWhiteSpace(amount) ? "—" : amount;
+            else if (row.PackageSize < 1m && (row.Unit == "kg" || row.Unit == "L"))
+                e.Value = $"{row.PackageSize * 1000m:0.###} " + (row.Unit == "kg" ? "g" : "ml");
+            else
+                e.Value = $"{row.PackageSize:0.###} {row.Unit}";
+            e.FormattingApplied = true;
+        }
+
+        private async System.Threading.Tasks.Task ImportProductsAsync(Button button)
+        {
+            var term = _txtProductSearch.Text.Trim();
+            button.Enabled = false;
+            try
+            {
+                var items = await new Services.OpenFoodFactsService().SearchAsync(term);
+                if (IsDisposed) return;
+                if (items.Length == 0) { SetStatus("Aktarılacak ürün bulunamadı.", false); return; }
+                Services.SavedApiProducts.Merge(items);
+                var service = new Services.OpenFoodFactsService();
+                int loaded = 0;
+                foreach (var item in items)
+                {
+                    if (IsDisposed) return;
+                    button.Text = "Fotoğraflar alınıyor…";
+                    if (await service.CachePhotoAsync(item)) loaded++;
+                }
+                if (IsDisposed) return;
+                ClearThumbnails();
+                button.Text = "API’den içe aktar";
+                LoadProducts();
+                ShowProductPhoto(_txtBarcode.Text.Trim());
+                SetStatus(loaded + " ürünün fotoğrafı hazır.", false);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed) SetStatus("Aktarım tamamlanamadı. " + ex.Message, true);
+            }
+            finally { if (!button.IsDisposed) { button.Enabled = true; button.Text = "API’den içe aktar"; } }
+        }
+
         private void ClearProductForm()
         {
             _errorProvider.Clear();
             _selectedProductId = 0;
             _txtProductName.Clear();
             _txtBarcode.Clear();
+            ShowProductPhoto(null);
             _txtBrand.Clear();
             if (_cmbProductCategory.Items.Count > 0)
                 _cmbProductCategory.SelectedIndex = 0;
