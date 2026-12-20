@@ -136,6 +136,8 @@
     </Compile>
     <Compile Include="Pricing\PriceRepository.cs" />
     <Compile Include="Pricing\PriceManagement.cs" />
+    <Compile Include="Shopping\ShoppingModels.cs" />
+    <Compile Include="Shopping\ShoppingListRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
