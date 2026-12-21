@@ -7,6 +7,7 @@ using System.Linq;
 using System.Windows.Forms;
 using ComBuy.Catalog;
 using ComBuy.Services;
+using ComBuy.Shopping;
 
 namespace ComBuy.Pricing
 {
@@ -22,7 +23,7 @@ namespace ComBuy.Pricing
         private readonly FlowLayoutPanel cards = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true };
         private readonly Panel browse = new Panel { Dock = DockStyle.Fill };
         private readonly Panel detail = new Panel { Dock = DockStyle.Fill, Visible = false };
-        private readonly CheckBox deals = new CheckBox { Text = "İndirimliler", AutoSize = true, ForeColor = Color.White };
+        private readonly CheckBox deals = new DiscountFilter();
         private readonly Label count = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Muted };
 
         private List<ProductModel> products = new List<ProductModel>();
@@ -30,13 +31,107 @@ namespace ComBuy.Pricing
         private int category;
         private readonly Label note = new Label { AutoSize=true, ForeColor=Muted, Visible=false };
 
-        private sealed class SearchBar : TableLayoutPanel
+        private sealed class DiscountFilter : CheckBox
         {
+            public DiscountFilter()
+            {
+                Text = AccessibleName = "İndirimliler";
+                AutoSize = false;
+                Size = new Size(151, 36);
+                Margin = new Padding(9, 3, 0, 0);
+                Cursor = Cursors.Hand;
+                SetStyle(ControlStyles.Opaque | ControlStyles.ResizeRedraw, true);
+                DoubleBuffered = true;
+            }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var g=e.Graphics;
+                var fill=Checked ? Color.FromArgb(112,238,207) : Color.White;
+                PaintPill(g,this,fill);
+                if (Width < 48 || Height < 12) return;
+                int d=Height-10;
+                using(var badge=new SolidBrush(Green))
+                using(var font=new Font("Segoe UI",10,FontStyle.Bold))
+                {
+
+                    g.FillEllipse(badge,6,5,d,d);
+                    var flags=TextFormatFlags.VerticalCenter|TextFormatFlags.HorizontalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPadding;
+                    TextRenderer.DrawText(g,"%",font,new Rectangle(6,5,d,d),Color.White,flags);
+                    TextRenderer.DrawText(g,Text,font,new Rectangle(d+8,0,Width-d-18,Height),Navy,flags);
+                    if(Focused && ShowFocusCues)
+                        ControlPaint.DrawFocusRectangle(g,new Rectangle(d+11,6,Width-d-24,Height-12),Navy,fill);
+                }
+            }
+        }
+
+        private static void PaintPill(Graphics g, Control control, Color fill)
+        {
+            var parent=control.Parent;
+            if(parent==null || parent.Width<1 || parent.Height<1) return;
+            SearchBar.DrawBackground(g,new Rectangle(-control.Left,-control.Top,parent.Width,parent.Height));
+            int w=control.Width-2, h=control.Height-2;
+            if(w<2 || h<2) return;
+            g.SmoothingMode=SmoothingMode.AntiAlias;
+            using(var path=ProductCard.Rounded(new Rectangle(1,1,w,h),Math.Min(w,h)/2))
+            using(var brush=new SolidBrush(fill)) g.FillPath(brush,path);
+        }
+
+        private sealed class SearchField : Panel
+        {
+            public SearchField() { DoubleBuffered=true; ResizeRedraw=true; }
             protected override void OnPaintBackground(PaintEventArgs e)
             {
-                if (Width<1 || Height<1) return;
-                using(var brush=new LinearGradientBrush(ClientRectangle, Navy, Color.FromArgb(9,94,134),0f))
-                    e.Graphics.FillRectangle(brush,ClientRectangle);
+                PaintPill(e.Graphics,this,Color.White);
+            }
+        }
+
+        private sealed class SearchButton : Button
+        {
+            private bool hover;
+            public SearchButton() { DoubleBuffered=true; ResizeRedraw=true; }
+            protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover=true; Invalidate(); }
+            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover=false; Invalidate(); }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var color=hover ? ControlPaint.Light(BackColor,0.25f) : BackColor;
+                PaintPill(e.Graphics,this,color);
+                TextRenderer.DrawText(e.Graphics,Text,Font,ClientRectangle,Navy,
+                    TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+                if(Focused && ShowFocusCues)
+                    ControlPaint.DrawFocusRectangle(e.Graphics,Rectangle.Inflate(ClientRectangle,-11,-7),Navy,color);
+            }
+        }
+
+        private static Button FilterButton(string text,Color color,int width)
+        {
+            return new SearchButton { Text=text, BackColor=color, Size=new Size(width,36),
+                Font=new Font("Segoe UI",10,FontStyle.Bold),Cursor=Cursors.Hand };
+        }
+
+        private sealed class SearchBar : TableLayoutPanel
+        {
+            public SearchBar() { DoubleBuffered=true; ResizeRedraw=true; }
+            protected override void OnSizeChanged(EventArgs e)
+            {
+                base.OnSizeChanged(e);
+                Invalidate(true);
+            }
+            protected override void OnPaintBackground(PaintEventArgs e)
+            {
+                e.Graphics.Clear(Parent?.BackColor ?? Color.FromArgb(246,249,253));
+                if(Width<4 || Height<4) return;
+                DrawBackground(e.Graphics,ClientRectangle);
+            }
+
+            internal static void DrawBackground(Graphics g, Rectangle bounds)
+            {
+                if(bounds.Width<4 || bounds.Height<4) return;
+                g.SmoothingMode=SmoothingMode.AntiAlias;
+                int radius=Math.Min(Math.Min(bounds.Width,bounds.Height)/2-1,bounds.Height/5);
+                using(var brush=new LinearGradientBrush(bounds,Navy,Color.FromArgb(9,94,134),0f))
+                using(var path=ProductCard.Rounded(Rectangle.Inflate(bounds,-1,-1),Math.Max(1,radius)))
+                    g.FillPath(brush,path);
+
             }
         }
 
@@ -61,16 +156,24 @@ namespace ComBuy.Pricing
             bar.Controls.Add(heading,0,0);
             bar.SetColumnSpan(heading,4);
             search.Font = new Font(Font.FontFamily,11);
-            search.Margin = new Padding(3,6,8,0);
-            bar.Controls.Add(search,0,1);
-            var go = ActionButton("Ara", Color.FromArgb(112,238,207), Navy);
+            var field=new SearchField {
+                BackColor=Color.White,Height=36,Margin=new Padding(3,3,8,0),
+                Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right
+            };
+            search.BorderStyle=BorderStyle.None;
+            search.Dock=DockStyle.Top;
+            field.Padding=new Padding(14,Math.Max(1,(field.Height-search.PreferredHeight)/2),14,0);
+            field.Controls.Add(search);
+            field.Click+=(s,e)=>search.Focus();
+            bar.Controls.Add(field,0,1);
+            var go = FilterButton("Ara", Color.FromArgb(112,238,207), 74);
             go.Click += (s,e) => Filter();
             search.KeyDown += (s,e) => { if(e.KeyCode==Keys.Enter) { e.SuppressKeyPress=true; Filter(); } };
             bar.Controls.Add(go,1,1);
-            var reset = ActionButton("Temizle", Pale, Navy);
+            var reset = FilterButton("Temizle", Pale, 96);
             reset.Click += (s,e) => ShowAll();
             bar.Controls.Add(reset,2,1);
-            deals.BackColor = Color.Transparent; deals.Margin = new Padding(10,9,0,0);
+
             deals.CheckedChanged += (s,e) => Filter();
             bar.Controls.Add(deals,3,1);
             categories.Padding = new Padding(0,6,0,4);
@@ -203,7 +306,18 @@ namespace ComBuy.Pricing
                 offers.TryGetValue(p.ProductID,out var list);
                 var card = new ProductCard(p,list);
                 card.Click += (s,e) => ShowOffers(p,list);
-                cards.Controls.Add(card);
+                var tile = new Panel { Margin=new Padding(6), BackColor=cards.BackColor };
+                var add = new ListActionButton();
+                tile.Resize += (s,e) => add.SetBounds(10, tile.Height-40, Math.Max(1,tile.Width-20), 30);
+                add.AccessibleName=p.ProductName+" listeye ekle";
+                add.Enabled=p.ProductID>0;
+                if(!add.Enabled) add.Text="Önce kataloğa kaydet";
+                add.Click+=(s,e)=>ChooseList(p,add);
+                card.Dock=DockStyle.Fill;
+                tile.Controls.Add(card);
+                tile.Controls.Add(add);
+                add.BringToFront();
+                cards.Controls.Add(tile);
             }
             if(matches.Count==0) cards.Controls.Add(new Label { AutoSize=true, ForeColor=Muted,
                 Text="Ürün bulunamadı. Aramayı veya filtreleri temizleyin.", Margin=new Padding(12) });
@@ -212,17 +326,112 @@ namespace ComBuy.Pricing
             cards.AutoScrollPosition=Point.Empty;
         }
 
+        private void ChooseList(ProductModel product, Button trigger)
+        {
+            using (var dialog = new Form {
+                Text = "Listeye ekle", ClientSize = new Size(436,370), Font = new Font("Segoe UI",10),
+                BackColor = Color.White, ForeColor = Navy, StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+                ShowInTaskbar = false, AutoScaleMode = AutoScaleMode.Dpi })
+            {
+                var title = new Label { Text = product.ProductName, AutoEllipsis = true,
+                    Bounds = new Rectangle(20,14,396,48), Font = new Font("Segoe UI",12,FontStyle.Bold) };
+                var prompt = new Label { Text = "Alışveriş listeni seç", Bounds = new Rectangle(20,65,390,26) };
+                var picker = new ListBox { Bounds = new Rectangle(20,94,396,126), IntegralHeight = false,
+                    DisplayMember = nameof(ShoppingListModel.ListName), AccessibleName = "Alışveriş listesi",
+                    HorizontalScrollbar = true, BorderStyle = BorderStyle.FixedSingle };
+                var create = ActionButton("+ Yeni liste",Pale,Navy);
+                create.Location = new Point(20,231);
+                var amount = new NumericUpDown { Minimum=1, Maximum=ShoppingListRepository.MaxQuantity,
+                    Value=1, Bounds=new Rectangle(329,234,87,30), AccessibleName="Adet" };
+                var add = ActionButton("Listeye ekle",Green,Color.White);
+                add.Location = new Point(288,316);
+                var cancel = ActionButton("Vazgeç",Pale,Navy);
+                cancel.Location = new Point(20,316);
+                cancel.DialogResult = DialogResult.Cancel;
+                var message = new Label { Bounds=new Rectangle(20,272,396,43), ForeColor=Color.Firebrick };
+                dialog.Controls.AddRange(new Control[]{picker,amount,create,add,cancel,title,prompt,message,
+                    new Label { Text="Adet", Bounds=new Rectangle(279,237,49,25) }});
+                dialog.AcceptButton=add;
+                dialog.CancelButton=cancel;
+                var repo = new ShoppingListRepository();
+                Action<int> refresh = id => {
+                    var lists=repo.GetLists();
+                    picker.DataSource=lists;
+                    picker.SelectedIndex=lists.FindIndex(x=>x.ListID==id);
+                    prompt.Text=lists.Count==0 ? "Henüz listen yok. Önce yeni bir liste oluştur." : "Alışveriş listeni seç";
+                    add.Enabled=picker.SelectedItem!=null;
+                };
+                Action<Action> run = action => {
+                    message.Text="";
+                    try { action(); }
+                    catch (System.Data.SqlClient.SqlException) { message.Text="Veritabanına erişilemedi. Tekrar dene."; }
+                    catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+                    { message.Text=ex.Message; }
+                };
+                picker.SelectedIndexChanged+=(s,e)=>add.Enabled=picker.SelectedItem!=null;
+                create.Click+=(s,e)=> {
+                    using(var edit=new ListEditDialog("Yeni alışveriş listesi","",null))
+                        if(edit.ShowDialog(dialog)==DialogResult.OK)
+                            run(()=>refresh(repo.CreateList(edit.ListName,edit.Budget)));
+                };
+                add.Click+=(s,e)=>run(()=>{
+                    var target=picker.SelectedItem as ShoppingListModel;
+                    if(target==null) return;
+                    repo.AddItem(target.ListID,product.ProductID,(int)amount.Value);
+                    trigger.Text="✓  Listeye eklendi";
+                    trigger.AccessibleDescription=target.ListName;
+                    dialog.DialogResult=DialogResult.OK;
+                });
+                add.Enabled=false;
+                dialog.Shown+=(s,e)=>run(()=>refresh(0));
+                dialog.ShowDialog(this);
+            }
+        }
+
+
         private void ResizeCards()
         {
             int width=Math.Max(200,cards.Width-SystemInformation.VerticalScrollBarWidth-4);
             int cols=Math.Max(1,Math.Min(5,width/218));
             foreach(Control c in cards.Controls)
-                if(c is ProductCard)
+                if(c is Panel)
                 {
                     bool compact = cards.Height < 290;
-                    c.Size = compact ? new Size(width/Math.Max(1,width/460)-12,130)
-                        : new Size(width/cols-12,270);
+                    c.Size = compact ? new Size(width/Math.Max(1,width/460)-12,166)
+                        : new Size(width/cols-12,306);
                 }
+        }
+
+        private sealed class ListActionButton : Button
+        {
+            private bool hover;
+            public ListActionButton()
+            {
+                Text = "+  Listeye ekle";
+                Cursor = Cursors.Hand;
+                DoubleBuffered = true;
+                Height = 30;
+            }
+
+            protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover=true; Invalidate(); }
+            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover=false; Invalidate(); }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                if (Width < 20) return;
+                bool active = Enabled && (hover || Focused);
+                var g = e.Graphics;
+                g.Clear(Color.White);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var shape = ProductCard.Rounded(ClientRectangle, 8))
+                using (var brush = new SolidBrush(active ? Navy : Pale))
+                    g.FillPath(brush, shape);
+                using (var font = new Font("Segoe UI",13,FontStyle.Bold,GraphicsUnit.Pixel))
+                    TextRenderer.DrawText(g, "  " + Text, font, new Rectangle(2,0,Width-4,Height),
+                        !Enabled ? Muted : active ? Color.White : Navy,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                        TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            }
         }
 
         private sealed class ProductCard : Button
@@ -253,7 +462,7 @@ namespace ComBuy.Pricing
             protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover=true; Invalidate(); }
             protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover=false; Invalidate(); }
 
-            private static GraphicsPath Rounded(Rectangle r,int radius)
+            internal static GraphicsPath Rounded(Rectangle r,int radius)
             {
                 var path=new GraphicsPath();
                 int d=radius*2;
@@ -322,7 +531,7 @@ namespace ComBuy.Pricing
                     double factor=86.0/Math.Max(photo.Width,photo.Height);
                     int w=(int)(photo.Width*factor), h=(int)(photo.Height*factor);
                     g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-                    g.DrawImage(photo,(108-w)/2,(Height-h)/2,w,h);
+                    g.DrawImage(photo,(108-w)/2,(Height-36-h)/2,w,h);
                 }
                 var best=prices?.FirstOrDefault();
                 var style=TextFormatFlags.NoPrefix|TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter;
