@@ -20,6 +20,9 @@ namespace ComBuy.Shopping
         // SQL Server FOREIGN KEY ihlali.
         private const int ForeignKeyViolation = 547;
 
+        // SQL Server "Invalid column name" hatası (veritabanı betiği çalıştırılmamış).
+        private const int InvalidColumnName = 207;
+
         private readonly string _connectionString;
 
         public ShoppingListRepository()
@@ -44,33 +47,44 @@ SELECT l.ListID,
        l.ListName,
        l.CreatedAt,
        l.Budget,
+       l.IsCompleted,
        COUNT(i.ListItemID) AS ItemCount,
        ISNULL(SUM(CASE WHEN i.IsPurchased = 1 THEN 1 ELSE 0 END), 0) AS PurchasedCount
 FROM dbo.ShoppingLists AS l
 LEFT JOIN dbo.ShoppingListItems AS i ON i.ListID = l.ListID
-GROUP BY l.ListID, l.ListName, l.CreatedAt, l.Budget
+GROUP BY l.ListID, l.ListName, l.CreatedAt, l.Budget, l.IsCompleted
 ORDER BY l.CreatedAt DESC, l.ListID DESC;";
 
             var lists = new List<ShoppingListModel>();
-            using (var connection = new SqlConnection(_connectionString))
-            using (var command = new SqlCommand(sql, connection))
+            try
             {
-                connection.Open();
-                using (var reader = command.ExecuteReader())
+                using (var connection = new SqlConnection(_connectionString))
+                using (var command = new SqlCommand(sql, connection))
                 {
-                    while (reader.Read())
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
                     {
-                        lists.Add(new ShoppingListModel
+                        while (reader.Read())
                         {
-                            ListID = reader.GetInt32(0),
-                            ListName = reader.GetString(1),
-                            CreatedAt = reader.GetDateTime(2),
-                            Budget = reader.IsDBNull(3) ? (decimal?)null : reader.GetDecimal(3),
-                            ItemCount = reader.GetInt32(4),
-                            PurchasedCount = reader.GetInt32(5)
-                        });
+                            lists.Add(new ShoppingListModel
+                            {
+                                ListID = reader.GetInt32(0),
+                                ListName = reader.GetString(1),
+                                CreatedAt = reader.GetDateTime(2),
+                                Budget = reader.IsDBNull(3) ? (decimal?)null : reader.GetDecimal(3),
+                                IsCompleted = reader.GetBoolean(4),
+                                ItemCount = reader.GetInt32(5),
+                                PurchasedCount = reader.GetInt32(6)
+                            });
+                        }
                     }
                 }
+            }
+            catch (SqlException ex) when (ex.Number == InvalidColumnName)
+            {
+                throw new InvalidOperationException(
+                    "Veritabanı güncel değil: ShoppingLists tablosunda IsCompleted kolonu yok. " +
+                    "Database/ComBuy_ShoppingList_Completed.sql dosyasını ComBuyDB üzerinde çalıştırın.");
             }
 
             return lists;
@@ -136,6 +150,33 @@ SELECT @Status;";
                     case 2:
                         throw new InvalidOperationException("Bu adda başka bir alışveriş listesi zaten var.");
                 }
+            }
+        }
+
+        /// <summary>
+        /// Listeyi tamamlandı olarak işaretler veya tekrar açar. Tamamlanan liste arayüzde salt okunurdur.
+        /// Tamamlarken tüm kalemler "alındı" olur (liste bitti, her şey alındı sayılır); tekrar açarken
+        /// tüm kalemlerin "alındı" işareti geri alınır. İki güncelleme tek işlemde yapılır.
+        /// </summary>
+        public void SetListCompleted(int listId, bool isCompleted)
+        {
+            const string sql = @"
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+UPDATE dbo.ShoppingLists SET IsCompleted = @IsCompleted WHERE ListID = @ListID;
+IF @@ROWCOUNT > 0
+    UPDATE dbo.ShoppingListItems SET IsPurchased = @IsCompleted WHERE ListID = @ListID;
+COMMIT TRANSACTION;
+SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.ShoppingLists WHERE ListID = @ListID) THEN 1 ELSE 0 END;";
+
+            using (var connection = new SqlConnection(_connectionString))
+            using (var command = new SqlCommand(sql, connection))
+            {
+                command.Parameters.Add("@IsCompleted", SqlDbType.Bit).Value = isCompleted;
+                command.Parameters.Add("@ListID", SqlDbType.Int).Value = listId;
+                connection.Open();
+                if ((int)command.ExecuteScalar() == 0)
+                    throw new InvalidOperationException("Liste bulunamadı. Başka bir yerde silinmiş olabilir.");
             }
         }
 
@@ -301,19 +342,6 @@ VALUES (@ListID, @ProductID, @Quantity, 0);";
                 "DELETE FROM dbo.ShoppingListItems WHERE ListItemID = @ListItemID;",
                 listItemId,
                 null);
-        }
-
-        /// <summary>Listedeki "alındı" işaretli kalemleri siler. Silinen kalem sayısını döndürür.</summary>
-        public int ClearPurchasedItems(int listId)
-        {
-            const string sql = "DELETE FROM dbo.ShoppingListItems WHERE ListID = @ListID AND IsPurchased = 1;";
-            using (var connection = new SqlConnection(_connectionString))
-            using (var command = new SqlCommand(sql, connection))
-            {
-                command.Parameters.Add("@ListID", SqlDbType.Int).Value = listId;
-                connection.Open();
-                return command.ExecuteNonQuery();
-            }
         }
 
         #endregion

@@ -9,7 +9,8 @@ Visual Studio SQL Server Object Explorer üzerinden `(localdb)\MSSQLLocalDB` sun
 3. [Ürün kataloğunu](../Database/ComBuy_Products.sql) çalıştırın. Bu adım mevcut barkodları atlar ve eksik kategorileri ekler. Temiz kurulumda toplam 206 ürün ve 10 kategori oluşur. Script fiyat eklemez.
 4. [Marketleri](../Database/ComBuy_Markets.sql) çalıştırın. Bandırma için beş demo market eklenir. Mevcut ad ve şehir eşleşmeleri korunur. Örnek verilerle toplam yedi market olur.
 5. [Demo fiyatlarını](../Database/ComBuy_Prices.sql) çalıştırın. Tutarlar ve indirimler örnektir. Open Food Facts yalnızca ürün bilgilerini sağlar. 18 Eylül – 18 Aralık 2026 arasında 202 ürün için 705 ürün ve market eşleşmesinde 14 haftalık toplam 9.870 fiyat oluşturulur. Aynı ürün, market ve zamandaki kayıtlar korunur. Son haftada 40 üründe birer indirim vardır.
-6. ComBuy.slnx çözümünü derleyin. Ürün ve Marketler ekranında “Altınbaşak” araması yapın.
+6. ComBuyDB'yi şemanın eski bir sürümüyle kurduysanız [Alışveriş listesi güncellemesini](../Database/ComBuy_ShoppingList_Completed.sql) çalıştırın. `ShoppingLists` tablosuna `IsCompleted` kolonunu ekler, kolon varsa bir şey yapmaz. Şemayı yeni kurduysanız gerekmez. Bu dosya çalıştırılmazsa Alışveriş Listem ekranı "Veritabanı güncel değil" uyarısı verir.
+7. ComBuy.slnx çözümünü derleyin. Ürün ve Marketler ekranında “Altınbaşak” araması yapın.
 
 Git pull SQL betiklerini çalıştırmaz. Ürün kataloğu mevcut ComBuyDB üzerinde de tekrar çalıştırılabilir. Aynı barkodla kayıtlı bir üründe yerel SQL kaydınız korunur.
 

@@ -85,6 +85,8 @@ CREATE TABLE ShoppingLists (
     ListName  NVARCHAR(100) NOT NULL,
     CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     Budget    DECIMAL(10,2) NULL,
+    IsCompleted BIT NOT NULL
+        CONSTRAINT DF_ShoppingLists_IsCompleted DEFAULT 0,
 
     CONSTRAINT CK_ShoppingLists_Budget
         CHECK (Budget IS NULL OR Budget >= 0)
