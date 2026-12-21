@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -67,41 +68,146 @@ namespace ComBuy.Recommendations
 
         private void BuildLayout()
         {
-            var title = new GroupBox { Text = "Ürün önerileri", Dock = DockStyle.Fill, Padding = new Padding(12) };
-            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4 };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var primary = Color.FromArgb(0, 40, 105);
+            var accent = Color.FromArgb(0, 106, 97);
+            var muted = Color.FromArgb(68, 70, 81);
+            BackColor = Color.FromArgb(247, 249, 252);
+            ForeColor = Color.FromArgb(25, 28, 30);
+            Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+            Padding = new Padding(12);
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
+                Margin = Padding.Empty, Padding = Padding.Empty
+            };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-            var productLabel = new Label { Text = "Ürün", AutoSize = true, Anchor = AnchorStyles.Left };
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
-            buttons.Controls.AddRange(new Control[] { reload, export, import });
+            var selection = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2, RowCount = 3,
+                BackColor = Color.White, Padding = new Padding(20), Margin = new Padding(0, 0, 0, 16)
+            };
+            selection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            selection.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            selection.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            selection.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            selection.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            var productLabel = new Label
+            {
+                Text = "Öneri görmek istediğin ürün", AutoSize = true, ForeColor = primary,
+                Font = new Font("Segoe UI Semibold", 11F), Margin = new Padding(0, 0, 0, 12)
+            };
+            productPicker.Margin = new Padding(0, 4, 12, 4);
+            productPicker.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            productPicker.Dock = DockStyle.None;
+            productPicker.FlatStyle = FlatStyle.Flat;
+            productPicker.BackColor = Color.FromArgb(247, 249, 252);
+            productPicker.DropDownHeight = 320;
+
+            StyleButton(reload, primary, Color.White);
+            StyleButton(export, Color.FromArgb(234, 239, 246), primary);
+            StyleButton(import, accent, Color.White);
+            reload.Margin = Padding.Empty;
+            var buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                Margin = new Padding(0, 12, 0, 0), Padding = Padding.Empty
+            };
+            buttons.Controls.AddRange(new Control[] { export, import });
+            selection.Controls.Add(productLabel, 0, 0);
+            selection.SetColumnSpan(productLabel, 2);
+            selection.Controls.Add(productPicker, 0, 1);
+            selection.Controls.Add(reload, 1, 1);
+            selection.Controls.Add(buttons, 0, 2);
+            selection.SetColumnSpan(buttons, 2);
+            selection.Paint += DrawCardBorder;
+
+            grid.BackgroundColor = Color.White;
+            grid.BorderStyle = BorderStyle.None;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            grid.EnableHeadersVisualStyles = false;
+            grid.AllowUserToResizeRows = false;
+            grid.MultiSelect = false;
+            grid.GridColor = Color.FromArgb(232, 236, 242);
+            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+            {
+                BackColor = primary, ForeColor = Color.White,
+                SelectionBackColor = primary, SelectionForeColor = Color.White,
+                Font = new Font("Segoe UI Semibold", 10F), Padding = new Padding(16, 8, 16, 8)
+            };
+            grid.ColumnHeadersHeight = 44;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.DefaultCellStyle = new DataGridViewCellStyle
+            {
+                BackColor = Color.White, ForeColor = ForeColor,
+                SelectionBackColor = Color.FromArgb(223, 236, 250), SelectionForeColor = primary,
+                Padding = new Padding(16, 12, 16, 12), WrapMode = DataGridViewTriState.True,
+                Font = Font
+            };
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 253);
+            grid.RowTemplate.MinimumHeight = 52;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
             grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                HeaderText = "Önerilen ürün", DataPropertyName = nameof(SuggestionView.ProductName), FillWeight = 45
+                HeaderText = "Önerilen ürün", DataPropertyName = nameof(SuggestionView.ProductName), FillWeight = 50,
+                MinimumWidth = 160
             });
             grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                HeaderText = "Kategori", DataPropertyName = nameof(SuggestionView.Category), FillWeight = 25
+                HeaderText = "Kategori", DataPropertyName = nameof(SuggestionView.Category), FillWeight = 24,
+                MinimumWidth = 120, DefaultCellStyle = new DataGridViewCellStyle { ForeColor = muted }
             });
             grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                HeaderText = "Öneri türü", DataPropertyName = nameof(SuggestionView.Method), FillWeight = 30
+                HeaderText = "Öneri türü", DataPropertyName = nameof(SuggestionView.Method), FillWeight = 26,
+                MinimumWidth = 160, DefaultCellStyle = new DataGridViewCellStyle { ForeColor = accent }
             });
 
-            layout.Controls.Add(productLabel, 0, 0);
-            layout.Controls.Add(productPicker, 1, 0);
-            layout.Controls.Add(buttons, 0, 1);
-            layout.SetColumnSpan(buttons, 2);
-            layout.Controls.Add(grid, 0, 2);
-            layout.SetColumnSpan(grid, 2);
-            layout.Controls.Add(status, 0, 3);
-            layout.SetColumnSpan(status, 2);
-            title.Controls.Add(layout);
-            Controls.Add(title);
+            var gridCard = new Panel
+            {
+                Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(1), Margin = Padding.Empty
+            };
+            gridCard.Controls.Add(grid);
+            gridCard.Paint += DrawCardBorder;
+            status.ForeColor = muted;
+            status.BackColor = Color.White;
+            status.Padding = new Padding(16, 12, 16, 12);
+            status.Margin = new Padding(0, 12, 0, 0);
+            status.Paint += DrawCardBorder;
+
+            layout.Controls.Add(selection, 0, 0);
+            layout.Controls.Add(gridCard, 0, 1);
+            layout.Controls.Add(status, 0, 2);
+            Controls.Add(layout);
+        }
+
+        private static void StyleButton(Button button, Color background, Color foreground)
+        {
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderSize = 0;
+            button.BackColor = background;
+            button.ForeColor = foreground;
+            button.Cursor = Cursors.Hand;
+            button.MinimumSize = new Size(96, 36);
+            button.Padding = new Padding(12, 4, 12, 4);
+            button.Margin = new Padding(0, 0, 8, 0);
+            button.UseVisualStyleBackColor = false;
+        }
+
+        private static void DrawCardBorder(object sender, PaintEventArgs e)
+        {
+            var card = (Control)sender;
+            using (var pen = new Pen(Color.FromArgb(215, 222, 232)))
+            {
+                e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            }
         }
 
         private async Task ReloadAsync(string csvPath = null)
