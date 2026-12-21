@@ -15,6 +15,17 @@ namespace ComBuy
         public Form1()
         {
             InitializeComponent();
+            Controls.Add(new Recommendations.ProductRecommendationsControl { Dock = DockStyle.Fill });
+        }
+    }
+
+    public partial class MainForm
+    {
+        // Keep the recommendation page registration with Salih's existing module host.
+        protected override void OnLoad(EventArgs e)
+        {
+            RegisterPage("Ürün Önerileri", () => new Form1());
+            base.OnLoad(e);
         }
     }
 }

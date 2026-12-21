@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -33,7 +33,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -41,11 +43,20 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Device" />
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -53,6 +64,20 @@
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
+    <Compile Include="Catalog\CatalogRepository.cs" />
+    <Compile Include="Catalog\DatabaseConfig.cs" />
+    <Compile Include="Catalog\Models.cs" />
+    <Compile Include="Catalog\UrunMarketForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Catalog\UrunMarketForm.Designer.cs">
+      <DependentUpon>UrunMarketForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Recommendations\ProductRecommendationsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Recommendations\SuggestionCsv.cs" />
+    <Compile Include="Recommendations\SuggestionStore.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
@@ -78,10 +103,50 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="Assets\combuy_logo.jpeg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\ComBuyDB_Schema.sql" />
+    <Content Include="Database\ComBuy_Products.sql" />
+    <Content Include="Database\ComBuy_Markets.sql" />
+    <Content Include="Database\ComBuy_Prices.sql" />
+    <None Include="Data\README.md" />
+    <Content Include="Data\products.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Products\*.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Database\ComBuy_SampleData.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
+    <Content Include="MarketMap\index.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Compile Include="NearbyMarketsForm.cs" />
+    <Compile Include="Services\OpenFoodFactsService.cs" />
+    <Compile Include="Pricing\PriceModels.cs" />
+    <Compile Include="Pricing\OfferQuery.cs" />
+    <Compile Include="Pricing\WeeklyChart.cs" />
+    <Compile Include="Pricing\PriceComparisonForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Pricing\PriceRepository.cs" />
+    <Compile Include="Pricing\PriceManagement.cs" />
+    <Compile Include="Shopping\ShoppingModels.cs" />
+    <Compile Include="Shopping\ShoppingListRepository.cs" />
+    <Compile Include="Shopping\ListEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Shopping\ShoppingListForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Shopping\ShoppingListForm.Designer.cs">
+      <DependentUpon>ShoppingListForm.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
