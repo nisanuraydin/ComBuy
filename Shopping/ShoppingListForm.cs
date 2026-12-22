@@ -69,6 +69,8 @@ namespace ComBuy.Shopping
         private DataGridViewCheckBoxColumn _colPurchased;
         private DataGridViewTextBoxColumn _colProduct;
         private DataGridViewTextBoxColumn _colQuantity;
+        private DataGridViewButtonColumn _colDecrease;
+        private DataGridViewButtonColumn _colIncrease;
         private Button _btnRemoveItem;
         private Button _btnTogglePurchased;
 
@@ -499,13 +501,18 @@ namespace ComBuy.Shopping
                 HeaderText = "Adet",
                 DataPropertyName = "Quantity",
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = 56,
+                Width = 48,
                 DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
             };
 
             _gridItems.Columns.Add(_colPurchased);
             _gridItems.Columns.Add(_colProduct);
+            _colDecrease = QuantityButtonColumn("\u2212", "Adedi azalt");
+            _colIncrease = QuantityButtonColumn("+", "Adedi artır");
+
+            _gridItems.Columns.Add(_colDecrease);
             _gridItems.Columns.Add(_colQuantity);
+            _gridItems.Columns.Add(_colIncrease);
             _gridItems.Columns.Add(RightAlignedColumn("Fiyat", "UnitPriceText", 16F, 76, "Bu ürünün en düşük güncel birim fiyatı"));
             _gridItems.Columns.Add(new DataGridViewTextBoxColumn
             {
@@ -524,6 +531,8 @@ namespace ComBuy.Shopping
             _gridItems.CellValidating += OnItemCellValidating;
             _gridItems.CellValueChanged += OnItemCellValueChanged;
             _gridItems.CellFormatting += OnItemCellFormatting;
+            // MouseUp: art arda hızlı tıklamaların her biri sayılır (CellClick ikinci tıklamayı atlar).
+            _gridItems.CellMouseUp += OnItemCellMouseUp;
             _gridItems.DataError += (s, e) => e.ThrowException = false;
             _gridItems.KeyDown += (s, e) =>
             {
@@ -727,6 +736,27 @@ namespace ComBuy.Shopping
             table.SizeChanged += (s, e) => value.MaximumSize = new Size(Math.Max(40, table.ClientSize.Width), 0);
             value.MaximumSize = new Size(Math.Max(40, table.ClientSize.Width), 0);
             return value;
+        }
+
+        private static DataGridViewButtonColumn QuantityButtonColumn(string text, string toolTip)
+        {
+            return new DataGridViewButtonColumn
+            {
+                HeaderText = string.Empty,
+                ToolTipText = toolTip,
+                Text = text,
+                UseColumnTextForButtonValue = true,
+                FlatStyle = FlatStyle.Flat,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+                Width = 32,
+                Resizable = DataGridViewTriState.False,
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    Alignment = DataGridViewContentAlignment.MiddleCenter,
+                    Font = BoldFont,
+                    Padding = new Padding(2, 4, 2, 4)
+                }
+            };
         }
 
         private static DataGridViewTextBoxColumn RightAlignedColumn(string header, string property, float fillWeight, int minWidth, string toolTip = null)
@@ -1330,6 +1360,58 @@ namespace ComBuy.Shopping
             }));
         }
 
+        private void OnItemCellMouseUp(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || e.RowIndex < 0 ||
+                (e.ColumnIndex != _colDecrease.Index && e.ColumnIndex != _colIncrease.Index))
+                return;
+
+            var item = _gridItems.Rows[e.RowIndex].DataBoundItem as ItemRow;
+            if (item == null)
+                return;
+
+            var step = e.ColumnIndex == _colIncrease.Index ? 1 : -1;
+            var listItemId = item.ListItemID;
+            // Izgara olayı içinde yeniden bağlama yapılamadığı için işlem ertelenir.
+            BeginInvoke(new Action(() => ExecuteAction(() => ChangeQuantity(listItemId, step))));
+        }
+
+        private void ChangeQuantity(int listItemId, int step)
+        {
+            if (IsSelectedListCompleted())
+            {
+                SetStatus("Tamamlanan liste salt okunurdur. Değiştirmek için önce \"Tekrar aç\" düğmesini kullanın.", true);
+                return;
+            }
+
+            // Adet, tıklama anındaki değil ekrandaki en güncel değer üzerinden hesaplanır.
+            var item = _gridItems.Rows.Cast<DataGridViewRow>()
+                .Select(r => (ItemRow)r.DataBoundItem)
+                .FirstOrDefault(r => r.ListItemID == listItemId);
+            if (item == null)
+                return;
+
+            var quantity = item.Quantity + step;
+            if (quantity < 1)
+            {
+                SetStatus("Adet en az 1 olabilir. Ürünü çıkarmak için \"Seçili Ürünü Sil\" düğmesini kullanın.", true);
+                return;
+            }
+            if (quantity > ShoppingListRepository.MaxQuantity)
+            {
+                SetStatus("Bir üründen listede en fazla " + ShoppingListRepository.MaxQuantity + " adet olabilir.", true);
+                return;
+            }
+
+            // Yeniden bağlama kaydırmayı sıfırlar; düğme farenin altından kaymasın diye konum korunur.
+            var firstRow = _gridItems.FirstDisplayedScrollingRowIndex;
+            _lists.SetItemQuantity(listItemId, quantity);
+            RefreshLists(null, listItemId);
+            if (firstRow >= 0 && firstRow < _gridItems.RowCount)
+                _gridItems.FirstDisplayedScrollingRowIndex = firstRow;
+            SetStatus("Adet güncellendi: " + quantity, false);
+        }
+
         private void OnItemCellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0)
@@ -1346,10 +1428,21 @@ namespace ComBuy.Shopping
                 e.CellStyle.SelectionBackColor = MissingRowSelectedColor;
             }
 
+            // Kullanılamayan artı/eksi düğmeleri soluk görünür.
+            if ((e.ColumnIndex == _colDecrease.Index || e.ColumnIndex == _colIncrease.Index) &&
+                (IsSelectedListCompleted() ||
+                 (e.ColumnIndex == _colDecrease.Index && item.Quantity <= 1) ||
+                 (e.ColumnIndex == _colIncrease.Index && item.Quantity >= ShoppingListRepository.MaxQuantity)))
+            {
+                e.CellStyle.ForeColor = Color.FromArgb(175, 180, 192);
+                e.CellStyle.SelectionForeColor = Color.FromArgb(175, 180, 192);
+            }
+
             if (!item.IsPurchased)
                 return;
 
-            e.CellStyle.ForeColor = Color.FromArgb(130, 135, 148);
+            if (e.ColumnIndex != _colDecrease.Index && e.ColumnIndex != _colIncrease.Index)
+                e.CellStyle.ForeColor = Color.FromArgb(130, 135, 148);
             if (e.ColumnIndex == _colProduct.Index)
                 e.CellStyle.Font = StrikeFont;
         }
