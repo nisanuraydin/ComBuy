@@ -22,11 +22,14 @@ namespace ComBuy
         private Panel _pageHost;
         private Label _pageTitle;
         private Label _pageSubtitle;
+        private TableLayoutPanel _headerLayout;
         private Button _backButton;
         private Button _activeNavButton;
         private Form _activeChildForm;
         private PictureBox _brandLogoPictureBox;
         private Image _brandLogoImage;
+        private readonly Dictionary<string, Image> _assetImages =
+            new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private string _currentPageKey;
         private readonly Dictionary<string, Button> _navigationButtons =
             new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
@@ -211,7 +214,7 @@ namespace ComBuy
                 Padding = Padding.Empty
             };
             workspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 102F));
+            workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 82F));
             workspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             workspace.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
 
@@ -219,12 +222,13 @@ namespace ComBuy
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.White,
-                Padding = new Padding(32, 17, 28, 14),
+                Padding = new Padding(32, 10, 28, 10),
                 ColumnCount = 3,
                 RowCount = 1,
                 Margin = Padding.Empty
             };
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 86F));
+            _headerLayout = header;
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 0F));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F));
             header.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -240,7 +244,8 @@ namespace ComBuy
                 FlatStyle = FlatStyle.Flat,
                 UseVisualStyleBackColor = false,
                 Cursor = Cursors.Hand,
-                Enabled = false
+                Enabled = false,
+                Visible = false
             };
             _backButton.FlatAppearance.BorderSize = 0;
             _backButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(218, 246, 240);
@@ -253,16 +258,16 @@ namespace ComBuy
                 Text = "Alışverişini planla",
                 Dock = DockStyle.Top,
                 AutoSize = false,
-                Height = 42,
+                Height = 34,
                 ForeColor = _headingColor,
-                Font = new Font("Georgia", 22F, FontStyle.Bold)
+                Font = new Font("Georgia", 20F, FontStyle.Bold)
             };
             _pageSubtitle = new Label
             {
                 Text = "Fiyatları karşılaştır, alışverişini daha kolay yönet.",
                 Dock = DockStyle.Top,
                 AutoSize = false,
-                Height = 25,
+                Height = 22,
                 ForeColor = _mutedColor,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Regular)
             };
@@ -356,6 +361,25 @@ namespace ComBuy
             }
         }
 
+        private Image LoadAssetImage(string fileName)
+        {
+            Image cachedImage;
+            if (_assetImages.TryGetValue(fileName, out cachedImage))
+                return cachedImage;
+
+            var imagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", fileName);
+            if (!File.Exists(imagePath))
+                return null;
+
+            using (var stream = new MemoryStream(File.ReadAllBytes(imagePath)))
+            using (var source = Image.FromStream(stream))
+            {
+                var image = new Bitmap(source);
+                _assetImages.Add(fileName, image);
+                return image;
+            }
+        }
+
         private void AddNavigationButton(FlowLayoutPanel navigation, string icon, string text, string subtitle, string placeholder)
         {
             var button = new Button
@@ -429,8 +453,14 @@ namespace ComBuy
 
         private void UpdateBackButtonState()
         {
+            var canGoBack = _navigationHistory.Count > 0;
             if (_backButton != null)
-                _backButton.Enabled = _navigationHistory.Count > 0;
+            {
+                _backButton.Enabled = canGoBack;
+                _backButton.Visible = canGoBack;
+            }
+            if (_headerLayout != null && _headerLayout.ColumnStyles.Count > 0)
+                _headerLayout.ColumnStyles[0].Width = canGoBack ? 86F : 0F;
         }
 
         private void SetActiveButton(Button button)
@@ -459,8 +489,8 @@ namespace ComBuy
                 Padding = Padding.Empty
             };
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 190F));
-            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 208F));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             var hero = new RoundedPanel
@@ -486,12 +516,12 @@ namespace ComBuy
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1,
-                Padding = new Padding(28, 20, 24, 20),
+                Padding = new Padding(32, 18, 24, 18),
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty
             };
             heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 166F));
+            heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 224F));
             heroLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             var heroText = new TableLayoutPanel
             {
@@ -533,24 +563,57 @@ namespace ComBuy
                 BackColor = Color.Transparent
             }, 0, 2);
             heroLayout.Controls.Add(heroText, 0, 0);
-            var actionHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
-            var actionButton = new Button
+            var actionCard = new RoundedPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(32, 65, 120),
+                CornerRadius = 16,
+                BorderColor = Color.FromArgb(54, 214, 226, 255),
+                Padding = new Padding(10),
+                Margin = Padding.Empty
+            };
+            var actionLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            actionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            actionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            var heroPicture = new PictureBox
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Image = LoadAssetImage("home_hero_cart.png"),
+                Margin = new Padding(0, 0, 0, 6)
+            };
+            actionLayout.Controls.Add(heroPicture, 0, 0);
+            var actionButton = new RoundedPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                CornerRadius = 18,
+                BorderColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            actionButton.Controls.Add(new Label
             {
                 Text = "Ürünleri gör  ›",
-                Size = new Size(136, 42),
-                Location = new Point(14, 58),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = Color.White,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = _navColor,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                FlatStyle = FlatStyle.Flat,
-                UseVisualStyleBackColor = false,
-                Cursor = Cursors.Hand
-            };
-            actionButton.FlatAppearance.BorderSize = 0;
-            actionButton.Click += (sender, args) => Navigate(_navigationButtons["Ürün ve Marketler"], "Ürün ve Marketler", GetNavigationSubtitle("Ürün ve Marketler"), "Ürün ve market ekranı");
-            actionHost.Controls.Add(actionButton);
-            heroLayout.Controls.Add(actionHost, 1, 0);
+                BackColor = Color.Transparent
+            });
+            EventHandler openProducts = (sender, args) => Navigate(_navigationButtons["Ürün ve Marketler"], "Ürün ve Marketler", GetNavigationSubtitle("Ürün ve Marketler"), "Ürün ve market ekranı");
+            BindCardAction(actionButton, openProducts);
+            actionLayout.Controls.Add(actionButton, 0, 1);
+            actionCard.Controls.Add(actionLayout);
+            heroLayout.Controls.Add(actionCard, 1, 0);
             hero.Controls.Add(heroLayout);
             content.Controls.Add(hero, 0, 0);
 
@@ -559,7 +622,7 @@ namespace ComBuy
                 Text = "Keşfetmeye başla",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Georgia", 17F, FontStyle.Bold),
+                Font = new Font("Georgia", 16F, FontStyle.Bold),
                 ForeColor = _headingColor,
                 Padding = new Padding(1, 4, 0, 0)
             };
@@ -575,10 +638,10 @@ namespace ComBuy
                 Margin = Padding.Empty,
                 Padding = new Padding(0, 2, 0, 2)
             };
-            cards.Controls.Add(CreateFeatureCard("Ürün ve marketler", "Ürün kataloğunu ve alışveriş yaptığın marketleri görüntüle.", "01", "▣", "Ürün ve Marketler"));
-            cards.Controls.Add(CreateFeatureCard("Fiyat karşılaştırma", "Farklı marketlerdeki ürün fiyatlarını tek ekranda incele.", "02", "↔", "Fiyat Karşılaştırma"));
-            cards.Controls.Add(CreateFeatureCard("Alışveriş listeleri", "Ürünlerini listene ekle ve sepetini planla.", "03", "☷", "Alışveriş Listem"));
-            cards.Controls.Add(CreateFeatureCard("Ürün önerileri", "Birlikte alınan ürün önerilerini keşfet.", "04", "✦", "Ürün Önerileri"));
+            cards.Controls.Add(CreateFeatureCard("Ürün ve marketler", "Ürün kataloğunu ve alışveriş yaptığın marketleri görüntüle.", "01", "home_card_products.png", "Ürün ve Marketler"));
+            cards.Controls.Add(CreateFeatureCard("Fiyat karşılaştırma", "Farklı marketlerdeki ürün fiyatlarını tek ekranda incele.", "02", "home_card_compare.png", "Fiyat Karşılaştırma"));
+            cards.Controls.Add(CreateFeatureCard("Alışveriş listeleri", "Ürünlerini listene ekle ve sepetini planla.", "03", "home_card_list.png", "Alışveriş Listem"));
+            cards.Controls.Add(CreateFeatureCard("Ürün önerileri", "Birlikte alınan ürün önerilerini keşfet.", "04", "home_card_recommendations.png", "Ürün Önerileri"));
             cards.SizeChanged += (sender, args) => LayoutFeatureCards(cards);
             content.Controls.Add(cards, 0, 2);
 
@@ -592,34 +655,47 @@ namespace ComBuy
                 return;
 
             var availableWidth = cards.ClientSize.Width - cards.Padding.Horizontal;
-            var columns = availableWidth >= 784 ? 4 : availableWidth >= 392 ? 2 : 1;
-            const int cellMargin = 16;
+            var columns = availableWidth >= 660 ? 4 : availableWidth >= 330 ? 2 : 1;
+            const int cellMargin = 14;
             var cardWidth = (availableWidth / columns) - cellMargin;
             if (columns == 1)
                 cardWidth = Math.Min(480, availableWidth - cellMargin);
-            cardWidth = Math.Max(180, cardWidth);
+            cardWidth = Math.Max(150, cardWidth);
 
             foreach (Control card in cards.Controls)
                 card.Width = cardWidth;
         }
 
-        private Control CreateFeatureCard(string title, string description, string number, string icon, string navigationTitle)
+        private Control CreateFeatureCard(string title, string description, string number, string imageFile, string navigationTitle)
         {
             var card = new RoundedPanel
             {
                 Width = 250,
-                Height = 232,
-                Margin = new Padding(8),
+                Height = 244,
+                Margin = new Padding(7),
                 Padding = Padding.Empty,
                 BackColor = Color.White,
-                CornerRadius = 12,
+                CornerRadius = 14,
                 BorderColor = Color.FromArgb(205, _outlineColor)
             };
-
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Padding = new Padding(13, 11, 13, 9),
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             var numberBadge = new RoundedPanel
             {
-                Size = new Size(36, 26),
-                Location = new Point(20, 18),
+                Size = new Size(30, 20),
+                Dock = DockStyle.Left,
                 BackColor = Color.FromArgb(218, 246, 240),
                 CornerRadius = 5,
                 BorderColor = Color.Transparent
@@ -629,77 +705,96 @@ namespace ComBuy
                 Text = number,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 55, 50),
                 BackColor = Color.Transparent
             });
-            var iconTile = new RoundedPanel
+            layout.Controls.Add(numberBadge, 0, 0);
+
+            var imageTile = new RoundedPanel
             {
-                Size = new Size(42, 42),
-                Location = new Point(card.Width - 62, 14),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = Color.FromArgb(242, 244, 247),
-                CornerRadius = 7,
-                BorderColor = Color.Transparent
-            };
-            iconTile.Controls.Add(new Label
-            {
-                Text = icon,
                 Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI Symbol", 19F, FontStyle.Regular),
-                ForeColor = _navColor,
-                BackColor = Color.Transparent
+                BackColor = Color.FromArgb(242, 244, 247),
+                CornerRadius = 8,
+                BorderColor = Color.Transparent,
+                Margin = new Padding(0, 4, 0, 5)
+            };
+            imageTile.Controls.Add(new PictureBox
+            {
+                Image = LoadAssetImage(imageFile),
+                Dock = DockStyle.Fill,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent,
+                Margin = new Padding(3)
             });
+            layout.Controls.Add(imageTile, 0, 1);
+
+            var textLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 2, 0, 0)
+            };
+            textLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            textLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
+            textLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             var heading = new Label
             {
                 Text = title,
                 AutoSize = false,
-                Location = new Point(20, 78),
-                Size = new Size(card.Width - 36, 30),
-                Font = new Font("Segoe UI Semibold", 12.5F, FontStyle.Bold),
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold),
                 ForeColor = _headingColor,
                 BackColor = Color.Transparent,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 AutoEllipsis = true
             };
             var detail = new Label
             {
                 Text = description,
                 AutoSize = false,
-                Location = new Point(20, 110),
-                Size = new Size(card.Width - 40, 58),
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Regular),
                 ForeColor = _mutedColor,
-                BackColor = Color.Transparent,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                BackColor = Color.Transparent
             };
-            var separator = new Panel
+            textLayout.Controls.Add(heading, 0, 0);
+            textLayout.Controls.Add(detail, 0, 1);
+            layout.Controls.Add(textLayout, 0, 2);
+
+            var footer = new TableLayoutPanel
             {
-                Location = new Point(20, 181),
-                Size = new Size(card.Width - 40, 1),
-                BackColor = Color.FromArgb(235, 238, 242),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
             };
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
+            footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            footer.Controls.Add(new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(235, 238, 242),
+                Margin = Padding.Empty
+            }, 0, 0);
             var openLabel = new Label
             {
                 Text = "EKRANI AÇ  ›",
                 AutoSize = false,
-                Location = new Point(20, 190),
-                Size = new Size(card.Width - 40, 24),
+                Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = _accentColor,
                 BackColor = Color.Transparent,
                 Cursor = Cursors.Hand,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                TextAlign = ContentAlignment.MiddleLeft
             };
             EventHandler openPage = (sender, args) => Navigate(_navigationButtons[navigationTitle], navigationTitle, GetNavigationSubtitle(navigationTitle), navigationTitle + " ekranı");
-            card.Controls.Add(heading);
-            card.Controls.Add(detail);
-            card.Controls.Add(separator);
-            card.Controls.Add(openLabel);
-            card.Controls.Add(numberBadge);
-            card.Controls.Add(iconTile);
+            footer.Controls.Add(openLabel, 0, 1);
+            layout.Controls.Add(footer, 0, 3);
+            card.Controls.Add(layout);
             BindCardAction(card, openPage);
             return card;
         }
@@ -843,6 +938,12 @@ namespace ComBuy
             ClearPageHost();
             if (_brandLogoPictureBox != null)
                 _brandLogoPictureBox.Image = null;
+            foreach (var assetImage in _assetImages.Values)
+            {
+                if (!ReferenceEquals(assetImage, _brandLogoImage))
+                    assetImage.Dispose();
+            }
+            _assetImages.Clear();
             if (_brandLogoImage != null)
             {
                 _brandLogoImage.Dispose();
