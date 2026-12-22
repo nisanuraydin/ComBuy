@@ -73,6 +73,20 @@ ORDER BY s.ProductID, Score DESC, p.ProductID;";
                         suggestions.Add(new SuggestionView(reader.GetInt32(0), reader.GetString(1),
                             reader.GetString(2), !reader.IsDBNull(3)));
                     }
+                    var stored = suggestions.ToLookup(suggestion => suggestion.ProductId);
+                    foreach (CatalogProduct product in catalog)
+                    {
+                        int missing = 3 - stored[product.Id].Count();
+                        var existingNames = new HashSet<string>(stored[product.Id].Select(s => s.ProductName));
+                        var candidates = catalog.Where(candidate => candidate.Category == product.Category &&
+                            candidate.Id != product.Id && candidate.Name != product.Name &&
+                            !existingNames.Contains(candidate.Name))
+                            .GroupBy(candidate => candidate.Name).Select(group => group.First()).Take(System.Math.Max(0, missing));
+                        foreach (CatalogProduct candidate in candidates)
+                        {
+                            suggestions.Add(new SuggestionView(product.Id, candidate.Name, candidate.Category, false));
+                        }
+                    }
                     return new SuggestionCatalog(catalog, suggestions);
                 }
             }
