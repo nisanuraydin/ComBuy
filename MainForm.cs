@@ -172,6 +172,7 @@ namespace ComBuy
 
             AddNavigationButton(navigation, "▦", "Genel Bakış", "Alışverişine genel bakış", "Özet ekranı");
             AddNavigationButton(navigation, "▣", "Ürün ve Marketler", "Kayıtlı ürünleri ve marketleri yönet", "Ürün ve market ekranı");
+            AddNavigationButton(navigation, "◎", "Yakındaki Marketler", "Seçtiğin merkeze yakın marketleri keşfet", "Yakındaki Marketler");
             AddNavigationButton(navigation, "↔", "Fiyat Karşılaştırma", "Market fiyatlarını yan yana gör", "Fiyat karşılaştırma ekranı");
             AddNavigationButton(navigation, "☷", "Alışveriş Listem", "Listeni ve sepetini planla", "Alışveriş listesi ekranı");
             AddNavigationButton(navigation, "✦", "Ürün Önerileri", "Birlikte alınan ürünleri keşfet", "Ürün önerileri ekranı");
