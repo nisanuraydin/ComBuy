@@ -169,7 +169,7 @@ namespace ComBuy
 
             AddNavigationButton(navigation, "▦", "Genel Bakış", "Alışverişine genel bakış", "Özet ekranı");
             AddNavigationButton(navigation, "▣", "Ürün ve Marketler", "Kayıtlı ürünleri ve marketleri yönet", "Ürün ve market ekranı");
-            AddNavigationButton(navigation, "◎", "Yakındaki Marketler", "Seçtiğin merkeze yakın marketleri keşfet", "Yakındaki Marketler");
+            AddNavigationButton(navigation, "◎", "Yakındaki Marketler", "Demo bölgesi: Bandırma  •  Mahalle ara veya konumunu kullan", "Yakındaki Marketler");
             AddNavigationButton(navigation, "↔", "Fiyat Karşılaştırma", "Market fiyatlarını yan yana gör", "Fiyat karşılaştırma ekranı");
             AddNavigationButton(navigation, "☷", "Alışveriş Listem", "Listeni ve sepetini planla", "Alışveriş listesi ekranı");
             AddNavigationButton(navigation, "✦", "Ürün Önerileri", "Birlikte alınan ürünleri keşfet", "Ürün önerileri ekranı");
@@ -807,7 +807,7 @@ namespace ComBuy
             switch (navigationTitle)
             {
                 case "Ürün ve Marketler": return "Kayıtlı ürünleri ve marketleri yönet";
-                case "Yakındaki Marketler": return "Seçtiğin merkeze yakın marketleri keşfet";
+                case "Yakındaki Marketler": return "Demo bölgesi: Bandırma  •  Mahalle ara veya konumunu kullan";
                 case "Fiyat Karşılaştırma": return "Market fiyatlarını yan yana gör";
                 case "Alışveriş Listem": return "Listeni ve sepetini planla";
                 case "Ürün Önerileri": return "Birlikte alınan ürünleri keşfet";
