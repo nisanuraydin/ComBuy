@@ -35,8 +35,6 @@ namespace ComBuy.Recommendations
         };
         private readonly Label status = new Label { AutoSize = true, Dock = DockStyle.Fill };
         private readonly Button reload = new Button { AutoSize = true, Text = "Yenile" };
-        private readonly Button export = new Button { AutoSize = true, Text = "Kataloğu CSV’ye aktar" };
-        private readonly Button import = new Button { AutoSize = true, Text = "Önerileri CSV’den yenile" };
         private SuggestionCatalog data;
         private bool initialized;
         private bool busy;
@@ -52,8 +50,6 @@ namespace ComBuy.Recommendations
             BuildLayout();
             productPicker.SelectedIndexChanged += (sender, args) => ShowSelectedProduct();
             reload.Click += async (sender, args) => await ReloadAsync();
-            export.Click += async (sender, args) => await ExportAsync();
-            import.Click += async (sender, args) => await ImportAsync();
         }
 
         protected override async void OnLoad(EventArgs e)
@@ -110,22 +106,11 @@ namespace ComBuy.Recommendations
             productPicker.DropDownHeight = 320;
 
             StyleButton(reload, primary, Color.White);
-            StyleButton(export, Color.FromArgb(234, 239, 246), primary);
-            StyleButton(import, accent, Color.White);
             reload.Margin = Padding.Empty;
-            var buttons = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = false,
-                Margin = new Padding(0, 12, 0, 0), Padding = Padding.Empty
-            };
-            buttons.Controls.AddRange(new Control[] { export, import });
             selection.Controls.Add(productLabel, 0, 0);
             selection.SetColumnSpan(productLabel, 2);
             selection.Controls.Add(productPicker, 0, 1);
             selection.Controls.Add(reload, 1, 1);
-            selection.Controls.Add(buttons, 0, 2);
-            selection.SetColumnSpan(buttons, 2);
             selection.Paint += DrawCardBorder;
 
             grid.BackgroundColor = Color.White;
@@ -263,37 +248,6 @@ namespace ComBuy.Recommendations
             status.Text = rows.Length == 0 ? "Bu ürün için öneri yok." : $"{rows.Length} öneri";
         }
 
-        private async Task ExportAsync()
-        {
-            using (var dialog = new SaveFileDialog { Filter = "CSV dosyası (*.csv)|*.csv", FileName = "catalog.csv" })
-            {
-                if (dialog.ShowDialog(this) != DialogResult.OK)
-                {
-                    return;
-                }
-                string path = dialog.FileName;
-                await RunAsync(async () =>
-                {
-                    await Task.Run(() => store.ExportCatalog(path));
-                    if (!IsDisposed && !Disposing)
-                    {
-                        status.Text = "Ürün kataloğu CSV’ye aktarıldı.";
-                    }
-                });
-            }
-        }
-
-        private async Task ImportAsync()
-        {
-            using (var dialog = new OpenFileDialog { Filter = "CSV dosyası (*.csv)|*.csv" })
-            {
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    await ReloadAsync(dialog.FileName);
-                }
-            }
-        }
-
         private async Task RunAsync(Func<Task> operation)
         {
             if (busy)
@@ -334,7 +288,7 @@ namespace ComBuy.Recommendations
         private void SetBusy(bool value)
         {
             busy = value;
-            productPicker.Enabled = reload.Enabled = export.Enabled = import.Enabled = !value;
+            productPicker.Enabled = reload.Enabled = !value;
         }
     }
 }
