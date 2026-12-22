@@ -8,12 +8,19 @@ namespace ComBuy.Shopping
         public string ListName { get; set; }
         public DateTime CreatedAt { get; set; }
         public decimal? Budget { get; set; }
+        public bool IsCompleted { get; set; }
         public int ItemCount { get; set; }
         public int PurchasedCount { get; set; }
 
         public string ProgressText
         {
             get { return PurchasedCount + " / " + ItemCount; }
+        }
+
+        /// <summary>Liste seçim kutusunda gösterilen ad; tamamlanan listelerin başına onay işareti konur.</summary>
+        public string DisplayName
+        {
+            get { return (IsCompleted ? "\u2713 " : string.Empty) + ListName; }
         }
 
         public string DisplayText

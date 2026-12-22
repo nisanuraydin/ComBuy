@@ -18,7 +18,7 @@ namespace ComBuy.Shopping
     /// </summary>
     public partial class ShoppingListForm : Form
     {
-        private const int MaxProductChoices = 100;
+        private const int MaxProductChoices = 1000;
 
         private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
 
@@ -30,7 +30,6 @@ namespace ComBuy.Shopping
         private static readonly Color HeadingColor = Color.FromArgb(25, 28, 30);
         private static readonly Color MutedColor = Color.FromArgb(68, 70, 81);
         private static readonly Color BorderColor = Color.FromArgb(215, 222, 232);
-        private static readonly Color BestRowColor = Color.FromArgb(226, 245, 238);
         private static readonly Color MissingRowColor = Color.FromArgb(254, 226, 226);
         private static readonly Color MissingRowSelectedColor = Color.FromArgb(252, 202, 202);
         private static readonly Color MissingListColor = Color.FromArgb(255, 245, 245);
@@ -51,12 +50,15 @@ namespace ComBuy.Shopping
         // Başlık: liste seçimi
         private ComboBox _cmbLists;
         private Button _btnEditList;
+        private Button _btnCompleteList;
         private Button _btnDeleteList;
         private Label _lblListInfo;
 
         // Seçili listenin çalışma alanı (liste yokken devre dışı kalır)
         private Control _addCard;
         private Control _itemsCard;
+        private Control _workArea;
+        private Control _emptyState;
 
         private TextBox _txtSearch;
         private ComboBox _cmbProduct;
@@ -68,7 +70,7 @@ namespace ComBuy.Shopping
         private DataGridViewTextBoxColumn _colProduct;
         private DataGridViewTextBoxColumn _colQuantity;
         private Button _btnRemoveItem;
-        private Button _btnClearPurchased;
+        private Button _btnTogglePurchased;
 
         private Label _lblBasketValue;
         private Label _lblBestMarketValue;
@@ -178,43 +180,119 @@ namespace ComBuy.Shopping
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 2,
                 BackColor = PageBg,
                 Margin = new Padding(0, 0, 10, 0),
                 Padding = Padding.Empty
             };
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
             panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            var work = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = PageBg,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            work.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            work.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+            work.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             _addCard = BuildAddCard();
             _itemsCard = BuildItemsCard();
+            work.Controls.Add(_addCard, 0, 0);
+            work.Controls.Add(_itemsCard, 0, 1);
+            _workArea = work;
+
+            // Liste yokken ürün ekleme ve kalem alanları yerine gösterilir.
+            _emptyState = BuildEmptyState();
+
+            var body = new Panel { Dock = DockStyle.Fill, BackColor = PageBg, Margin = Padding.Empty };
+            body.Controls.Add(work);
+            body.Controls.Add(_emptyState);
+
             panel.Controls.Add(BuildHeaderCard(), 0, 0);
-            panel.Controls.Add(_addCard, 0, 1);
-            panel.Controls.Add(_itemsCard, 0, 2);
+            panel.Controls.Add(body, 0, 1);
             return panel;
+        }
+
+        private Control BuildEmptyState()
+        {
+            var card = CreateCardPanel();
+            card.Margin = Padding.Empty;
+
+            var layout = new TableLayoutPanel
+            {
+                Anchor = AnchorStyles.None,
+                AutoSize = true,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = Color.White
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            var title = new Label
+            {
+                Text = "Henüz alışveriş listen yok",
+                AutoSize = true,
+                ForeColor = HeadingColor,
+                Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold),
+                Anchor = AnchorStyles.None,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+            var hint = new Label
+            {
+                Text = "Ürün eklemek, adet belirlemek ve sepet tutarını görmek için önce bir liste oluştur.",
+                AutoSize = true,
+                ForeColor = MutedColor,
+                Anchor = AnchorStyles.None,
+                Margin = new Padding(0, 0, 0, 16)
+            };
+            var create = CreateButton("Alışveriş listesi oluştur", AccentColor, Color.White);
+            create.Anchor = AnchorStyles.None;
+            create.MinimumSize = new Size(200, 38);
+            create.Margin = Padding.Empty;
+            create.Click += (s, e) => ExecuteAction(OnNewList);
+
+            layout.Controls.Add(title, 0, 0);
+            layout.Controls.Add(hint, 0, 1);
+            layout.Controls.Add(create, 0, 2);
+
+            // Kart yeniden boyutlanınca içerik ortada kalır.
+            card.Controls.Add(layout);
+            card.Resize += (s, e) =>
+                layout.Location = new Point(
+                    Math.Max(0, (card.ClientSize.Width - layout.Width) / 2),
+                    Math.Max(0, (card.ClientSize.Height - layout.Height) / 2));
+            layout.SizeChanged += (s, e) =>
+                layout.Location = new Point(
+                    Math.Max(0, (card.ClientSize.Width - layout.Width) / 2),
+                    Math.Max(0, (card.ClientSize.Height - layout.Height) / 2));
+            return card;
         }
 
         private Control BuildHeaderCard()
         {
             var card = CreateCardPanel();
             card.Margin = new Padding(0, 0, 0, 8);
-            card.Padding = new Padding(12, 8, 12, 4);
+            card.Padding = new Padding(12, 6, 12, 4);
 
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 5,
-                RowCount = 2,
+                ColumnCount = 2,
+                RowCount = 3,
                 BackColor = Color.White,
                 Margin = Padding.Empty
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            // 1. satır: liste seçimi, 2. satır: düğmeler (dar pencerede üst üste binmesin), 3. satır: bilgi.
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
             card.Controls.Add(layout);
@@ -228,9 +306,10 @@ namespace ComBuy.Shopping
             {
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                DisplayMember = "ListName",
+                DisplayMember = "DisplayName",
                 Font = new Font("Segoe UI Semibold", 10.5F, FontStyle.Bold),
-                Margin = new Padding(0, 0, 12, 0)
+                MinimumSize = new Size(120, 0),
+                Margin = new Padding(0, 0, 0, 0)
             };
             _cmbLists.SelectedIndexChanged += (s, e) =>
             {
@@ -252,9 +331,22 @@ namespace ComBuy.Shopping
             _btnDeleteList.MinimumSize = new Size(52, 30);
             _btnDeleteList.Margin = Padding.Empty;
             _btnDeleteList.Click += (s, e) => ExecuteAction(OnDeleteList);
-            layout.Controls.Add(btnNew, 2, 0);
-            layout.Controls.Add(_btnEditList, 3, 0);
-            layout.Controls.Add(_btnDeleteList, 4, 0);
+
+            var buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoScroll = false,
+                BackColor = Color.White,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            btnNew.Margin = new Padding(0, 2, 8, 4);
+            _btnDeleteList.Margin = new Padding(0, 2, 0, 4);
+            buttons.Controls.AddRange(new Control[] { btnNew, _btnEditList, _btnDeleteList });
+            layout.Controls.Add(buttons, 0, 1);
+            layout.SetColumnSpan(buttons, 2);
 
             _lblListInfo = new Label
             {
@@ -264,8 +356,8 @@ namespace ComBuy.Shopping
                 TextAlign = ContentAlignment.MiddleLeft,
                 Margin = Padding.Empty
             };
-            layout.Controls.Add(_lblListInfo, 0, 1);
-            layout.SetColumnSpan(_lblListInfo, 5);
+            layout.Controls.Add(_lblListInfo, 0, 2);
+            layout.SetColumnSpan(_lblListInfo, 2);
             return card;
         }
 
@@ -428,6 +520,7 @@ namespace ComBuy.Shopping
             _gridItems.Columns.Add(RightAlignedColumn("Tutar", "LineTotalText", 18F, 96, "Adet × en düşük birim fiyat"));
 
             _gridItems.CurrentCellDirtyStateChanged += OnItemsDirtyStateChanged;
+            _gridItems.CellBeginEdit += OnItemCellBeginEdit;
             _gridItems.CellValidating += OnItemCellValidating;
             _gridItems.CellValueChanged += OnItemCellValueChanged;
             _gridItems.CellFormatting += OnItemCellFormatting;
@@ -440,6 +533,7 @@ namespace ComBuy.Shopping
                     ExecuteAction(OnRemoveItem);
                 }
             };
+            _gridItems.SelectionChanged += (s, e) => UpdateItemButtons();
             layout.Controls.Add(_gridItems, 0, 0);
 
             var buttons = new FlowLayoutPanel
@@ -451,13 +545,36 @@ namespace ComBuy.Shopping
                 BackColor = Color.White,
                 Margin = new Padding(0, 8, 0, 0)
             };
-            _btnRemoveItem = CreateButton("Seçili Ürünü Çıkar", NeutralBg, PrimaryColor);
+            // Alınan ürün silinmez; üstü çizilir. "Alındı İşaretle" seçili ürünün durumunu değiştirir.
+            _btnTogglePurchased = CreateButton("Alındı İşaretle", AccentColor, Color.White);
+            _btnTogglePurchased.MinimumSize = new Size(130, 32);
+            _btnTogglePurchased.Click += (s, e) => ExecuteAction(OnTogglePurchased);
+            _btnRemoveItem = CreateButton("Seçili Ürünü Sil", DangerColor, Color.White);
             _btnRemoveItem.Click += (s, e) => ExecuteAction(OnRemoveItem);
-            _btnClearPurchased = CreateButton("Alınanları Temizle", NeutralBg, PrimaryColor);
-            _btnClearPurchased.Click += (s, e) => ExecuteAction(OnClearPurchased);
+            buttons.Controls.Add(_btnTogglePurchased);
             buttons.Controls.Add(_btnRemoveItem);
-            buttons.Controls.Add(_btnClearPurchased);
-            layout.Controls.Add(buttons, 0, 1);
+
+            // Listeyi bitirme düğmesi sağ altta, ürün düğmelerinden ayrı durur.
+            _btnCompleteList = CreateButton("Listeyi Tamamla", AccentColor, Color.White);
+            _btnCompleteList.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _btnCompleteList.MinimumSize = new Size(140, 32);
+            _btnCompleteList.Margin = new Padding(8, 10, 0, 4);
+            _btnCompleteList.Click += (s, e) => ExecuteAction(OnToggleCompleted);
+
+            var bottomBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = Color.White,
+                Margin = Padding.Empty
+            };
+            bottomBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            bottomBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            bottomBar.Controls.Add(buttons, 0, 0);
+            bottomBar.Controls.Add(_btnCompleteList, 1, 0);
+            layout.Controls.Add(bottomBar, 0, 1);
 
             return card;
         }
@@ -526,7 +643,6 @@ namespace ComBuy.Shopping
                 var row = _gridMarkets.Rows[e.RowIndex].DataBoundItem as MarketTotalRow;
                 if (row != null && row.IsBest)
                 {
-                    e.CellStyle.BackColor = BestRowColor;
                     e.CellStyle.Font = BoldFont;
                 }
             };
@@ -698,9 +814,19 @@ namespace ComBuy.Shopping
             var list = SelectedList();
             var hasList = list != null;
 
-            _addCard.Enabled = hasList;
+            // Tamamlanan liste salt okunurdur: ürün eklenemez, adet ve alındı durumu değişmez.
+            var editable = hasList && !list.IsCompleted;
+            _addCard.Enabled = editable;
             _itemsCard.Enabled = hasList;
-            _btnEditList.Enabled = hasList;
+            _workArea.Visible = hasList;
+            _emptyState.Visible = !hasList;
+            if (!hasList)
+                _emptyState.BringToFront();
+            _btnEditList.Enabled = editable;
+            // Tamamlanan listede düzenlenecek bir şey olmadığı için düğme tamamen gizlenir.
+            _btnEditList.Visible = !(hasList && list.IsCompleted);
+            _btnCompleteList.Enabled = hasList;
+            _btnCompleteList.Text = hasList && list.IsCompleted ? "Tekrar aç" : "Listeyi Tamamla";
             _btnDeleteList.Enabled = hasList;
 
             var rows = new List<ItemRow>();
@@ -711,7 +837,8 @@ namespace ComBuy.Shopping
 
                 _lblListInfo.Text = "Oluşturulma: " + list.CreatedAt.ToString("d MMMM yyyy", Tr) + "   •   Bütçe: " +
                                     (list.Budget.HasValue ? FormatMoney(list.Budget.Value) : "belirlenmedi") +
-                                    "   •   " + list.PurchasedCount + " / " + list.ItemCount + " ürün alındı";
+                                    "   •   " + list.PurchasedCount + " / " + list.ItemCount + " ürün alındı" +
+                                    (list.IsCompleted ? "   •   Tamamlandı (salt okunur)" : string.Empty);
             }
             else
             {
@@ -742,8 +869,7 @@ namespace ComBuy.Shopping
                 _loading = false;
             }
 
-            _btnRemoveItem.Enabled = hasList && rows.Count > 0;
-            _btnClearPurchased.Enabled = hasList && rows.Any(r => r.IsPurchased);
+            UpdateItemButtons();
             UpdateSummary(list, rows);
         }
 
@@ -970,6 +1096,12 @@ namespace ComBuy.Shopping
             return list == null ? (int?)null : list.ListID;
         }
 
+        private bool IsSelectedListCompleted()
+        {
+            var list = SelectedList();
+            return list != null && list.IsCompleted;
+        }
+
         private ItemRow SelectedItem()
         {
             var row = _gridItems.CurrentRow;
@@ -1017,6 +1149,20 @@ namespace ComBuy.Shopping
             }
         }
 
+        private void OnToggleCompleted()
+        {
+            var list = SelectedList();
+            if (list == null)
+                return;
+
+            var complete = !list.IsCompleted;
+            _lists.SetListCompleted(list.ListID, complete);
+            RefreshLists(list.ListID, null);
+            SetStatus(complete
+                ? "\"" + list.ListName + "\" tamamlandı: tüm ürünler alındı olarak işaretlendi, liste artık salt okunur."
+                : "\"" + list.ListName + "\" tekrar açıldı: alındı işaretleri geri alındı.", false);
+        }
+
         private void OnDeleteList()
         {
             var list = SelectedList();
@@ -1048,6 +1194,12 @@ namespace ComBuy.Shopping
                 return;
             }
 
+            if (list.IsCompleted)
+            {
+                SetStatus("Tamamlanan listeye ürün eklenemez. Önce \"Tekrar aç\" düğmesini kullanın.", true);
+                return;
+            }
+
             var choice = _cmbProduct.SelectedItem as ProductChoice;
             if (choice == null)
             {
@@ -1066,6 +1218,12 @@ namespace ComBuy.Shopping
 
         private void OnRemoveItem()
         {
+            if (IsSelectedListCompleted())
+            {
+                SetStatus("Tamamlanan liste salt okunurdur. Değiştirmek için önce \"Tekrar aç\" düğmesini kullanın.", true);
+                return;
+            }
+
             var item = SelectedItem();
             if (item == null)
             {
@@ -1078,15 +1236,35 @@ namespace ComBuy.Shopping
             SetStatus("Ürün listeden çıkarıldı.", false);
         }
 
-        private void OnClearPurchased()
+        private void OnTogglePurchased()
+        {
+            if (IsSelectedListCompleted())
+            {
+                SetStatus("Tamamlanan liste salt okunurdur. Değiştirmek için önce \"Tekrar aç\" düğmesini kullanın.", true);
+                return;
+            }
+
+            var item = SelectedItem();
+            if (item == null)
+            {
+                SetStatus("İşaretlemek için listeden bir ürün seçin.", true);
+                return;
+            }
+
+            _lists.SetItemPurchased(item.ListItemID, !item.IsPurchased);
+            RefreshLists(null, item.ListItemID);
+            SetStatus(item.IsPurchased ? "Ürün \"alınmadı\" olarak geri alındı." : "Ürün alındı olarak işaretlendi.", false);
+        }
+
+        /// <summary>Seçili ürüne göre ürün düğmelerinin durumunu ve yazısını günceller.</summary>
+        private void UpdateItemButtons()
         {
             var list = SelectedList();
-            if (list == null)
-                return;
-
-            var removed = _lists.ClearPurchasedItems(list.ListID);
-            RefreshLists(list.ListID, null);
-            SetStatus(removed == 0 ? "Alınmış ürün yok." : removed + " alınmış ürün listeden temizlendi.", false);
+            var item = SelectedItem();
+            var enabled = list != null && !list.IsCompleted && item != null;
+            _btnRemoveItem.Enabled = enabled;
+            _btnTogglePurchased.Enabled = enabled;
+            _btnTogglePurchased.Text = item != null && item.IsPurchased ? "Alındıyı Geri Al" : "Alındı İşaretle";
         }
 
         private void OnItemsDirtyStateChanged(object sender, EventArgs e)
@@ -1097,6 +1275,18 @@ namespace ComBuy.Shopping
             {
                 _gridItems.CommitEdit(DataGridViewDataErrorContexts.Commit);
             }
+        }
+
+        /// <summary>
+        /// Yalnızca "Alındı" ve "Adet" hücreleri düzenlenebilir; tamamlanan listede hiçbir hücre düzenlenemez.
+        /// (DataGridView.ReadOnly özelliği kolonlardaki tek tek salt okunur ayarını sıfırladığı için
+        /// kilitleme burada, düzenleme başlarken yapılır.)
+        /// </summary>
+        private void OnItemCellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
+        {
+            var editableColumn = e.ColumnIndex == _colPurchased.Index || e.ColumnIndex == _colQuantity.Index;
+            if (!editableColumn || IsSelectedListCompleted())
+                e.Cancel = true;
         }
 
         private void OnItemCellValidating(object sender, DataGridViewCellValidatingEventArgs e)
