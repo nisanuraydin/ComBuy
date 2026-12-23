@@ -4,10 +4,46 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from generate import Product, count_purchases, find_matches, product_family, write_suggestions
+from generate import Product, count_purchases, find_matches, product_family, read_catalog, write_suggestions
 
 
 class SuggestionTests(unittest.TestCase):
+    def test_team_csv_matches_both_sides_of_the_catalog(self):
+        folder = Path(__file__).parent
+        catalog = {p.id: p for p in read_catalog(folder / "demo_catalog.csv")}
+        self.assertEqual(len(catalog), 202)
+        targets = {key: set() for key in catalog}
+        with (folder / "demo_suggestions.csv").open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                source = catalog[int(row["ProductID"])]
+                target = catalog[int(row["SuggestedProductID"])]
+                self.assertEqual((source.name, source.category), (row["ProductName"], row["CategoryName"]))
+                self.assertEqual((target.name, target.category),
+                                 (row["SuggestedProductName"], row["SuggestedCategoryName"]))
+                self.assertNotEqual(source.id, target.id)
+                self.assertNotEqual(source.name, target.name)
+                if source.category == "Makarna":
+                    self.assertNotEqual(target.category, source.category)
+                family = product_family(target.name, target.category)
+                self.assertNotEqual(family, product_family(source.name, source.category))
+                self.assertNotIn(family, targets[source.id])
+                targets[source.id].add(family)
+                if row["Score"]:
+                    self.assertTrue(0 < float(row["Score"]) <= 1)
+        self.assertTrue(all(len(group) == 3 for group in targets.values()))
+
+    def test_pasta_ranks_complements_and_leaves_rule_scores_blank(self):
+        catalog = [Product(1, "Spagetti", "Makarna"), Product(2, "Tel şehriye", "Makarna"),
+                   Product(3, "Zeytinyağı", "Yağlar"), Product(4, "Taze Kaşar", "Süt Ürünleri")]
+        families = {product_family(p.name, p.category): p for p in catalog}
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "suggestions.csv"
+            write_suggestions(output, catalog, families, {1: 20, 2: 20, 3: 10}, {(1, 2): 15, (1, 3): 5}, 5)
+            with output.open(encoding="utf-8", newline="") as handle:
+                pairs = [(r["SuggestedProductID"], r["Score"]) for r in csv.DictReader(handle)
+                         if r["ProductID"] == "1"]
+        self.assertEqual(pairs, [("3", "0.25"), ("4", "")])
+
     def test_matches_normalized_names_only_in_the_configured_aisle(self):
         products = io.StringIO("product_id,product_name,aisle_id\n8,Whole Milk,1\n9,Whole Milk,2\n")
         aisles = io.StringIO("aisle_id,aisle\n1,milk\n2,eggs\n")

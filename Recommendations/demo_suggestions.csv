@@ -1,9 +1,607 @@
 ProductID,SuggestedProductID,Score,ProductName,CategoryName,SuggestedProductName,SuggestedCategoryName
-1,3,0.06799684956681544,Pirinç 1 kg,Bakliyat,Süt 1 L,Süt Ürünleri
-1,4,0.005250721974271462,Pirinç 1 kg,Bakliyat,Yumurta 10 adet,Kahvaltılık
-2,3,0.06799684956681544,Pirinç 2 kg,Bakliyat,Süt 1 L,Süt Ürünleri
-2,4,0.005250721974271462,Pirinç 2 kg,Bakliyat,Yumurta 10 adet,Kahvaltılık
-3,4,0.0087059479036077445,Süt 1 L,Süt Ürünleri,Yumurta 10 adet,Kahvaltılık
-3,1,0.0012025816037516831,Süt 1 L,Süt Ürünleri,Pirinç 1 kg,Bakliyat
-4,3,0.10970044465246899,Yumurta 10 adet,Kahvaltılık,Süt 1 L,Süt Ürünleri
-4,1,0.0011701380762930026,Yumurta 10 adet,Kahvaltılık,Pirinç 1 kg,Bakliyat
+5,43,0.067516483516483511,Green peas,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+5,197,0.040000000000000001,Green peas,Bakliyat,Riviera Zeytinyağı,Yağlar
+5,188,0.007824175824175824,Green peas,Bakliyat,Tost Ekmeği,Unlu Mamuller
+6,197,0.042367102493403301,"Kichererbsen, eingelegt",Bakliyat,Riviera Zeytinyağı,Yağlar
+6,43,0.031486258116161167,"Kichererbsen, eingelegt",Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+6,38,0.0086275905007560261,"Kichererbsen, eingelegt",Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+7,197,0.026927954136163591,Köz Biberli Humus,Bakliyat,Riviera Zeytinyağı,Yağlar
+7,70,0.0085355327515105016,Köz Biberli Humus,Bakliyat,Ülker Taç Crackers 76 g,Atıştırmalık
+7,188,0.0083650352183966842,Köz Biberli Humus,Bakliyat,Tost Ekmeği,Unlu Mamuller
+8,197,0.035452793834296725,Barbunya pilaki,Bakliyat,Riviera Zeytinyağı,Yağlar
+8,43,0.029287090558766861,Barbunya pilaki,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+8,38,0.0096339113680154135,Barbunya pilaki,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+9,197,0.042367102493403301,pois chiche,Bakliyat,Riviera Zeytinyağı,Yağlar
+9,43,0.031486258116161167,pois chiche,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+9,38,0.0086275905007560261,pois chiche,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+10,43,0.067516483516483511,Frozen Green Peas,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+10,197,0.040000000000000001,Frozen Green Peas,Bakliyat,Riviera Zeytinyağı,Yağlar
+10,188,0.007824175824175824,Frozen Green Peas,Bakliyat,Tost Ekmeği,Unlu Mamuller
+11,144,,Tadım White Roasted Chickpeas 180 g,Bakliyat,coca-cola 1 L,İçecekler
+11,145,,Tadım White Roasted Chickpeas 180 g,Bakliyat,Fuse tea mango,İçecekler
+11,142,,Tadım White Roasted Chickpeas 180 g,Bakliyat,Beden pınarı su,İçecekler
+12,144,,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat,coca-cola 1 L,İçecekler
+12,145,,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat,Fuse tea mango,İçecekler
+12,142,,Tadım Double-Roasted Yellow Chickpeas 180 g,Bakliyat,Beden pınarı su,İçecekler
+13,197,0.032490974729241874,Reis Kırmızı Mercimek,Bakliyat,Riviera Zeytinyağı,Yağlar
+13,43,0.022176379577101599,Reis Kırmızı Mercimek,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+13,38,0.0077359463641052091,Reis Kırmızı Mercimek,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+14,197,0.035452793834296725,Duru- červená fazuľa 400g,Bakliyat,Riviera Zeytinyağı,Yağlar
+14,43,0.029287090558766861,Duru- červená fazuľa 400g,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+14,38,0.0096339113680154135,Duru- červená fazuľa 400g,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+15,197,0.035452793834296725,Burcu organik Haşlanmış Fasulye,Bakliyat,Riviera Zeytinyağı,Yağlar
+15,43,0.029287090558766861,Burcu organik Haşlanmış Fasulye,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+15,38,0.0096339113680154135,Burcu organik Haşlanmış Fasulye,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+16,197,0.032490974729241874,Yayla Red Lentils 1 kg,Bakliyat,Riviera Zeytinyağı,Yağlar
+16,43,0.022176379577101599,Yayla Red Lentils 1 kg,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+16,38,0.0077359463641052091,Yayla Red Lentils 1 kg,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+17,197,0.032490974729241874,Yayla Green Lentils 1 kg,Bakliyat,Riviera Zeytinyağı,Yağlar
+17,43,0.022176379577101599,Yayla Green Lentils 1 kg,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+17,38,0.0077359463641052091,Yayla Green Lentils 1 kg,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+18,197,0.042367102493403301,Haşlanmış Nohut,Bakliyat,Riviera Zeytinyağı,Yağlar
+18,43,0.031486258116161167,Haşlanmış Nohut,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+18,38,0.0086275905007560261,Haşlanmış Nohut,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+19,197,0.032490974729241874,Yeşil İç Mercimek,Bakliyat,Riviera Zeytinyağı,Yağlar
+19,43,0.022176379577101599,Yeşil İç Mercimek,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+19,38,0.0077359463641052091,Yeşil İç Mercimek,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+20,43,0.067516483516483511,Yurdum Bezelye Konservesi,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+20,197,0.040000000000000001,Yurdum Bezelye Konservesi,Bakliyat,Riviera Zeytinyağı,Yağlar
+20,188,0.007824175824175824,Yurdum Bezelye Konservesi,Bakliyat,Tost Ekmeği,Unlu Mamuller
+21,142,0.044334975369458129,Roasted&salted peanuts,Bakliyat,Beden pınarı su,İçecekler
+21,144,0.012315270935960592,Roasted&salted peanuts,Bakliyat,coca-cola 1 L,İçecekler
+21,145,,Roasted&salted peanuts,Bakliyat,Fuse tea mango,İçecekler
+22,142,0.044334975369458129,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat,Beden pınarı su,İçecekler
+22,144,0.012315270935960592,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat,coca-cola 1 L,İçecekler
+22,145,,Kavrulmuş Tuzsuz Yer Fıstığı,Bakliyat,Fuse tea mango,İçecekler
+23,43,0.040435110874975533,Feast Green Beans 450 g,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+23,197,0.028662509437655546,Feast Green Beans 450 g,Bakliyat,Riviera Zeytinyağı,Yağlar
+23,38,0.0027404155364782862,Feast Green Beans 450 g,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+24,197,0.032490974729241874,Linser Lentils,Bakliyat,Riviera Zeytinyağı,Yağlar
+24,43,0.022176379577101599,Linser Lentils,Bakliyat,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+24,38,0.0077359463641052091,Linser Lentils,Bakliyat,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+25,70,0.0074297188755020078,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+25,188,0.005823293172690763,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+25,187,0.0052208835341365466,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+26,91,0.0076024055372744806,İçim Light Skimmed Milk 1 L,Süt Ürünleri,Altınbaşak Light,Bisküvi
+26,54,0.0021685136855907308,İçim Light Skimmed Milk 1 L,Süt Ürünleri,Special K classic,Kahvaltılık
+26,57,0.0014498783362961282,İçim Light Skimmed Milk 1 L,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+27,56,,İçim Kefir,Süt Ürünleri,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık
+27,57,,İçim Kefir,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+27,51,,İçim Kefir,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+28,70,0.012794612794612794,İçim Cream Cheese 300 g,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+28,188,0.0087542087542087539,İçim Cream Cheese 300 g,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+28,187,0.0047138047138047135,İçim Cream Cheese 300 g,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+29,91,0.0059339525283797732,Dimes milkshake 310 çilekli,Süt Ürünleri,Altınbaşak Light,Bisküvi
+29,94,,Dimes milkshake 310 çilekli,Süt Ürünleri,ülker Bitter Cikolatali Gofret,Bisküvi
+29,54,,Dimes milkshake 310 çilekli,Süt Ürünleri,Special K classic,Kahvaltılık
+30,70,0.0074297188755020078,Taze Kaşar,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+30,188,0.005823293172690763,Taze Kaşar,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+30,187,0.0052208835341365466,Taze Kaşar,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+31,70,0.012794612794612794,Beyaz Krem Peynir,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+31,188,0.0087542087542087539,Beyaz Krem Peynir,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+31,187,0.0047138047138047135,Beyaz Krem Peynir,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+32,70,0.012794612794612794,Labne,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+32,188,0.0087542087542087539,Labne,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+32,187,0.0047138047138047135,Labne,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+33,70,0.012794612794612794,Cheddarlı Krem Peynir,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+33,188,0.0087542087542087539,Cheddarlı Krem Peynir,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+33,187,0.0047138047138047135,Cheddarlı Krem Peynir,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+34,70,0.012794612794612794,Labne,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+34,188,0.0087542087542087539,Labne,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+34,187,0.0047138047138047135,Labne,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+35,70,0.0074297188755020078,Yarım Yağlı Tost Peyniri,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+35,188,0.005823293172690763,Yarım Yağlı Tost Peyniri,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+35,187,0.0052208835341365466,Yarım Yağlı Tost Peyniri,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+36,91,0.0046372971182510768,Dr Oetker Do Whipped Cream,Süt Ürünleri,Altınbaşak Light,Bisküvi
+36,51,0.00099370652533951648,Dr Oetker Do Whipped Cream,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+36,92,0.00082808877111626366,Dr Oetker Do Whipped Cream,Süt Ürünleri,Laviva selection,Bisküvi
+37,70,0.0074297188755020078,Light Beyaz Peynir,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+37,188,0.005823293172690763,Light Beyaz Peynir,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+37,187,0.0052208835341365466,Light Beyaz Peynir,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+38,57,0.006878130217028381,Sütaş Plain Yogurt 1000 g,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+38,51,0.0010016694490818029,Sütaş Plain Yogurt 1000 g,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+38,54,0.00080133555926544236,Sütaş Plain Yogurt 1000 g,Süt Ürünleri,Special K classic,Kahvaltılık
+39,187,,Ayran,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+39,70,,Ayran,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+39,188,,Ayran,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+40,91,0.0076024055372744806,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri,Altınbaşak Light,Bisküvi
+40,54,0.0021685136855907308,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri,Special K classic,Kahvaltılık
+40,57,0.0014498783362961282,Sütaş süt 1 litre yarım yağlı,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+41,70,0.0074297188755020078,Sütaş Süzme Peynir 250 G,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+41,188,0.005823293172690763,Sütaş Süzme Peynir 250 G,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+41,187,0.0052208835341365466,Sütaş Süzme Peynir 250 G,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+42,91,0.0059339525283797732,Çilekli süt,Süt Ürünleri,Altınbaşak Light,Bisküvi
+42,94,,Çilekli süt,Süt Ürünleri,ülker Bitter Cikolatali Gofret,Bisküvi
+42,54,,Çilekli süt,Süt Ürünleri,Special K classic,Kahvaltılık
+43,188,0.0093209491614427778,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+43,70,0.0089927467261807087,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+43,187,0.0016738324198365552,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+44,57,0.006878130217028381,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+44,51,0.0010016694490818029,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+44,54,0.00080133555926544236,Homojenize Yarım Yağlı Yoğurt,Süt Ürünleri,Special K classic,Kahvaltılık
+45,91,0.0046372971182510768,Eker Kaymak 100 G,Süt Ürünleri,Altınbaşak Light,Bisküvi
+45,51,0.00099370652533951648,Eker Kaymak 100 G,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+45,92,0.00082808877111626366,Eker Kaymak 100 G,Süt Ürünleri,Laviva selection,Bisküvi
+46,57,0.006878130217028381,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+46,51,0.0010016694490818029,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+46,54,0.00080133555926544236,Eker Kaymaklı Tava Yoğurt 1 Kg,Süt Ürünleri,Special K classic,Kahvaltılık
+47,57,0.006878130217028381,Çırpılmış Yoğurt,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+47,51,0.0010016694490818029,Çırpılmış Yoğurt,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+47,54,0.00080133555926544236,Çırpılmış Yoğurt,Süt Ürünleri,Special K classic,Kahvaltılık
+48,70,0.0074297188755020078,Güney lor peyniri,Süt Ürünleri,Ülker Taç Crackers 76 g,Atıştırmalık
+48,188,0.005823293172690763,Güney lor peyniri,Süt Ürünleri,Tost Ekmeği,Unlu Mamuller
+48,187,0.0052208835341365466,Güney lor peyniri,Süt Ürünleri,Tortilla Lavaş,Unlu Mamuller
+49,57,0.006878130217028381,Sek Quark Çilek 140 G,Süt Ürünleri,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+49,51,0.0010016694490818029,Sek Quark Çilek 140 G,Süt Ürünleri,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+49,54,0.00080133555926544236,Sek Quark Çilek 140 G,Süt Ürünleri,Special K classic,Kahvaltılık
+50,43,0.025305778152678194,Kakaolu fındık kreması,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+50,188,0.007169970476592155,Kakaolu fındık kreması,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+50,28,0.0046393926613243356,Kakaolu fındık kreması,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+51,43,0.023196695265332062,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+51,28,0.0034953924372418178,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+51,188,0.0031776294884016524,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+52,43,0.025305778152678194,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+52,188,0.007169970476592155,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+52,28,0.0046393926613243356,Ülker Çokokrem Chocolate Hazelnut Spread in Glass Jar 350 g,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+53,43,0.025305778152678194,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+53,188,0.007169970476592155,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+53,28,0.0046393926613243356,Fındık Rüyası Kakaolu Fındık Kreması,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+54,26,0.13727055067837191,Special K classic,Kahvaltılık,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+54,38,0.0095770151636073424,Special K classic,Kahvaltılık,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+54,27,,Special K classic,Kahvaltılık,İçim Kefir,Süt Ürünleri
+55,26,0.13727055067837191,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+55,38,0.0095770151636073424,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+55,27,,Kellogg's Cocopops Çikolatalı Mısır Gevreği 1000 G,Kahvaltılık,İçim Kefir,Süt Ürünleri
+56,26,0.04732142857142857,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+56,38,,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+56,27,,Lifalif Yer Fıstıklı Üzümlü Fındıklı Bademli Granola,Kahvaltılık,İçim Kefir,Süt Ürünleri
+57,26,0.014857881136950904,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+57,38,0.013307493540051679,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+57,51,0.0010335917312661498,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+58,43,0.025305778152678194,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+58,188,0.007169970476592155,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+58,28,0.0046393926613243356,Sarelle Sugarfree Spread - 350 GR,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+59,43,0.039577836411609502,Çilek Reçeli,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+59,28,0.010554089709762533,Çilek Reçeli,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+59,188,,Çilek Reçeli,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+60,26,0.13727055067837191,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+60,38,0.0095770151636073424,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+60,27,,Nesquik Kakaolu Buğday ve Mısır Gevreği,Kahvaltılık,İçim Kefir,Süt Ürünleri
+61,43,0.039577836411609502,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+61,28,0.010554089709762533,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+61,188,,Ekstra Geleneksel Çilek Reçeli,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+62,43,0.023196695265332062,Balparmak Çam Balı 850 G,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+62,28,0.0034953924372418178,Balparmak Çam Balı 850 G,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+62,188,0.0031776294884016524,Balparmak Çam Balı 850 G,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+63,43,0.025305778152678194,Şekerli Fındık Ezmesi,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+63,188,0.007169970476592155,Şekerli Fındık Ezmesi,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+63,28,0.0046393926613243356,Şekerli Fındık Ezmesi,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+64,43,0.039577836411609502,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+64,28,0.010554089709762533,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+64,188,,Şifa baba antep fıstıklı süt reçeli,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+65,43,0.039577836411609502,Çilek Reçeli,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+65,28,0.010554089709762533,Çilek Reçeli,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+65,188,,Çilek Reçeli,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+66,43,0.025305778152678194,Peripella Kakaolu Fındıklı Krema,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+66,188,0.007169970476592155,Peripella Kakaolu Fındıklı Krema,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+66,28,0.0046393926613243356,Peripella Kakaolu Fındıklı Krema,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+67,43,0.023196695265332062,Süzme Çiçek Balı,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+67,28,0.0034953924372418178,Süzme Çiçek Balı,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+67,188,0.0031776294884016524,Süzme Çiçek Balı,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+68,43,0.023196695265332062,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+68,28,0.0034953924372418178,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+68,188,0.0031776294884016524,Anavarza Akıllı Kapak Çiçek Balı 325 G,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+69,43,0.025305778152678194,Findux,Kahvaltılık,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+69,188,0.007169970476592155,Findux,Kahvaltılık,Tost Ekmeği,Unlu Mamuller
+69,28,0.0046393926613243356,Findux,Kahvaltılık,İçim Cream Cheese 300 g,Süt Ürünleri
+70,7,0.049677499379806499,Ülker Taç Crackers 76 g,Atıştırmalık,Köz Biberli Humus,Bakliyat
+70,28,0.0094269412056561652,Ülker Taç Crackers 76 g,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+70,25,0.0045894319027536589,Ülker Taç Crackers 76 g,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+71,142,0.025668132611637348,Altınbaşak tahıl cipsi,Atıştırmalık,Beden pınarı su,İçecekler
+71,144,0.01378552097428958,Altınbaşak tahıl cipsi,Atıştırmalık,coca-cola 1 L,İçecekler
+71,145,,Altınbaşak tahıl cipsi,Atıştırmalık,Fuse tea mango,İçecekler
+72,7,0.049677499379806499,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık,Köz Biberli Humus,Bakliyat
+72,28,0.0094269412056561652,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+72,25,0.0045894319027536589,Altınbaşak Çörekotlu ve Kinoalı Bisküvi,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+73,142,0.025668132611637348,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık,Beden pınarı su,İçecekler
+73,144,0.01378552097428958,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık,coca-cola 1 L,İçecekler
+73,145,,Altınbaşak Tahıl Cipsi Taco Aromalı & Kinoalı Çerez,Atıştırmalık,Fuse tea mango,İçecekler
+74,7,0.049677499379806499,Pizza Kraker,Atıştırmalık,Köz Biberli Humus,Bakliyat
+74,28,0.0094269412056561652,Pizza Kraker,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+74,25,0.0045894319027536589,Pizza Kraker,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+75,7,0.049677499379806499,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık,Köz Biberli Humus,Bakliyat
+75,28,0.0094269412056561652,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+75,25,0.0045894319027536589,Crax Patlayan Lezzet Acı Baharatlı Çubuk Kraker,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+76,7,0.049677499379806499,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık,Köz Biberli Humus,Bakliyat
+76,28,0.0094269412056561652,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+76,25,0.0045894319027536589,Eti Form Çok Tahıllı Buğday Patlağı 41 G,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+77,142,0.025668132611637348,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık,Beden pınarı su,İçecekler
+77,144,0.01378552097428958,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık,coca-cola 1 L,İçecekler
+77,145,,Burçak Tahıl Cipsi Fesleğenli,Atıştırmalık,Fuse tea mango,İçecekler
+78,7,0.049677499379806499,Eti Fish Crackers 40 g,Atıştırmalık,Köz Biberli Humus,Bakliyat
+78,28,0.0094269412056561652,Eti Fish Crackers 40 g,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+78,25,0.0045894319027536589,Eti Fish Crackers 40 g,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+79,7,0.049677499379806499,Crax,Atıştırmalık,Köz Biberli Humus,Bakliyat
+79,28,0.0094269412056561652,Crax,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+79,25,0.0045894319027536589,Crax,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+80,142,0.025668132611637348,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık,Beden pınarı su,İçecekler
+80,144,0.01378552097428958,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık,coca-cola 1 L,İçecekler
+80,145,,Yoğurt ve Mevsim Yeşillikli Patates Cipsi,Atıştırmalık,Fuse tea mango,İçecekler
+81,142,0.025668132611637348,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık,Beden pınarı su,İçecekler
+81,144,0.01378552097428958,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık,coca-cola 1 L,İçecekler
+81,145,,Yoğurt ve Mevsim Yeşillikli,Atıştırmalık,Fuse tea mango,İçecekler
+82,142,0.025668132611637348,Doritos Turca,Atıştırmalık,Beden pınarı su,İçecekler
+82,144,0.01378552097428958,Doritos Turca,Atıştırmalık,coca-cola 1 L,İçecekler
+82,145,,Doritos Turca,Atıştırmalık,Fuse tea mango,İçecekler
+83,7,0.049677499379806499,Çizi Peynirli Kraker,Atıştırmalık,Köz Biberli Humus,Bakliyat
+83,28,0.0094269412056561652,Çizi Peynirli Kraker,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+83,25,0.0045894319027536589,Çizi Peynirli Kraker,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+84,7,0.049677499379806499,Crackers,Atıştırmalık,Köz Biberli Humus,Bakliyat
+84,28,0.0094269412056561652,Crackers,Atıştırmalık,İçim Cream Cheese 300 g,Süt Ürünleri
+84,25,0.0045894319027536589,Crackers,Atıştırmalık,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+85,142,0.025668132611637348,Tırtıklı Sade Patates Cipsi,Atıştırmalık,Beden pınarı su,İçecekler
+85,144,0.01378552097428958,Tırtıklı Sade Patates Cipsi,Atıştırmalık,coca-cola 1 L,İçecekler
+85,145,,Tırtıklı Sade Patates Cipsi,Atıştırmalık,Fuse tea mango,İçecekler
+86,142,0.025668132611637348,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık,Beden pınarı su,İçecekler
+86,144,0.01378552097428958,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık,coca-cola 1 L,İçecekler
+86,145,,Tırtıklı Maxi Barbekü Sos Aromalı Patates Cipsi,Atıştırmalık,Fuse tea mango,İçecekler
+87,142,0.025668132611637348,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık,Beden pınarı su,İçecekler
+87,144,0.01378552097428958,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık,coca-cola 1 L,İçecekler
+87,145,,Samba Yer Fıstıklı Mısır Çerezi,Atıştırmalık,Fuse tea mango,İçecekler
+88,142,0.025668132611637348,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık,Beden pınarı su,İçecekler
+88,144,0.01378552097428958,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık,coca-cola 1 L,İçecekler
+88,145,,Samba Kaşkaval Peyniri Aromalı Patates Cipsi,Atıştırmalık,Fuse tea mango,İçecekler
+89,142,0.025668132611637348,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık,Beden pınarı su,İçecekler
+89,144,0.01378552097428958,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık,coca-cola 1 L,İçecekler
+89,145,,Ketçap Aromalı Tırtıklı Patates Cipsi,Atıştırmalık,Fuse tea mango,İçecekler
+90,142,0.025668132611637348,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık,Beden pınarı su,İçecekler
+90,144,0.01378552097428958,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık,coca-cola 1 L,İçecekler
+90,145,,Peynir Aromalı Glutensiz Nachos Cips,Atıştırmalık,Fuse tea mango,İçecekler
+91,26,0.035248728590635416,Altınbaşak Light,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+91,57,0.00046764482375635704,Altınbaşak Light,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+91,21,0.00035073361781726777,Altınbaşak Light,Bisküvi,Roasted&salted peanuts,Bakliyat
+92,26,0.033041788143828958,Laviva selection,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+92,143,,Laviva selection,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+92,21,,Laviva selection,Bisküvi,Roasted&salted peanuts,Bakliyat
+93,26,0.035248728590635416,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+93,57,0.00046764482375635704,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+93,21,0.00035073361781726777,Saklıköy Çikolatalı Kremalı Tam Tahıllı Bisküvi,Bisküvi,Roasted&salted peanuts,Bakliyat
+94,26,,ülker Bitter Cikolatali Gofret,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+94,143,,ülker Bitter Cikolatali Gofret,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+94,21,,ülker Bitter Cikolatali Gofret,Bisküvi,Roasted&salted peanuts,Bakliyat
+95,7,0.049677499379806499,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi,Köz Biberli Humus,Bakliyat
+95,28,0.0094269412056561652,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi,İçim Cream Cheese 300 g,Süt Ürünleri
+95,25,0.0045894319027536589,Altınbaşak Çörekotlu Kinoalı Labneli Kraker,Bisküvi,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+96,26,0.033041788143828958,laviva,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+96,143,,laviva,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+96,21,,laviva,Bisküvi,Roasted&salted peanuts,Bakliyat
+97,26,0.033041788143828958,Ülker Albeni Mini,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+97,143,,Ülker Albeni Mini,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+97,21,,Ülker Albeni Mini,Bisküvi,Roasted&salted peanuts,Bakliyat
+98,26,,Çikolatalı Gofret Maxi,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+98,143,,Çikolatalı Gofret Maxi,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+98,21,,Çikolatalı Gofret Maxi,Bisküvi,Roasted&salted peanuts,Bakliyat
+99,26,,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+99,143,,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+99,21,,Bidolu Kakao Kremalı Yer Fıstığı Parçacıklı Gofret,Bisküvi,Roasted&salted peanuts,Bakliyat
+100,26,,Eti Petito Gofret Kakaolu 26 G,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+100,143,,Eti Petito Gofret Kakaolu 26 G,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+100,21,,Eti Petito Gofret Kakaolu 26 G,Bisküvi,Roasted&salted peanuts,Bakliyat
+101,26,0.035248728590635416,Cin,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+101,57,0.00046764482375635704,Cin,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+101,21,0.00035073361781726777,Cin,Bisküvi,Roasted&salted peanuts,Bakliyat
+102,26,0.035248728590635416,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+102,57,0.00046764482375635704,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+102,21,0.00035073361781726777,Puf Kırmızı Meyve Dolgulu Marshmallow Bisküvi,Bisküvi,Roasted&salted peanuts,Bakliyat
+103,26,0.035248728590635416,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+103,57,0.00046764482375635704,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+103,21,0.00035073361781726777,Eti Burçak Kurabi Kakaolu 198 G,Bisküvi,Roasted&salted peanuts,Bakliyat
+104,26,0.035248728590635416,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+104,57,0.00046764482375635704,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+104,21,0.00035073361781726777,Eti Kurabi Fındıklı Kurabiye 198 G,Bisküvi,Roasted&salted peanuts,Bakliyat
+105,26,0.035248728590635416,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+105,57,0.00046764482375635704,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+105,21,0.00035073361781726777,Eti Form Bitter Çikolata Kaplı Lifli Bisküvi,Bisküvi,Roasted&salted peanuts,Bakliyat
+106,26,0.035248728590635416,Benim O Kombo Fındıklı,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+106,57,0.00046764482375635704,Benim O Kombo Fındıklı,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+106,21,0.00035073361781726777,Benim O Kombo Fındıklı,Bisküvi,Roasted&salted peanuts,Bakliyat
+107,26,0.035248728590635416,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+107,57,0.00046764482375635704,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+107,21,0.00035073361781726777,Eti Burçak Bitkisel içerikli Çok Tahıllı Bisküvi,Bisküvi,Roasted&salted peanuts,Bakliyat
+108,26,0.035248728590635416,eti puf gold,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+108,57,0.00046764482375635704,eti puf gold,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+108,21,0.00035073361781726777,eti puf gold,Bisküvi,Roasted&salted peanuts,Bakliyat
+109,26,0.035248728590635416,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+109,57,0.00046764482375635704,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+109,21,0.00035073361781726777,Eti Benimo Lokmalık Çikolatalı Bisküvi 80 G,Bisküvi,Roasted&salted peanuts,Bakliyat
+110,26,,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+110,143,,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+110,21,,KİTKAT CHUNKY BİTTER 38 GRAM,Bisküvi,Roasted&salted peanuts,Bakliyat
+111,26,,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+111,143,,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+111,21,,Wafer Master Slim Fındık Kremalı Gofret,Bisküvi,Roasted&salted peanuts,Bakliyat
+112,26,0.033041788143828958,Nutymax Sütlü,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+112,143,,Nutymax Sütlü,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+112,21,,Nutymax Sütlü,Bisküvi,Roasted&salted peanuts,Bakliyat
+113,26,,Kakaolu Gofret,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+113,143,,Kakaolu Gofret,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+113,21,,Kakaolu Gofret,Bisküvi,Roasted&salted peanuts,Bakliyat
+114,26,0.035248728590635416,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+114,57,0.00046764482375635704,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi,Eti Lifalif Fine-Ground Oat Flakes 350 g,Kahvaltılık
+114,21,0.00035073361781726777,Nimet Süt Kaymaklı Kurabiye 400 g,Bisküvi,Roasted&salted peanuts,Bakliyat
+115,26,,4 Kat Sütlü Çikolatalı Gofret,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+115,143,,4 Kat Sütlü Çikolatalı Gofret,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+115,21,,4 Kat Sütlü Çikolatalı Gofret,Bisküvi,Roasted&salted peanuts,Bakliyat
+116,26,,Premium Bitter Çikolatalı Gofret,Bisküvi,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+116,143,,Premium Bitter Çikolatalı Gofret,Bisküvi,Doğadan Ihlamur Çayı,İçecekler
+116,21,,Premium Bitter Çikolatalı Gofret,Bisküvi,Roasted&salted peanuts,Bakliyat
+117,26,0.033041788143828958,Karam Bitter Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+117,143,,Karam Bitter Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+117,21,,Karam Bitter Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+118,26,0.033041788143828958,no:1 Hazelnut,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+118,143,,no:1 Hazelnut,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+118,21,,no:1 Hazelnut,Çikolata,Roasted&salted peanuts,Bakliyat
+119,26,0.033041788143828958,Extra Milk Chocolate,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+119,143,,Extra Milk Chocolate,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+119,21,,Extra Milk Chocolate,Çikolata,Roasted&salted peanuts,Bakliyat
+120,26,0.033041788143828958,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+120,143,,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+120,21,,Ülker Laviva Filled Chocolate with Biscuits 35 g,Çikolata,Roasted&salted peanuts,Bakliyat
+121,26,0.033041788143828958,Ülker pistachio white chocolate,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+121,143,,Ülker pistachio white chocolate,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+121,21,,Ülker pistachio white chocolate,Çikolata,Roasted&salted peanuts,Bakliyat
+122,26,0.033041788143828958,Ülker Bol Sütlü Kare Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+122,143,,Ülker Bol Sütlü Kare Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+122,21,,Ülker Bol Sütlü Kare Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+123,26,0.033041788143828958,Fındıklı Sütlü Kare Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+123,143,,Fındıklı Sütlü Kare Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+123,21,,Fındıklı Sütlü Kare Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+124,26,0.033041788143828958,Ülker %60 Bitter Çikolata 60 G,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+124,143,,Ülker %60 Bitter Çikolata 60 G,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+124,21,,Ülker %60 Bitter Çikolata 60 G,Çikolata,Roasted&salted peanuts,Bakliyat
+125,26,0.033041788143828958,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+125,143,,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+125,21,,Ülker Dubai-Style Chocolate with Pistachio and Kadayif 93 g,Çikolata,Roasted&salted peanuts,Bakliyat
+126,26,0.033041788143828958,Godiva dark chocolate,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+126,143,,Godiva dark chocolate,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+126,21,,Godiva dark chocolate,Çikolata,Roasted&salted peanuts,Bakliyat
+127,26,0.033041788143828958,Ülker Bol Sütlü Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+127,143,,Ülker Bol Sütlü Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+127,21,,Ülker Bol Sütlü Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+128,26,0.033041788143828958,Kuvertür %54 Bitter Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+128,143,,Kuvertür %54 Bitter Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+128,21,,Kuvertür %54 Bitter Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+129,26,0.033041788143828958,Eti Karam Bitter,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+129,143,,Eti Karam Bitter,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+129,21,,Eti Karam Bitter,Çikolata,Roasted&salted peanuts,Bakliyat
+130,26,0.033041788143828958,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+130,143,,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+130,21,,Eti Wanted Bumba Coconut and Cereal Chocolate Bar 32 g,Çikolata,Roasted&salted peanuts,Bakliyat
+131,26,0.033041788143828958,Eti Canga Caramel Cookie Bar 45 g,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+131,143,,Eti Canga Caramel Cookie Bar 45 g,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+131,21,,Eti Canga Caramel Cookie Bar 45 g,Çikolata,Roasted&salted peanuts,Bakliyat
+132,26,0.033041788143828958,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+132,143,,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+132,21,,Tadelle King Size Hazelnut-Filled Milk Chocolate 52 g,Çikolata,Roasted&salted peanuts,Bakliyat
+133,26,0.033041788143828958,damak karamel krokan,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+133,143,,damak karamel krokan,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+133,21,,damak karamel krokan,Çikolata,Roasted&salted peanuts,Bakliyat
+134,26,0.033041788143828958,nestle damak karamel krokan,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+134,143,,nestle damak karamel krokan,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+134,21,,nestle damak karamel krokan,Çikolata,Roasted&salted peanuts,Bakliyat
+135,26,0.033041788143828958,Nestle Damak inci,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+135,143,,Nestle Damak inci,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+135,21,,Nestle Damak inci,Çikolata,Roasted&salted peanuts,Bakliyat
+136,26,0.033041788143828958,Damak gece,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+136,143,,Damak gece,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+136,21,,Damak gece,Çikolata,Roasted&salted peanuts,Bakliyat
+137,26,0.033041788143828958,Tablet Çikolata Bitter,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+137,143,,Tablet Çikolata Bitter,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+137,21,,Tablet Çikolata Bitter,Çikolata,Roasted&salted peanuts,Bakliyat
+138,26,0.033041788143828958,Bütün Fındıklı Sütlü Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+138,143,,Bütün Fındıklı Sütlü Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+138,21,,Bütün Fındıklı Sütlü Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+139,26,0.033041788143828958,Choco spoons,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+139,143,,Choco spoons,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+139,21,,Choco spoons,Çikolata,Roasted&salted peanuts,Bakliyat
+140,26,0.033041788143828958,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+140,143,,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+140,21,,Bitter Çikolatalı Dolgulu ve Bisküvili Sütlü Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+141,26,0.033041788143828958,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata,İçim Light Skimmed Milk 1 L,Süt Ürünleri
+141,143,,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata,Doğadan Ihlamur Çayı,İçecekler
+141,21,,Tambol Fındık Kreması Dolgulu Sütlü Çikolata,Çikolata,Roasted&salted peanuts,Bakliyat
+142,71,0.0075425276787156577,Beden pınarı su,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+142,70,0.0044733277830933064,Beden pınarı su,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+142,21,0.0002236663891546653,Beden pınarı su,İçecekler,Roasted&salted peanuts,Bakliyat
+143,51,,Doğadan Ihlamur Çayı,İçecekler,Binboğa Kooperatif Çiçek Balı 850 G,Kahvaltılık
+143,91,,Doğadan Ihlamur Çayı,İçecekler,Altınbaşak Light,Bisküvi
+143,92,,Doğadan Ihlamur Çayı,İçecekler,Laviva selection,Bisküvi
+144,71,0.01787574710752865,coca-cola 1 L,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+144,70,0.0067993639304710207,coca-cola 1 L,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+144,21,0.00027416790042221858,coca-cola 1 L,İçecekler,Roasted&salted peanuts,Bakliyat
+145,71,,Fuse tea mango,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+145,21,,Fuse tea mango,İçecekler,Roasted&salted peanuts,Bakliyat
+145,70,,Fuse tea mango,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+146,71,0.01787574710752865,Fanta Portakal,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+146,70,0.0067993639304710207,Fanta Portakal,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+146,21,0.00027416790042221858,Fanta Portakal,İçecekler,Roasted&salted peanuts,Bakliyat
+147,71,0.01787574710752865,Coca-Cola Light Gazlı İçecek 1 L,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+147,70,0.0067993639304710207,Coca-Cola Light Gazlı İçecek 1 L,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+147,21,0.00027416790042221858,Coca-Cola Light Gazlı İçecek 1 L,İçecekler,Roasted&salted peanuts,Bakliyat
+148,71,0.01787574710752865,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+148,70,0.0067993639304710207,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+148,21,0.00027416790042221858,Coca-Cola Zero Sugar Şekersiz Kola,İçecekler,Roasted&salted peanuts,Bakliyat
+149,71,0.01787574710752865,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+149,70,0.0067993639304710207,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+149,21,0.00027416790042221858,Schweppes Bitter Limon Aromalı Gazlı İçecek 1 L,İçecekler,Roasted&salted peanuts,Bakliyat
+150,71,,Fuse tea kavun çilek,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+150,21,,Fuse tea kavun çilek,İçecekler,Roasted&salted peanuts,Bakliyat
+150,70,,Fuse tea kavun çilek,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+151,71,0.021318714786051469,Mango Loco Energy Drink,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+151,70,0.0085274859144205874,Mango Loco Energy Drink,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+151,21,,Mango Loco Energy Drink,İçecekler,Roasted&salted peanuts,Bakliyat
+152,71,0.021318714786051469,Monster ultra,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+152,70,0.0085274859144205874,Monster ultra,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+152,21,,Monster ultra,İçecekler,Roasted&salted peanuts,Bakliyat
+153,71,0.021318714786051469,monster enerji,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+153,70,0.0085274859144205874,monster enerji,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+153,21,,monster enerji,İçecekler,Roasted&salted peanuts,Bakliyat
+154,71,0.021318714786051469,Predator Enerji İçeceği 1 L,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+154,70,0.0085274859144205874,Predator Enerji İçeceği 1 L,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+154,21,,Predator Enerji İçeceği 1 L,İçecekler,Roasted&salted peanuts,Bakliyat
+155,71,0.01787574710752865,Coca-Cola Orijinal Tat,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+155,70,0.0067993639304710207,Coca-Cola Orijinal Tat,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+155,21,0.00027416790042221858,Coca-Cola Orijinal Tat,İçecekler,Roasted&salted peanuts,Bakliyat
+156,71,0.01787574710752865,Sprite,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+156,70,0.0067993639304710207,Sprite,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+156,21,0.00027416790042221858,Sprite,İçecekler,Roasted&salted peanuts,Bakliyat
+157,71,0.021318714786051469,Karışık Meyveli Enerji İçeceği,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+157,70,0.0085274859144205874,Karışık Meyveli Enerji İçeceği,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+157,21,,Karışık Meyveli Enerji İçeceği,İçecekler,Roasted&salted peanuts,Bakliyat
+158,71,0.01787574710752865,Fanta alma,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+158,70,0.0067993639304710207,Fanta alma,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+158,21,0.00027416790042221858,Fanta alma,İçecekler,Roasted&salted peanuts,Bakliyat
+159,71,0.0075425276787156577,Naturali,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+159,70,0.0044733277830933064,Naturali,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+159,21,0.0002236663891546653,Naturali,İçecekler,Roasted&salted peanuts,Bakliyat
+160,71,0.0075425276787156577,DOĞAL MİNERALLİ SU,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+160,70,0.0044733277830933064,DOĞAL MİNERALLİ SU,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+160,21,0.0002236663891546653,DOĞAL MİNERALLİ SU,İçecekler,Roasted&salted peanuts,Bakliyat
+161,71,0.0075425276787156577,Firatsu,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+161,70,0.0044733277830933064,Firatsu,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+161,21,0.0002236663891546653,Firatsu,İçecekler,Roasted&salted peanuts,Bakliyat
+162,71,0.0075425276787156577,Elmacık mineralli su,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+162,70,0.0044733277830933064,Elmacık mineralli su,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+162,21,0.0002236663891546653,Elmacık mineralli su,İçecekler,Roasted&salted peanuts,Bakliyat
+163,91,0.0059339525283797732,Torku süt 180 kakaolu,İçecekler,Altınbaşak Light,Bisküvi
+163,94,,Torku süt 180 kakaolu,İçecekler,ülker Bitter Cikolatali Gofret,Bisküvi
+163,54,,Torku süt 180 kakaolu,İçecekler,Special K classic,Kahvaltılık
+164,71,0.01787574710752865,Beyoğlu sade gazoz,İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+164,70,0.0067993639304710207,Beyoğlu sade gazoz,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+164,21,0.00027416790042221858,Beyoğlu sade gazoz,İçecekler,Roasted&salted peanuts,Bakliyat
+165,71,0.0075425276787156577,"Su 1,5 L",İçecekler,Altınbaşak tahıl cipsi,Atıştırmalık
+165,70,0.0044733277830933064,"Su 1,5 L",İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+165,21,0.0002236663891546653,"Su 1,5 L",İçecekler,Roasted&salted peanuts,Bakliyat
+166,187,,Ayran,İçecekler,Tortilla Lavaş,Unlu Mamuller
+166,70,,Ayran,İçecekler,Ülker Taç Crackers 76 g,Atıştırmalık
+166,188,,Ayran,İçecekler,Tost Ekmeği,Unlu Mamuller
+167,43,0.053433678269049857,Tel şehriye,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+167,197,0.04402634054562559,Tel şehriye,Makarna,Riviera Zeytinyağı,Yağlar
+167,38,0.0052681091251175916,Tel şehriye,Makarna,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+168,43,0.052662188490505683,İnce Uzun Makarna,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+168,197,0.034458693186774844,İnce Uzun Makarna,Makarna,Riviera Zeytinyağı,Yağlar
+168,25,0.0074442408909825815,İnce Uzun Makarna,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+169,43,0.052662188490505683,Filiz Yüksük Makarna 500 G,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+169,197,0.034458693186774844,Filiz Yüksük Makarna 500 G,Makarna,Riviera Zeytinyağı,Yağlar
+169,25,0.0074442408909825815,Filiz Yüksük Makarna 500 G,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+170,43,0.052662188490505683,Gnocchetti N°85,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+170,197,0.034458693186774844,Gnocchetti N°85,Makarna,Riviera Zeytinyağı,Yağlar
+170,25,0.0074442408909825815,Gnocchetti N°85,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+171,43,0.052662188490505683,Barilla makarna,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+171,197,0.034458693186774844,Barilla makarna,Makarna,Riviera Zeytinyağı,Yağlar
+171,25,0.0074442408909825815,Barilla makarna,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+172,43,0.052662188490505683,Pipette,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+172,197,0.034458693186774844,Pipette,Makarna,Riviera Zeytinyağı,Yağlar
+172,25,0.0074442408909825815,Pipette,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+173,43,0.052662188490505683,Farfalle #65,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+173,197,0.034458693186774844,Farfalle #65,Makarna,Riviera Zeytinyağı,Yağlar
+173,25,0.0074442408909825815,Farfalle #65,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+174,43,0.052662188490505683,Filiz Bukle Yumurtalı,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+174,197,0.034458693186774844,Filiz Bukle Yumurtalı,Makarna,Riviera Zeytinyağı,Yağlar
+174,25,0.0074442408909825815,Filiz Bukle Yumurtalı,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+175,43,0.052662188490505683,Barilla Pipe Rigate Pasta 500 g,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+175,197,0.034458693186774844,Barilla Pipe Rigate Pasta 500 g,Makarna,Riviera Zeytinyağı,Yağlar
+175,25,0.0074442408909825815,Barilla Pipe Rigate Pasta 500 g,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+176,43,0.052662188490505683,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+176,197,0.034458693186774844,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna,Riviera Zeytinyağı,Yağlar
+176,25,0.0074442408909825815,Barilla Whole Wheat Fusilli Pasta 400 g,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+177,43,0.052662188490505683,Tam buğday kalem makarna,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+177,197,0.034458693186774844,Tam buğday kalem makarna,Makarna,Riviera Zeytinyağı,Yağlar
+177,25,0.0074442408909825815,Tam buğday kalem makarna,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+178,43,0.052662188490505683,Penne rigate,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+178,197,0.034458693186774844,Penne rigate,Makarna,Riviera Zeytinyağı,Yağlar
+178,25,0.0074442408909825815,Penne rigate,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+179,43,0.052662188490505683,Manti Türkische Teigwaren,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+179,197,0.034458693186774844,Manti Türkische Teigwaren,Makarna,Riviera Zeytinyağı,Yağlar
+179,25,0.0074442408909825815,Manti Türkische Teigwaren,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+180,43,0.053433678269049857,OBA ARPA ŞEHRİYE,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+180,197,0.04402634054562559,OBA ARPA ŞEHRİYE,Makarna,Riviera Zeytinyağı,Yağlar
+180,38,0.0052681091251175916,OBA ARPA ŞEHRİYE,Makarna,Sütaş Plain Yogurt 1000 g,Süt Ürünleri
+181,43,0.052662188490505683,Mutlu Manti Pasta 500 g,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+181,197,0.034458693186774844,Mutlu Manti Pasta 500 g,Makarna,Riviera Zeytinyağı,Yağlar
+181,25,0.0074442408909825815,Mutlu Manti Pasta 500 g,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+182,43,0.052662188490505683,Spagetti,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+182,197,0.034458693186774844,Spagetti,Makarna,Riviera Zeytinyağı,Yağlar
+182,25,0.0074442408909825815,Spagetti,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+183,43,0.052662188490505683,Makaroma Linguine Makarna 500 G,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+183,197,0.034458693186774844,Makaroma Linguine Makarna 500 G,Makarna,Riviera Zeytinyağı,Yağlar
+183,25,0.0074442408909825815,Makaroma Linguine Makarna 500 G,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+184,43,0.052662188490505683,Sade Makarna,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+184,197,0.034458693186774844,Sade Makarna,Makarna,Riviera Zeytinyağı,Yağlar
+184,25,0.0074442408909825815,Sade Makarna,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+185,43,0.052662188490505683,Makarna Burgu,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+185,197,0.034458693186774844,Makarna Burgu,Makarna,Riviera Zeytinyağı,Yağlar
+185,25,0.0074442408909825815,Makarna Burgu,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+186,43,0.052662188490505683,Arbella Bow-Tie Pasta 500 g,Makarna,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+186,197,0.034458693186774844,Arbella Bow-Tie Pasta 500 g,Makarna,Riviera Zeytinyağı,Yağlar
+186,25,0.0074442408909825815,Arbella Bow-Tie Pasta 500 g,Makarna,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+187,7,0.023643023643023644,Tortilla Lavaş,Unlu Mamuller,Köz Biberli Humus,Bakliyat
+187,25,0.008658008658008658,Tortilla Lavaş,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+187,8,0.001332001332001332,Tortilla Lavaş,Unlu Mamuller,Barbunya pilaki,Bakliyat
+188,43,0.0465154369011547,Tost Ekmeği,Unlu Mamuller,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+188,25,0.0047498157399066413,Tost Ekmeği,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+188,50,0.0013921873720416018,Tost Ekmeği,Unlu Mamuller,Kakaolu fındık kreması,Kahvaltılık
+189,7,0.049677499379806499,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller,Köz Biberli Humus,Bakliyat
+189,28,0.0094269412056561652,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller,İçim Cream Cheese 300 g,Süt Ürünleri
+189,25,0.0045894319027536589,Uno Tam Buğday & Çiya Tohumlu Grissini 150 G,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+190,43,0.0465154369011547,Altın Çörek Zeytinli Kekikli,Unlu Mamuller,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+190,25,0.0047498157399066413,Altın Çörek Zeytinli Kekikli,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+190,50,0.0013921873720416018,Altın Çörek Zeytinli Kekikli,Unlu Mamuller,Kakaolu fındık kreması,Kahvaltılık
+191,43,0.0465154369011547,Tam Buğday Unlu Ekmek,Unlu Mamuller,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+191,25,0.0047498157399066413,Tam Buğday Unlu Ekmek,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+191,50,0.0013921873720416018,Tam Buğday Unlu Ekmek,Unlu Mamuller,Kakaolu fındık kreması,Kahvaltılık
+192,43,0.0465154369011547,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+192,25,0.0047498157399066413,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+192,50,0.0013921873720416018,12 Tahıllı Tam Buğdaylı Ekmek,Unlu Mamuller,Kakaolu fındık kreması,Kahvaltılık
+193,43,0.0465154369011547,Bazlama,Unlu Mamuller,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+193,25,0.0047498157399066413,Bazlama,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+193,50,0.0013921873720416018,Bazlama,Unlu Mamuller,Kakaolu fındık kreması,Kahvaltılık
+194,7,0.023643023643023644,Dürüm Lavaş,Unlu Mamuller,Köz Biberli Humus,Bakliyat
+194,25,0.008658008658008658,Dürüm Lavaş,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+194,8,0.001332001332001332,Dürüm Lavaş,Unlu Mamuller,Barbunya pilaki,Bakliyat
+195,7,0.049677499379806499,Kepekli Galeta,Unlu Mamuller,Köz Biberli Humus,Bakliyat
+195,28,0.0094269412056561652,Kepekli Galeta,Unlu Mamuller,İçim Cream Cheese 300 g,Süt Ürünleri
+195,25,0.0045894319027536589,Kepekli Galeta,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+196,43,0.0465154369011547,tam buğdaylı unlu köy ekmeği,Unlu Mamuller,Yörükoğlu Tereyağı 1 Kg,Süt Ürünleri
+196,25,0.0047498157399066413,tam buğdaylı unlu köy ekmeği,Unlu Mamuller,Taze Kaşar Peyniri Yarım Yağlı,Süt Ürünleri
+196,50,0.0013921873720416018,tam buğdaylı unlu köy ekmeği,Unlu Mamuller,Kakaolu fındık kreması,Kahvaltılık
+197,6,0.027913427354768136,Riviera Zeytinyağı,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+197,168,0.023147243817634878,Riviera Zeytinyağı,Yağlar,İnce Uzun Makarna,Makarna
+197,23,0.020021877563777005,Riviera Zeytinyağı,Yağlar,Feast Green Beans 450 g,Bakliyat
+198,6,0.027913427354768136,Zeytinyağı,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+198,168,0.023147243817634878,Zeytinyağı,Yağlar,İnce Uzun Makarna,Makarna
+198,23,0.020021877563777005,Zeytinyağı,Yağlar,Feast Green Beans 450 g,Bakliyat
+199,6,0.027913427354768136,Riviera Zeytinyağı,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+199,168,0.023147243817634878,Riviera Zeytinyağı,Yağlar,İnce Uzun Makarna,Makarna
+199,23,0.020021877563777005,Riviera Zeytinyağı,Yağlar,Feast Green Beans 450 g,Bakliyat
+200,6,0.027913427354768136,Nero,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+200,168,0.023147243817634878,Nero,Yağlar,İnce Uzun Makarna,Makarna
+200,23,0.020021877563777005,Nero,Yağlar,Feast Green Beans 450 g,Bakliyat
+201,23,0.036649214659685861,Sırma Corn Oil 2 L,Yağlar,Feast Green Beans 450 g,Bakliyat
+201,6,0.031413612565445025,Sırma Corn Oil 2 L,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+201,168,,Sırma Corn Oil 2 L,Yağlar,İnce Uzun Makarna,Makarna
+202,6,0.027913427354768136,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+202,168,0.023147243817634878,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar,İnce Uzun Makarna,Makarna
+202,23,0.020021877563777005,Yudum Egemden Extra Virgin Olive Oil Soft Taste 1 L,Yağlar,Feast Green Beans 450 g,Bakliyat
+203,6,0.027913427354768136,Natürel süzme zeytinyağı,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+203,168,0.023147243817634878,Natürel süzme zeytinyağı,Yağlar,İnce Uzun Makarna,Makarna
+203,23,0.020021877563777005,Natürel süzme zeytinyağı,Yağlar,Feast Green Beans 450 g,Bakliyat
+204,23,0.036649214659685861,Ayçiçek yağı,Yağlar,Feast Green Beans 450 g,Bakliyat
+204,6,0.031413612565445025,Ayçiçek yağı,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+204,168,,Ayçiçek yağı,Yağlar,İnce Uzun Makarna,Makarna
+205,23,0.036649214659685861,Komili Sunflower Oil 2 l,Yağlar,Feast Green Beans 450 g,Bakliyat
+205,6,0.031413612565445025,Komili Sunflower Oil 2 l,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+205,168,,Komili Sunflower Oil 2 l,Yağlar,İnce Uzun Makarna,Makarna
+206,23,0.036649214659685861,Komili Sunflower Oil 5 l,Yağlar,Feast Green Beans 450 g,Bakliyat
+206,6,0.031413612565445025,Komili Sunflower Oil 5 l,Yağlar,"Kichererbsen, eingelegt",Bakliyat
+206,168,,Komili Sunflower Oil 5 l,Yağlar,İnce Uzun Makarna,Makarna

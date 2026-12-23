@@ -2,17 +2,18 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.IO;
 
 namespace ComBuy.Recommendations
 {
     internal sealed class SuggestionView
     {
-        public SuggestionView(int productId, string productName, string category, bool isCoPurchase)
+        public SuggestionView(int productId, string productName, string category, bool isCoPurchase, bool sameCategory = false)
         {
             ProductId = productId;
             ProductName = productName;
             Category = category;
-            Method = isCoPurchase ? "Birlikte satın alınan" : "Aynı kategori";
+            Method = isCoPurchase ? "Aynı sepetlerde" : sameCategory ? "Aynı kategori" : "Birlikte iyi gider";
         }
 
         public int ProductId { get; }
@@ -42,12 +43,14 @@ JOIN dbo.Categories AS c ON c.CategoryID = p.CategoryID
 ORDER BY p.ProductName, c.CategoryName, p.ProductID;";
 
         private const string SuggestionsQuery = @"
-SELECT s.ProductID, p.ProductName, c.CategoryName, MAX(s.Score) AS Score
+SELECT s.ProductID, p.ProductName, c.CategoryName, MAX(s.Score) AS Score,
+       CAST(CASE WHEN src.CategoryID = p.CategoryID THEN 1 ELSE 0 END AS bit)
 FROM dbo.ProductSuggestions AS s
+JOIN dbo.Products AS src ON src.ProductID = s.ProductID
 JOIN dbo.Products AS p ON p.ProductID = s.SuggestedProductID
 JOIN dbo.Categories AS c ON c.CategoryID = p.CategoryID
 WHERE s.ProductID <> s.SuggestedProductID
-GROUP BY s.ProductID, p.ProductID, p.ProductName, c.CategoryName
+GROUP BY s.ProductID, p.ProductID, p.ProductName, c.CategoryName, src.CategoryID, p.CategoryID
 ORDER BY s.ProductID, Score DESC, p.ProductID;";
 
         private readonly string connectionString;
@@ -71,25 +74,55 @@ ORDER BY s.ProductID, Score DESC, p.ProductID;";
                     while (reader.Read())
                     {
                         suggestions.Add(new SuggestionView(reader.GetInt32(0), reader.GetString(1),
-                            reader.GetString(2), !reader.IsDBNull(3)));
+                            reader.GetString(2), !reader.IsDBNull(3), reader.GetBoolean(4)));
                     }
-                    var stored = suggestions.ToLookup(suggestion => suggestion.ProductId);
-                    foreach (CatalogProduct product in catalog)
-                    {
-                        int missing = 3 - stored[product.Id].Count();
-                        var existingNames = new HashSet<string>(stored[product.Id].Select(s => s.ProductName));
-                        var candidates = catalog.Where(candidate => candidate.Category == product.Category &&
-                            candidate.Id != product.Id && candidate.Name != product.Name &&
-                            !existingNames.Contains(candidate.Name))
-                            .GroupBy(candidate => candidate.Name).Select(group => group.First()).Take(System.Math.Max(0, missing));
-                        foreach (CatalogProduct candidate in candidates)
-                        {
-                            suggestions.Add(new SuggestionView(product.Id, candidate.Name, candidate.Category, false));
-                        }
-                    }
-                    return new SuggestionCatalog(catalog, suggestions);
+                    return BuildCatalog(catalog, suggestions);
                 }
             }
+        }
+
+        internal static string FindAsset(string fileName)
+        {
+            var directory = new DirectoryInfo(System.AppDomain.CurrentDomain.BaseDirectory);
+            // Support both a packaged Recommendations folder and Visual Studio bin/Debug or bin/Release.
+            for (int depth = 0; directory != null && depth <= 3; depth++, directory = directory.Parent)
+            {
+                if (depth > 0 && !File.Exists(Path.Combine(directory.FullName, "ComBuy.csproj")))
+                    continue;
+                string path = Path.Combine(directory.FullName, "Recommendations", fileName);
+                if (File.Exists(path)) return path;
+            }
+            return null;
+        }
+
+        private static SuggestionCatalog BuildCatalog(List<CatalogProduct> catalog, List<SuggestionView> stored)
+        {
+            var byId = catalog.ToDictionary(p => p.Id);
+            var results = new List<SuggestionView>();
+            string path = FindAsset("demo_suggestions.csv");
+            if (path != null)
+            {
+                foreach (var row in SuggestionCsv.Read(path, catalog, skipUnavailable: true))
+                {
+                    var target = byId[row.SuggestedProductId];
+                    results.Add(new SuggestionView(row.ProductId, target.Name, target.Category, row.Score.HasValue));
+                }
+
+            }
+
+            var prepared = results.ToLookup(s => s.ProductId);
+            var previous = stored.ToLookup(s => s.ProductId);
+            foreach (var product in catalog)
+            {
+                var names = new HashSet<string>(prepared[product.Id].Select(s => s.ProductName)) { product.Name };
+                int missing = 3 - prepared[product.Id].Count();
+                if (missing <= 0) continue;
+                var alternatives = catalog.Where(p => p.Category == product.Category)
+                    .Select(p => new SuggestionView(product.Id, p.Name, p.Category, false, true));
+                results.AddRange(previous[product.Id].Concat(alternatives)
+                    .Where(s => names.Add(s.ProductName)).Take(missing));
+            }
+            return new SuggestionCatalog(catalog, results);
         }
 
         public void ExportCatalog(string path)

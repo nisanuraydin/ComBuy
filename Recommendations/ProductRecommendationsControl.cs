@@ -14,6 +14,7 @@ namespace ComBuy.Recommendations
     public sealed class ProductRecommendationsControl : UserControl
     {
         private readonly SuggestionStore store;
+        private readonly TextBox search = new TextBox { AccessibleName = "Ürün veya kategori ara" };
         private readonly ComboBox productPicker = new ComboBox
         {
             DropDownStyle = ComboBoxStyle.DropDownList,
@@ -48,6 +49,7 @@ namespace ComBuy.Recommendations
             store = new SuggestionStore(connectionString);
             AutoScaleMode = AutoScaleMode.Dpi;
             BuildLayout();
+            search.TextChanged += (sender, args) => FilterProducts();
             productPicker.SelectedIndexChanged += (sender, args) => ShowSelectedProduct();
             reload.Click += async (sender, args) => await ReloadAsync();
         }
@@ -85,19 +87,52 @@ namespace ComBuy.Recommendations
             var selection = new TableLayoutPanel
             {
                 Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2, RowCount = 3,
+                ColumnCount = 4, RowCount = 3,
                 BackColor = Color.White, Padding = new Padding(20), Margin = new Padding(0, 0, 0, 16)
             };
-            selection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            selection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
+            selection.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66));
             selection.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             selection.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             selection.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             selection.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            var productLabel = new Label
+            selection.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var title = new Label
             {
-                Text = "Öneri görmek istediğin ürün", AutoSize = true, ForeColor = primary,
-                Font = new Font("Segoe UI Semibold", 11F), Margin = new Padding(0, 0, 0, 12)
+                Text = "Sepetini tamamla", AutoSize = true, ForeColor = primary,
+                Font = new Font("Segoe UI Semibold", 17F), Margin = new Padding(0, 0, 0, 12)
             };
+            selection.Controls.Add(title, 0, 0);
+            selection.SetColumnSpan(title, 3);
+            var artwork = new PictureBox
+            {
+                Size = new Size(252, 104), SizeMode = PictureBoxSizeMode.Zoom,
+                Margin = new Padding(20, 0, 0, 0), Anchor = AnchorStyles.Right,
+                AccessibleName = "Makarna, kaşar ve zeytinyağı"
+            };
+            string illustration = SuggestionStore.FindAsset("pairing.png");
+            if (illustration != null) artwork.ImageLocation = illustration;
+            selection.Controls.Add(artwork, 3, 0);
+            selection.SetRowSpan(artwork, 3);
+            SizeChanged += (sender, args) =>
+            {
+                title.Visible = Height >= 460;
+                artwork.Visible = illustration != null && Width >= 860 && Height >= 460;
+            };
+            var heading = new Font("Segoe UI Semibold", 10F);
+            selection.Controls.Add(new Label
+            {
+                Text = "Ürün / kategori", AutoSize = true, ForeColor = primary,
+                Font = heading, Margin = new Padding(0, 0, 8, 8)
+            }, 0, 1);
+            selection.Controls.Add(new Label
+            {
+                Text = "Seçilen ürün", AutoSize = true, ForeColor = primary,
+                Font = heading, Margin = new Padding(0, 0, 0, 8)
+            }, 1, 1);
+            search.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            search.Margin = new Padding(0, 4, 12, 4);
+            selection.Controls.Add(search, 0, 2);
             productPicker.Margin = new Padding(0, 4, 12, 4);
             productPicker.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             productPicker.Dock = DockStyle.None;
@@ -107,10 +142,8 @@ namespace ComBuy.Recommendations
 
             StyleButton(reload, primary, Color.White);
             reload.Margin = Padding.Empty;
-            selection.Controls.Add(productLabel, 0, 0);
-            selection.SetColumnSpan(productLabel, 2);
-            selection.Controls.Add(productPicker, 0, 1);
-            selection.Controls.Add(reload, 1, 1);
+            selection.Controls.Add(productPicker, 1, 2);
+            selection.Controls.Add(reload, 2, 2);
             selection.Paint += DrawCardBorder;
 
             grid.BackgroundColor = Color.White;
@@ -133,15 +166,15 @@ namespace ComBuy.Recommendations
             {
                 BackColor = Color.White, ForeColor = ForeColor,
                 SelectionBackColor = Color.FromArgb(223, 236, 250), SelectionForeColor = primary,
-                Padding = new Padding(16, 12, 16, 12), WrapMode = DataGridViewTriState.True,
+                Padding = new Padding(16, 8, 16, 8), WrapMode = DataGridViewTriState.True,
                 Font = Font
             };
             grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 253);
-            grid.RowTemplate.MinimumHeight = 52;
+            grid.RowTemplate.MinimumHeight = 48;
             grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
             grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                HeaderText = "Önerilen ürün", DataPropertyName = nameof(SuggestionView.ProductName), FillWeight = 50,
+                HeaderText = "Yanına yakışanlar", DataPropertyName = nameof(SuggestionView.ProductName), FillWeight = 42,
                 MinimumWidth = 160
             });
             grid.Columns.Add(new DataGridViewTextBoxColumn
@@ -151,7 +184,7 @@ namespace ComBuy.Recommendations
             });
             grid.Columns.Add(new DataGridViewTextBoxColumn
             {
-                HeaderText = "Öneri türü", DataPropertyName = nameof(SuggestionView.Method), FillWeight = 26,
+                HeaderText = "Öneri nedeni", DataPropertyName = nameof(SuggestionView.Method), FillWeight = 34,
                 MinimumWidth = 160, DefaultCellStyle = new DataGridViewCellStyle { ForeColor = accent }
             });
 
@@ -195,42 +228,35 @@ namespace ComBuy.Recommendations
             }
         }
 
-        private async Task ReloadAsync(string csvPath = null)
+        private async Task ReloadAsync()
         {
             await RunAsync(async () =>
             {
-                SuggestionCatalog fresh = await Task.Run(() =>
-                {
-                    if (csvPath != null)
-                    {
-                        store.ReplaceSuggestions(csvPath);
-                    }
-                    return store.Load();
-                });
+                var fresh = await Task.Run(store.Load);
                 if (!IsDisposed && !Disposing)
                 {
                     Bind(fresh);
-                    if (csvPath != null)
-                    {
-                        status.Text = "Öneriler yenilendi. " + status.Text;
-                    }
                 }
             });
         }
 
         private void Bind(SuggestionCatalog fresh)
         {
-            var selected = productPicker.SelectedItem as CatalogProduct;
             data = fresh;
-            productPicker.DataSource = data.Products;
-            if (selected != null)
-            {
-                int index = data.Products.FindIndex(product => product.Id == selected.Id);
-                if (index >= 0)
-                {
-                    productPicker.SelectedIndex = index;
-                }
-            }
+            FilterProducts();
+        }
+
+        private void FilterProducts()
+        {
+            if (data == null) return;
+            var selected = productPicker.SelectedItem as CatalogProduct;
+            var query = search.Text.Trim();
+            var compare = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+            var matches = data.Products.Where(p => compare.IndexOf(p.DisplayName, query,
+                System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0).ToList();
+            productPicker.DataSource = matches;
+            int index = matches.FindIndex(p => p.Id == selected?.Id);
+            if (index >= 0) productPicker.SelectedIndex = index;
             ShowSelectedProduct();
         }
 
@@ -239,13 +265,15 @@ namespace ComBuy.Recommendations
             if (data == null || !(productPicker.SelectedItem is CatalogProduct product))
             {
                 grid.DataSource = null;
-                status.Text = "Katalogda ürün bulunamadı.";
+                status.Text = search.Text.Trim().Length == 0 ? "Katalogda ürün bulunamadı" : "Eşleşen ürün yok. Başka bir ad veya kategori dene.";
                 return;
             }
 
             SuggestionView[] rows = data.Suggestions[product.Id].Take(3).ToArray();
             grid.DataSource = rows;
-            status.Text = rows.Length == 0 ? "Bu ürün için öneri yok." : $"{rows.Length} öneri";
+            grid.ClearSelection();
+            status.Text = rows.Length == 0 ? "Bu ürün için henüz öneri yok" :
+                $"{product.Name} için {rows.Length} öneri";
         }
 
         private async Task RunAsync(Func<Task> operation)
@@ -288,7 +316,7 @@ namespace ComBuy.Recommendations
         private void SetBusy(bool value)
         {
             busy = value;
-            productPicker.Enabled = reload.Enabled = !value;
+            search.Enabled = productPicker.Enabled = reload.Enabled = !value;
         }
     }
 }
