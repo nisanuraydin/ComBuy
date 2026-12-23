@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
 namespace ComBuy.Catalog
 {
     public sealed class CategoryModel
@@ -35,5 +40,96 @@ namespace ComBuy.Catalog
         public string CategoryName { get; set; }
         public string Unit { get; set; }
         public decimal PackageSize { get; set; }
+    }
+
+    public sealed class CatalogMarketOffer
+    {
+        public int MarketID { get; set; }
+        public string MarketName { get; set; }
+        public string City { get; set; }
+        public decimal Price { get; set; }
+        public DateTime PriceDate { get; set; }
+        public bool IsDiscounted { get; set; }
+        public string Source { get; set; }
+    }
+
+    public sealed class MarketCatalogSummary
+    {
+        public MarketModel Market { get; set; }
+        public int ProductCount { get; set; }
+        public int DiscountedCount { get; set; }
+        public int CheapestWinCount { get; set; }
+        public DateTime? LastPriceDate { get; set; }
+    }
+
+    public enum CatalogSortOrder
+    {
+        Recommended = 0,
+        PriceAsc = 1,
+        PriceDesc = 2,
+        UnitPriceAsc = 3,
+        DiscountFirst = 4,
+        NameAsc = 5
+    }
+
+    public sealed class CatalogProductView
+    {
+        private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+
+        public ProductModel Product { get; set; }
+        public List<CatalogMarketOffer> Offers { get; set; } = new List<CatalogMarketOffer>();
+        public string RawApiQuantity { get; set; }
+        public bool IsApiOnly => Product != null && Product.ProductID <= 0;
+
+        public CatalogMarketOffer CheapestOffer =>
+            Offers != null && Offers.Count > 0 ? Offers[0] : null;
+
+        public CatalogMarketOffer GetActiveOffer(int? marketId)
+        {
+            if (Offers == null || Offers.Count == 0)
+                return null;
+            if (marketId.HasValue && marketId.Value > 0)
+                return Offers.FirstOrDefault(o => o.MarketID == marketId.Value);
+            return Offers[0];
+        }
+
+        public decimal? GetDisplayPrice(int? marketId)
+        {
+            return GetActiveOffer(marketId)?.Price;
+        }
+
+        public decimal? GetDisplayUnitPrice(int? marketId)
+        {
+            var offer = GetActiveOffer(marketId);
+            if (offer == null || Product == null || Product.PackageSize <= 0m)
+                return null;
+            return offer.Price / Product.PackageSize;
+        }
+
+        public bool HasDiscount(int? marketId)
+        {
+            if (Offers == null || Offers.Count == 0)
+                return false;
+            if (marketId.HasValue && marketId.Value > 0)
+                return Offers.Any(o => o.MarketID == marketId.Value && o.IsDiscounted);
+            return Offers.Any(o => o.IsDiscounted);
+        }
+
+        public string FormattedAmount
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(RawApiQuantity) && (Product == null || Product.PackageSize <= 0m))
+                    return RawApiQuantity;
+                if (Product == null || Product.PackageSize <= 0m)
+                    return "Miktar yok";
+                if (Product.PackageSize < 1m && (Product.Unit == "kg" || Product.Unit == "L"))
+                {
+                    return (Product.PackageSize * 1000m).ToString("0.###", Tr)
+                        + (Product.Unit == "kg" ? " g" : " ml");
+                }
+                return Product.PackageSize.ToString("0.###", Tr) + " " + Product.Unit;
+            }
+        }
     }
 }
