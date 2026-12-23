@@ -64,6 +64,9 @@
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
+    <Compile Include="Catalog\CatalogCardControls.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Catalog\CatalogRepository.cs" />
     <Compile Include="Catalog\DatabaseConfig.cs" />
     <Compile Include="Catalog\Models.cs" />

@@ -453,6 +453,127 @@ WHERE ProductID = @ProductID;";
 
         #endregion
 
+        #region Catalog Discovery & Market Offers
+
+        public Dictionary<int, List<CatalogMarketOffer>> GetLatestProductOffers()
+        {
+            const string sql = @"
+WITH RankedPrices AS (
+    SELECT
+        mp.ProductID,
+        mp.MarketID,
+        mp.Price,
+        mp.PriceDate,
+        mp.IsDiscounted,
+        mp.Source,
+        ROW_NUMBER() OVER (
+            PARTITION BY mp.ProductID, mp.MarketID
+            ORDER BY mp.PriceDate DESC, mp.PriceID DESC
+        ) AS RowNum
+    FROM dbo.MarketPrices AS mp
+    WHERE mp.PriceDate <= SYSDATETIME()
+)
+SELECT
+    r.ProductID,
+    r.MarketID,
+    m.MarketName,
+    m.City,
+    r.Price,
+    r.PriceDate,
+    r.IsDiscounted,
+    r.Source
+FROM RankedPrices AS r
+INNER JOIN dbo.Markets AS m ON m.MarketID = r.MarketID
+WHERE r.RowNum = 1
+ORDER BY r.ProductID, r.Price ASC, m.MarketName ASC, r.MarketID ASC;";
+
+            var map = new Dictionary<int, List<CatalogMarketOffer>>();
+            using (var connection = new SqlConnection(_connectionString))
+            using (var command = new SqlCommand(sql, connection))
+            {
+                connection.Open();
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var productId = reader.GetInt32(0);
+                        if (!map.TryGetValue(productId, out var offers))
+                        {
+                            offers = new List<CatalogMarketOffer>();
+                            map[productId] = offers;
+                        }
+
+                        offers.Add(new CatalogMarketOffer
+                        {
+                            MarketID = reader.GetInt32(1),
+                            MarketName = reader.GetString(2),
+                            City = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                            Price = reader.GetDecimal(4),
+                            PriceDate = reader.GetDateTime(5),
+                            IsDiscounted = reader.GetBoolean(6),
+                            Source = reader.GetString(7)
+                        });
+                    }
+                }
+            }
+
+            return map;
+        }
+
+        public List<MarketCatalogSummary> BuildMarketSummaries(
+            IEnumerable<MarketModel> markets,
+            Dictionary<int, List<CatalogMarketOffer>> offersByProduct)
+        {
+            var summaries = new Dictionary<int, MarketCatalogSummary>();
+            if (markets != null)
+            {
+                foreach (var market in markets)
+                {
+                    summaries[market.MarketID] = new MarketCatalogSummary
+                    {
+                        Market = market
+                    };
+                }
+            }
+
+            if (offersByProduct != null)
+            {
+                foreach (var kvp in offersByProduct)
+                {
+                    var offers = kvp.Value;
+                    if (offers == null || offers.Count == 0)
+                        continue;
+
+                    var minPrice = offers[0].Price;
+                    foreach (var offer in offers)
+                    {
+                        if (!summaries.TryGetValue(offer.MarketID, out var summary))
+                            continue;
+
+                        summary.ProductCount++;
+                        if (offer.IsDiscounted)
+                            summary.DiscountedCount++;
+                        if (offer.Price == minPrice)
+                            summary.CheapestWinCount++;
+                        if (!summary.LastPriceDate.HasValue || offer.PriceDate > summary.LastPriceDate.Value)
+                            summary.LastPriceDate = offer.PriceDate;
+                    }
+                }
+            }
+
+            var result = new List<MarketCatalogSummary>(summaries.Values);
+            result.Sort((a, b) =>
+            {
+                var countCompare = b.ProductCount.CompareTo(a.ProductCount);
+                if (countCompare != 0)
+                    return countCompare;
+                return string.Compare(a.Market?.MarketName, b.Market?.MarketName, StringComparison.CurrentCultureIgnoreCase);
+            });
+            return result;
+        }
+
+        #endregion
+
         private static void ValidateProduct(ProductModel product)
         {
             if (product == null)
