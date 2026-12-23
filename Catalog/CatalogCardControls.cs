@@ -71,6 +71,7 @@ namespace ComBuy.Catalog
     {
         private bool _hover;
         public bool IsSelected { get; set; }
+        public bool HasFilterTag { get; set; }
         public Color SelectedBackColor { get; set; } = CatalogGraphics.Navy;
         public Color SelectedForeColor { get; set; } = Color.White;
         public Color UnselectedBackColor { get; set; } = CatalogGraphics.Pale;
