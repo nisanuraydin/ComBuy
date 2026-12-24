@@ -62,6 +62,16 @@ namespace ComBuy.Catalog
         public DateTime? LastPriceDate { get; set; }
     }
 
+    public sealed class CategoryCatalogSummary
+    {
+        public CategoryModel Category { get; set; }
+        public int ProductCount { get; set; }
+        public int DiscountedCount { get; set; }
+        public decimal? MinPrice { get; set; }
+        public string SampleBarcode { get; set; }
+        public string BrandsPreview { get; set; }
+    }
+
     public enum CatalogSortOrder
     {
         Recommended = 0,

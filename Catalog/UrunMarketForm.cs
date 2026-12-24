@@ -12,6 +12,13 @@ namespace ComBuy.Catalog
 {
     public partial class UrunMarketForm : Form
     {
+        private enum PrimaryPage
+        {
+            CategoriesAndProducts = 0,
+            Markets = 1,
+            AddedList = 2
+        }
+
         private const int PageBatchSize = 60;
 
         // Shared palette fields (also referenced by partial class Pricing/PriceManagement.cs)
@@ -29,22 +36,31 @@ namespace ComBuy.Catalog
         private readonly ErrorProvider _errorProvider;
         private readonly Timer _liveSearchTimer;
 
-        // Views: Products Catalog (default), Markets Catalog, Admin/Price Management (secondary)
-        private Panel _viewHost;
+        // Top-level shell
+        private Panel _primaryShell;
+        private GradientBannerPanel _heroBanner;
+        private Panel _heroSearchRowHost;
+        private Panel _contentHost;
         private Panel _catalogView;
         private Panel _marketsView;
+        private Panel _addedListView;
         private Panel _adminView;
         private Label _statusLabel;
 
-        // Hero header & active shopping list bar
-        private CatalogPillButton _btnModeProducts;
-        private CatalogPillButton _btnModeMarkets;
+        // Big Top Navigation Buttons + Active Shopping List Target
+        private CatalogPillButton _btnNavCategories;
+        private CatalogPillButton _btnNavMarkets;
+        private CatalogPillButton _btnNavAddedList;
         private ComboBox _cmbActiveList;
-        private Label _lblActiveListBadge;
         private TextBox _txtCatalogSearch;
+        private PrimaryPage _currentPage = PrimaryPage.CategoriesAndProducts;
 
-        // Product catalog filter controls
+        // Category-First Showcase vs Product Grid inside _catalogView
         private FlowLayoutPanel _flpMarketChips;
+        private Panel _categoryShowcasePanel;
+        private Label _lblCategoryShowcaseSubtitle;
+        private FlowLayoutPanel _flpCategoryCards;
+        private Panel _productsBrowserPanel;
         private FlowLayoutPanel _flpCategoryChips;
         private ComboBox _cmbBrandFilter;
         private ComboBox _cmbUnitFilter;
@@ -58,6 +74,7 @@ namespace ComBuy.Catalog
         private Button _btnResetAllFilters;
         private FlowLayoutPanel _flpProductCards;
         private CatalogPillButton _btnLoadMoreCards;
+        private bool _showingProductsSubView;
 
         // Market catalog controls
         private TextBox _txtMarketSearch;
@@ -66,10 +83,20 @@ namespace ComBuy.Catalog
         private Label _lblMarketsCount;
         private FlowLayoutPanel _flpMarketCards;
 
+        // Dedicated "Eklenen Listem" page controls
+        private ComboBox _cmbAddedPageList;
+        private Label _lblAddedListMeta;
+        private FlowLayoutPanel _flpAddedListItems;
+        private Label _lblSummaryCountValue;
+        private Label _lblSummaryMixedTotalValue;
+        private Label _lblSummaryBudgetStatus;
+        private DataGridView _dgvListMarketTotals;
+
         // Catalog in-memory state
         private List<CategoryModel> _allCategories = new List<CategoryModel>();
         private List<MarketModel> _allMarkets = new List<MarketModel>();
         private List<CatalogProductView> _allCatalogProducts = new List<CatalogProductView>();
+        private Dictionary<int, CatalogProductView> _catalogProductById = new Dictionary<int, CatalogProductView>();
         private List<CatalogProductView> _filteredCatalogProducts = new List<CatalogProductView>();
         private List<MarketCatalogSummary> _marketSummaries = new List<MarketCatalogSummary>();
         private Dictionary<int, List<CatalogMarketOffer>> _offersByProduct = new Dictionary<int, List<CatalogMarketOffer>>();
@@ -84,6 +111,7 @@ namespace ComBuy.Catalog
         // Active shopping list state
         private List<ShoppingListModel> _openShoppingLists = new List<ShoppingListModel>();
         private int _activeListId;
+        private List<ShoppingListItemModel> _activeListItemsOrdered = new List<ShoppingListItemModel>();
         private readonly Dictionary<int, ShoppingListItemModel> _activeListItemsByProduct =
             new Dictionary<int, ShoppingListItemModel>();
         private bool _suppressListComboEvents;
@@ -136,6 +164,8 @@ namespace ComBuy.Catalog
             {
                 _liveSearchTimer.Stop();
                 _visibleCardLimit = PageBatchSize;
+                if (!string.IsNullOrWhiteSpace(_txtCatalogSearch.Text))
+                    SetCatalogSubView(true);
                 ApplyCatalogFiltersAndRender();
             };
 
@@ -149,7 +179,7 @@ namespace ComBuy.Catalog
             RefreshAllData();
         }
 
-        #region Shell & View Switching
+        #region Shell & Top Navigation
 
         private void BuildLayout()
         {
@@ -171,24 +201,20 @@ namespace ComBuy.Catalog
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
             Controls.Add(root);
 
-            _viewHost = new Panel
+            var hostWrapper = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = _pageBg,
                 Margin = Padding.Empty
             };
 
-            _catalogView = BuildCatalogDiscoveryView();
-            _marketsView = BuildMarketsCatalogView();
+            _primaryShell = BuildPrimaryShell();
             _adminView = BuildAdminManagementView();
-
-            _marketsView.Visible = false;
             _adminView.Visible = false;
 
-            _viewHost.Controls.Add(_catalogView);
-            _viewHost.Controls.Add(_marketsView);
-            _viewHost.Controls.Add(_adminView);
-            root.Controls.Add(_viewHost, 0, 0);
+            hostWrapper.Controls.Add(_primaryShell);
+            hostWrapper.Controls.Add(_adminView);
+            root.Controls.Add(hostWrapper, 0, 0);
 
             var statusBar = new Panel
             {
@@ -210,60 +236,23 @@ namespace ComBuy.Catalog
             root.Controls.Add(statusBar, 0, 1);
         }
 
-        private void SwitchPrimaryMode(bool showMarkets)
+        private Panel BuildPrimaryShell()
         {
-            _adminView.Visible = false;
-            _catalogView.Visible = !showMarkets;
-            _marketsView.Visible = showMarkets;
-
-            _btnModeProducts.IsSelected = !showMarkets;
-            _btnModeMarkets.IsSelected = showMarkets;
-            _btnModeProducts.Invalidate();
-            _btnModeMarkets.Invalidate();
-
-            if (showMarkets)
-                RenderMarketCards();
-            else
-                ResizeProductCards();
-        }
-
-        private void ShowAdminManagementView()
-        {
-            _catalogView.Visible = false;
-            _marketsView.Visible = false;
-            _adminView.Visible = true;
-            SetStatus("Yönetim paneli açık. Katalog görünümüne dönmek için üstteki düğmeyi kullanın.", false);
-        }
-
-        private void ReturnFromAdminToCatalog()
-        {
-            _adminView.Visible = false;
-            _marketsView.Visible = false;
-            _catalogView.Visible = true;
-            RefreshAllData();
-        }
-
-        #endregion
-
-        #region Primary View 1: Trendyol Go Product Catalog & Rich Filtering
-
-        private Panel BuildCatalogDiscoveryView()
-        {
-            var container = new Panel
+            var shell = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = _pageBg
             };
 
-            // 1) Gradient Hero Banner (Mode switch + Active Shopping List selector + Instant Search)
-            var hero = new GradientBannerPanel
+            // Shared Hero Header with LARGE navigation buttons & active shopping list selector
+            _heroBanner = new GradientBannerPanel
             {
                 Dock = DockStyle.Top,
-                Height = 108,
+                Height = 122,
                 Padding = new Padding(16, 10, 16, 12)
             };
 
-            var heroTable = new TableLayoutPanel
+            var heroLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
@@ -271,14 +260,14 @@ namespace ComBuy.Catalog
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty
             };
-            heroTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            heroTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            heroTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-            heroTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            hero.Controls.Add(heroTable);
+            heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            heroLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+            heroLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _heroBanner.Controls.Add(heroLayout);
 
-            // Top-left: Mode switcher pills
-            var modeFlow = new FlowLayoutPanel
+            // Left: 3 LARGE Primary Mode Buttons (Kategoriler, Marketler, Eklenen Listem)
+            var navFlow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
@@ -287,127 +276,115 @@ namespace ComBuy.Catalog
                 Margin = Padding.Empty
             };
 
-            _btnModeProducts = new CatalogPillButton("🛍  Ürün Kataloğu")
+            _btnNavCategories = CreateLargeHeroNavButton("📂  Kategoriler", true);
+            _btnNavCategories.Click += (s, e) =>
             {
-                IsSelected = true,
-                SelectedBackColor = CatalogGraphics.Mint,
-                SelectedForeColor = CatalogGraphics.Navy,
-                UnselectedBackColor = Color.FromArgb(28, 72, 134),
-                UnselectedForeColor = Color.White
+                SwitchPrimaryPage(PrimaryPage.CategoriesAndProducts);
+                SetCatalogSubView(false);
             };
-            _btnModeProducts.Click += (s, e) => SwitchPrimaryMode(false);
 
-            _btnModeMarkets = new CatalogPillButton("🏪  Market Kataloğu")
-            {
-                IsSelected = false,
-                SelectedBackColor = CatalogGraphics.Mint,
-                SelectedForeColor = CatalogGraphics.Navy,
-                UnselectedBackColor = Color.FromArgb(28, 72, 134),
-                UnselectedForeColor = Color.White
-            };
-            _btnModeMarkets.Click += (s, e) => SwitchPrimaryMode(true);
+            _btnNavMarkets = CreateLargeHeroNavButton("🏪  Marketler", false);
+            _btnNavMarkets.Click += (s, e) => SwitchPrimaryPage(PrimaryPage.Markets);
 
-            modeFlow.Controls.Add(_btnModeProducts);
-            modeFlow.Controls.Add(_btnModeMarkets);
-            heroTable.Controls.Add(modeFlow, 0, 0);
+            _btnNavAddedList = CreateLargeHeroNavButton("📋  Eklenen Listem (0)", false);
+            _btnNavAddedList.Click += (s, e) => SwitchPrimaryPage(PrimaryPage.AddedList);
 
-            // Top-right: Active Shopping List Quick Target + New List + Discreet Management button
-            var listBar = new FlowLayoutPanel
+            navFlow.Controls.Add(_btnNavCategories);
+            navFlow.Controls.Add(_btnNavMarkets);
+            navFlow.Controls.Add(_btnNavAddedList);
+            heroLayout.Controls.Add(navFlow, 0, 0);
+
+            // Right: Active Target Shopping List Selector + New List + Admin
+            var listTargetFlow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
                 WrapContents = false,
                 FlowDirection = FlowDirection.LeftToRight,
                 BackColor = Color.Transparent,
-                Margin = Padding.Empty
+                Margin = new Padding(0, 4, 0, 0)
             };
 
-            var lblTarget = new Label
+            listTargetFlow.Controls.Add(new Label
             {
-                Text = "☷ Aktif Liste:",
+                Text = "Hedef Liste:",
                 AutoSize = true,
                 ForeColor = Color.FromArgb(222, 235, 255),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Margin = new Padding(0, 7, 4, 0),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Margin = new Padding(0, 9, 5, 0),
                 BackColor = Color.Transparent
-            };
-            listBar.Controls.Add(lblTarget);
+            });
 
             _cmbActiveList = new ComboBox
             {
-                Width = 178,
+                Width = 176,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font("Segoe UI", 9F, FontStyle.Regular),
-                Margin = new Padding(0, 4, 6, 0),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
+                Margin = new Padding(0, 6, 6, 0),
                 AccessibleName = "Aktif alışveriş listesi"
             };
             _cmbActiveList.SelectedIndexChanged += OnActiveShoppingListChanged;
-            listBar.Controls.Add(_cmbActiveList);
-
-            _lblActiveListBadge = new Label
-            {
-                Text = "0 ürün",
-                AutoSize = true,
-                BackColor = Color.FromArgb(20, 92, 118),
-                ForeColor = CatalogGraphics.Mint,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                Padding = new Padding(7, 4, 7, 4),
-                Margin = new Padding(0, 5, 6, 0)
-            };
-            listBar.Controls.Add(_lblActiveListBadge);
+            listTargetFlow.Controls.Add(_cmbActiveList);
 
             var btnQuickNewList = new CatalogPillButton("+ Yeni Liste")
             {
                 IsSelected = true,
                 SelectedBackColor = Color.White,
                 SelectedForeColor = CatalogGraphics.Navy,
-                Height = 28,
-                MinimumSize = new Size(76, 28),
+                Height = 36,
+                MinimumSize = new Size(98, 36),
                 Margin = new Padding(0, 2, 6, 0)
             };
             btnQuickNewList.Click += (s, e) => PromptCreateNewShoppingList();
-            listBar.Controls.Add(btnQuickNewList);
+            listTargetFlow.Controls.Add(btnQuickNewList);
 
             var btnAdmin = new CatalogPillButton("⚙ Yönetim")
             {
                 IsSelected = false,
                 UnselectedBackColor = Color.FromArgb(20, 58, 114),
                 UnselectedForeColor = Color.FromArgb(215, 228, 250),
-                Height = 28,
-                MinimumSize = new Size(72, 28),
+                Height = 36,
+                MinimumSize = new Size(88, 36),
                 Margin = new Padding(0, 2, 0, 0)
             };
             btnAdmin.Click += (s, e) => ShowAdminManagementView();
-            listBar.Controls.Add(btnAdmin);
+            listTargetFlow.Controls.Add(btnAdmin);
 
-            heroTable.Controls.Add(listBar, 1, 0);
+            heroLayout.Controls.Add(listTargetFlow, 1, 0);
 
-            // Row 2: Instant Search Bar
-            var searchRow = new TableLayoutPanel
+            // Row 2: Search Bar (shown on Categories & Products page)
+            _heroSearchRowHost = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 6, 0, 0)
+            };
+
+            var searchTable = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 3,
                 RowCount = 1,
                 BackColor = Color.Transparent,
-                Margin = new Padding(0, 6, 0, 0)
+                Margin = Padding.Empty
             };
-            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            searchTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            searchTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            searchTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
             var searchBoxHost = new RoundedInputHost
             {
                 Dock = DockStyle.Fill,
-                Height = 36,
+                Height = 40,
                 Margin = new Padding(0, 1, 8, 0),
-                Padding = new Padding(14, 7, 14, 4)
+                Padding = new Padding(14, 8, 14, 4)
             };
             _txtCatalogSearch = new TextBox
             {
                 Dock = DockStyle.Fill,
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Regular),
-                AccessibleName = "Ürün, marka, kategori veya barkod ara"
+                Font = new Font("Segoe UI", 11F, FontStyle.Regular),
+                AccessibleName = "Kategori, ürün adı, marka veya barkod ara"
             };
             _txtCatalogSearch.TextChanged += (s, e) =>
             {
@@ -423,62 +400,311 @@ namespace ComBuy.Catalog
                     e.SuppressKeyPress = true;
                     _liveSearchTimer.Stop();
                     _visibleCardLimit = PageBatchSize;
+                    SetCatalogSubView(true);
                     ApplyCatalogFiltersAndRender();
                 }
             };
             searchBoxHost.Controls.Add(_txtCatalogSearch);
             searchBoxHost.Click += (s, e) => _txtCatalogSearch.Focus();
-            searchRow.Controls.Add(searchBoxHost, 0, 0);
+            searchTable.Controls.Add(searchBoxHost, 0, 0);
 
             var btnHeroSearch = new CatalogPillButton("Ara")
             {
                 IsSelected = true,
                 SelectedBackColor = CatalogGraphics.Mint,
                 SelectedForeColor = CatalogGraphics.Navy,
-                Height = 35,
-                MinimumSize = new Size(74, 35),
+                Height = 40,
+                MinimumSize = new Size(92, 40),
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                CornerRadius = 20,
                 Margin = new Padding(0, 1, 6, 0)
             };
             btnHeroSearch.Click += (s, e) =>
             {
                 _liveSearchTimer.Stop();
                 _visibleCardLimit = PageBatchSize;
+                SetCatalogSubView(true);
                 ApplyCatalogFiltersAndRender();
             };
-            searchRow.Controls.Add(btnHeroSearch, 1, 0);
+            searchTable.Controls.Add(btnHeroSearch, 1, 0);
 
             var btnHeroClear = new CatalogPillButton("Temizle")
             {
                 IsSelected = true,
                 SelectedBackColor = CatalogGraphics.Pale,
                 SelectedForeColor = CatalogGraphics.Navy,
-                Height = 35,
-                MinimumSize = new Size(86, 35),
+                Height = 40,
+                MinimumSize = new Size(100, 40),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                CornerRadius = 20,
                 Margin = new Padding(0, 1, 0, 0)
             };
-            btnHeroClear.Click += (s, e) => ResetAllCatalogFilters();
-            searchRow.Controls.Add(btnHeroClear, 2, 0);
+            btnHeroClear.Click += (s, e) => ResetAllCatalogFilters(false);
+            searchTable.Controls.Add(btnHeroClear, 2, 0);
 
-            heroTable.Controls.Add(searchRow, 0, 1);
-            heroTable.SetColumnSpan(searchRow, 2);
+            _heroSearchRowHost.Controls.Add(searchTable);
+            heroLayout.Controls.Add(_heroSearchRowHost, 0, 1);
+            heroLayout.SetColumnSpan(_heroSearchRowHost, 2);
 
-            // 2) Quick Market & Category Chips + Advanced Filter Bar
-            var filtersStack = new Panel
+            // Page content host
+            _contentHost = new Panel
             {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                BackColor = _pageBg,
-                Padding = new Padding(0, 8, 0, 4)
+                Dock = DockStyle.Fill,
+                BackColor = _pageBg
             };
 
+            _catalogView = BuildCatalogDiscoveryView();
+            _marketsView = BuildMarketsCatalogView();
+            _addedListView = BuildAddedListPageView();
+
+            _marketsView.Visible = false;
+            _addedListView.Visible = false;
+
+            _contentHost.Controls.Add(_catalogView);
+            _contentHost.Controls.Add(_marketsView);
+            _contentHost.Controls.Add(_addedListView);
+
+            shell.Controls.Add(_contentHost);
+            shell.Controls.Add(_heroBanner);
+            return shell;
+        }
+
+        private static CatalogPillButton CreateLargeHeroNavButton(string text, bool selected)
+        {
+            return new CatalogPillButton(text)
+            {
+                IsSelected = selected,
+                Height = 46,
+                MinimumSize = new Size(182, 46),
+                Padding = new Padding(18, 8, 18, 8),
+                CornerRadius = 23,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                SelectedBackColor = CatalogGraphics.Mint,
+                SelectedForeColor = CatalogGraphics.Navy,
+                UnselectedBackColor = Color.FromArgb(24, 68, 132),
+                UnselectedForeColor = Color.White,
+                Margin = new Padding(0, 0, 10, 0)
+            };
+        }
+
+        private void SwitchPrimaryPage(PrimaryPage page)
+        {
+            _currentPage = page;
+            _adminView.Visible = false;
+            _primaryShell.Visible = true;
+
+            bool isCatalog = page == PrimaryPage.CategoriesAndProducts;
+            _heroSearchRowHost.Visible = isCatalog;
+            _heroBanner.Height = isCatalog ? 122 : 74;
+
+            _catalogView.Visible = page == PrimaryPage.CategoriesAndProducts;
+            _marketsView.Visible = page == PrimaryPage.Markets;
+            _addedListView.Visible = page == PrimaryPage.AddedList;
+
+            _btnNavCategories.IsSelected = page == PrimaryPage.CategoriesAndProducts;
+            _btnNavMarkets.IsSelected = page == PrimaryPage.Markets;
+            _btnNavAddedList.IsSelected = page == PrimaryPage.AddedList;
+
+            _btnNavCategories.Invalidate();
+            _btnNavMarkets.Invalidate();
+            _btnNavAddedList.Invalidate();
+
+            if (page == PrimaryPage.Markets)
+            {
+                RenderMarketCards();
+            }
+            else if (page == PrimaryPage.AddedList)
+            {
+                RenderAddedListPage();
+            }
+            else
+            {
+                if (_showingProductsSubView)
+                    ResizeProductCards();
+                else
+                    ResizeCategoryCards();
+            }
+        }
+
+        private void ShowAdminManagementView()
+        {
+            _primaryShell.Visible = false;
+            _adminView.Visible = true;
+            SetStatus("Yönetim paneli açık. Katalog görünümüne dönmek için üstteki düğmeyi kullanın.", false);
+        }
+
+        private void ReturnFromAdminToCatalog()
+        {
+            _adminView.Visible = false;
+            _primaryShell.Visible = true;
+            RefreshAllData();
+        }
+
+        #endregion
+
+        #region Page 1: Category-First Showcase & Product Browser
+
+        private Panel BuildCatalogDiscoveryView()
+        {
+            var container = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = _pageBg
+            };
+
+            // Large Market Selection Strip (applies to BOTH Category Showcase AND Product Grid!)
             _flpMarketChips = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 WrapContents = true,
                 BackColor = _pageBg,
-                Padding = new Padding(2, 0, 2, 2),
+                Padding = new Padding(2, 8, 2, 4),
                 Margin = Padding.Empty
+            };
+
+            // Sub-view A: Category Showcase (DEFAULT!)
+            _categoryShowcasePanel = BuildCategoryShowcaseSubView();
+
+            // Sub-view B: Category Products & Rich Filter Grid
+            _productsBrowserPanel = BuildProductsBrowserSubView();
+            _productsBrowserPanel.Visible = false;
+
+            var subHost = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = _pageBg
+            };
+            subHost.Controls.Add(_categoryShowcasePanel);
+            subHost.Controls.Add(_productsBrowserPanel);
+
+            container.Controls.Add(subHost);
+            container.Controls.Add(_flpMarketChips);
+            return container;
+        }
+
+        private Panel BuildCategoryShowcaseSubView()
+        {
+            var panel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = _pageBg
+            };
+
+            var headerBar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 52,
+                BackColor = _pageBg,
+                Padding = new Padding(6, 4, 6, 4)
+            };
+
+            var titleStack = new Panel { Dock = DockStyle.Fill };
+            var lblHeading = new Label
+            {
+                Text = "Kategoriler",
+                Dock = DockStyle.Top,
+                Height = 24,
+                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+                ForeColor = _primaryColor
+            };
+            _lblCategoryShowcaseSubtitle = new Label
+            {
+                Text = "Ürünlerini incelemek ve listeye eklemek istediğiniz kategoriyi seçin.",
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 9.25F, FontStyle.Regular),
+                ForeColor = _mutedColor,
+                AutoEllipsis = true
+            };
+            titleStack.Controls.Add(_lblCategoryShowcaseSubtitle);
+            titleStack.Controls.Add(lblHeading);
+
+            var rightBtns = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                WrapContents = false,
+                BackColor = _pageBg,
+                Margin = Padding.Empty
+            };
+
+            var btnDiscountShortcut = new CatalogPillButton("% İndirimli Ürünler")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.OrangeBadge,
+                SelectedForeColor = Color.White,
+                Height = 38,
+                MinimumSize = new Size(156, 38),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Margin = new Padding(0, 4, 8, 0)
+            };
+            btnDiscountShortcut.Click += (s, e) =>
+            {
+                _suppressCatalogFilterEvents = true;
+                _filterCategoryId = null;
+                _pillDiscountOnly.IsSelected = true;
+                _pillDiscountOnly.Invalidate();
+                _suppressCatalogFilterEvents = false;
+                UpdateChipSelectionStates();
+                SetCatalogSubView(true);
+                _visibleCardLimit = PageBatchSize;
+                ApplyCatalogFiltersAndRender();
+            };
+
+            var btnShowAllProducts = new CatalogPillButton("Tüm Ürünleri Listele  →")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.Navy,
+                SelectedForeColor = Color.White,
+                Height = 38,
+                MinimumSize = new Size(184, 38),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Margin = new Padding(0, 4, 0, 0)
+            };
+            btnShowAllProducts.Click += (s, e) =>
+            {
+                _filterCategoryId = null;
+                UpdateChipSelectionStates();
+                SetCatalogSubView(true);
+                _visibleCardLimit = PageBatchSize;
+                ApplyCatalogFiltersAndRender();
+            };
+
+            rightBtns.Controls.Add(btnDiscountShortcut);
+            rightBtns.Controls.Add(btnShowAllProducts);
+
+            headerBar.Controls.Add(titleStack);
+            headerBar.Controls.Add(rightBtns);
+
+            _flpCategoryCards = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                WrapContents = true,
+                BackColor = _pageBg,
+                Padding = new Padding(0, 4, 0, 14)
+            };
+            _flpCategoryCards.SizeChanged += (s, e) => ResizeCategoryCards();
+
+            panel.Controls.Add(_flpCategoryCards);
+            panel.Controls.Add(headerBar);
+            return panel;
+        }
+
+        private Panel BuildProductsBrowserSubView()
+        {
+            var panel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = _pageBg
+            };
+
+            var filtersStack = new Panel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                BackColor = _pageBg,
+                Padding = new Padding(0, 2, 0, 4)
             };
 
             _flpCategoryChips = new FlowLayoutPanel
@@ -509,9 +735,9 @@ namespace ComBuy.Catalog
             advFlow.Controls.Add(CreateFilterLabel("Marka:"));
             _cmbBrandFilter = new ComboBox
             {
-                Width = 138,
+                Width = 142,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Margin = new Padding(2, 4, 10, 4)
+                Margin = new Padding(2, 6, 10, 4)
             };
             _cmbBrandFilter.SelectedIndexChanged += (s, e) => OnFilterControlChanged();
             advFlow.Controls.Add(_cmbBrandFilter);
@@ -521,7 +747,7 @@ namespace ComBuy.Catalog
             {
                 Width = 108,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Margin = new Padding(2, 4, 10, 4)
+                Margin = new Padding(2, 6, 10, 4)
             };
             _cmbUnitFilter.Items.AddRange(new object[] { "Tümü", "kg / g", "L / ml", "adet" });
             _cmbUnitFilter.SelectedIndex = 0;
@@ -532,7 +758,7 @@ namespace ComBuy.Catalog
             _txtMinPrice = new TextBox
             {
                 Width = 56,
-                Margin = new Padding(2, 5, 3, 4),
+                Margin = new Padding(2, 7, 3, 4),
                 AccessibleName = "En düşük fiyat"
             };
             _txtMinPrice.TextChanged += (s, e) =>
@@ -549,12 +775,12 @@ namespace ComBuy.Catalog
                 Text = "–",
                 AutoSize = true,
                 ForeColor = _mutedColor,
-                Margin = new Padding(0, 8, 3, 4)
+                Margin = new Padding(0, 10, 3, 4)
             });
             _txtMaxPrice = new TextBox
             {
                 Width = 56,
-                Margin = new Padding(0, 5, 10, 4),
+                Margin = new Padding(0, 7, 10, 4),
                 AccessibleName = "En yüksek fiyat"
             };
             _txtMaxPrice.TextChanged += (s, e) =>
@@ -571,8 +797,8 @@ namespace ComBuy.Catalog
             {
                 SelectedBackColor = CatalogGraphics.OrangeBadge,
                 SelectedForeColor = Color.White,
-                Height = 29,
-                MinimumSize = new Size(96, 29)
+                Height = 34,
+                MinimumSize = new Size(112, 34)
             };
             _pillDiscountOnly.Click += (s, e) =>
             {
@@ -586,8 +812,8 @@ namespace ComBuy.Catalog
             {
                 SelectedBackColor = CatalogGraphics.Teal,
                 SelectedForeColor = Color.White,
-                Height = 29,
-                MinimumSize = new Size(96, 29)
+                Height = 34,
+                MinimumSize = new Size(112, 34)
             };
             _pillPricedOnly.Click += (s, e) =>
             {
@@ -601,8 +827,8 @@ namespace ComBuy.Catalog
             {
                 SelectedBackColor = CatalogGraphics.Teal,
                 SelectedForeColor = Color.White,
-                Height = 29,
-                MinimumSize = new Size(106, 29)
+                Height = 34,
+                MinimumSize = new Size(122, 34)
             };
             _pillInListOnly.Click += (s, e) =>
             {
@@ -615,9 +841,9 @@ namespace ComBuy.Catalog
             advFlow.Controls.Add(CreateFilterLabel("Sırala:"));
             _cmbSortOrder = new ComboBox
             {
-                Width = 158,
+                Width = 160,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Margin = new Padding(2, 4, 4, 4)
+                Margin = new Padding(2, 6, 4, 4)
             };
             _cmbSortOrder.Items.AddRange(new object[]
             {
@@ -633,17 +859,14 @@ namespace ComBuy.Catalog
             advFlow.Controls.Add(_cmbSortOrder);
 
             advBar.Controls.Add(advFlow);
-
-            // Dock order inside filtersStack (reverse add order for DockStyle.Top)
             filtersStack.Controls.Add(advBar);
             filtersStack.Controls.Add(_flpCategoryChips);
-            filtersStack.Controls.Add(_flpMarketChips);
 
-            // 3) Result Summary Bar
+            // Result summary row
             var summaryRow = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 32,
+                Height = 38,
                 BackColor = _pageBg,
                 Padding = new Padding(4, 2, 4, 2)
             };
@@ -651,7 +874,7 @@ namespace ComBuy.Catalog
             {
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = _primaryColor,
                 AutoEllipsis = true
             };
@@ -663,41 +886,35 @@ namespace ComBuy.Catalog
                 BackColor = _pageBg,
                 Margin = Padding.Empty
             };
-            _btnResetAllFilters = new Button
-            {
-                Text = "✕ Filtreleri Sıfırla",
-                AutoSize = true,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(254, 226, 226),
-                ForeColor = _dangerColor,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                Visible = false,
-                Margin = new Padding(0, 1, 6, 0)
-            };
-            _btnResetAllFilters.FlatAppearance.BorderSize = 0;
-            _btnResetAllFilters.Click += (s, e) => ResetAllCatalogFilters();
 
-            var btnQuickRefresh = new Button
+            _btnResetAllFilters = new CatalogPillButton("✕ Filtreleri Sıfırla")
             {
-                Text = "↻ Yenile",
-                AutoSize = true,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = CatalogGraphics.Pale,
-                ForeColor = _primaryColor,
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.DangerSoft,
+                SelectedForeColor = _dangerColor,
+                Height = 32,
+                MinimumSize = new Size(134, 32),
+                Visible = false,
+                Margin = new Padding(0, 1, 8, 0)
+            };
+            _btnResetAllFilters.Click += (s, e) => ResetAllCatalogFilters(true);
+
+            var btnGoToList = new CatalogPillButton("📋 Eklenen Listeme Git  →")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.Teal,
+                SelectedForeColor = Color.White,
+                Height = 32,
+                MinimumSize = new Size(176, 32),
                 Margin = new Padding(0, 1, 0, 0)
             };
-            btnQuickRefresh.FlatAppearance.BorderSize = 0;
-            btnQuickRefresh.Click += (s, e) => RefreshAllData();
+            btnGoToList.Click += (s, e) => SwitchPrimaryPage(PrimaryPage.AddedList);
 
             rightActions.Controls.Add(_btnResetAllFilters);
-            rightActions.Controls.Add(btnQuickRefresh);
+            rightActions.Controls.Add(btnGoToList);
             summaryRow.Controls.Add(_lblCatalogCount);
             summaryRow.Controls.Add(rightActions);
 
-            // 4) Scrollable Product Cards Grid
             _flpProductCards = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -713,8 +930,9 @@ namespace ComBuy.Catalog
                 IsSelected = true,
                 SelectedBackColor = CatalogGraphics.Navy,
                 SelectedForeColor = Color.White,
-                Height = 36,
-                MinimumSize = new Size(220, 36),
+                Height = 40,
+                MinimumSize = new Size(240, 40),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 Visible = false,
                 Margin = new Padding(8, 12, 8, 16)
             };
@@ -724,11 +942,135 @@ namespace ComBuy.Catalog
                 RenderProductCards(false);
             };
 
-            container.Controls.Add(_flpProductCards);
-            container.Controls.Add(summaryRow);
-            container.Controls.Add(filtersStack);
-            container.Controls.Add(hero);
-            return container;
+            panel.Controls.Add(_flpProductCards);
+            panel.Controls.Add(summaryRow);
+            panel.Controls.Add(filtersStack);
+            return panel;
+        }
+
+        private void SetCatalogSubView(bool showProducts)
+        {
+            _showingProductsSubView = showProducts;
+            if (_categoryShowcasePanel != null)
+                _categoryShowcasePanel.Visible = !showProducts;
+            if (_productsBrowserPanel != null)
+                _productsBrowserPanel.Visible = showProducts;
+
+            if (showProducts)
+                ResizeProductCards();
+            else
+                RenderCategoryShowcaseCards();
+        }
+
+        private void RenderCategoryShowcaseCards()
+        {
+            if (_flpCategoryCards == null)
+                return;
+
+            string marketName = null;
+            if (_filterMarketId.HasValue)
+                marketName = _allMarkets.FirstOrDefault(m => m.MarketID == _filterMarketId.Value)?.MarketName;
+
+            if (_lblCategoryShowcaseSubtitle != null)
+            {
+                _lblCategoryShowcaseSubtitle.Text = !string.IsNullOrWhiteSpace(marketName)
+                    ? marketName + " marketindeki kategori ve ürün dağılımını inceliyorsunuz. Bir kategori kartına tıklayın."
+                    : "Ürünlerini incelemek ve listeye eklemek istediğiniz kategoriyi seçin.";
+            }
+
+            var summaries = BuildCategorySummaries(_filterMarketId);
+
+            _flpCategoryCards.SuspendLayout();
+            try
+            {
+                while (_flpCategoryCards.Controls.Count > 0)
+                    _flpCategoryCards.Controls[0].Dispose();
+
+                foreach (var summary in summaries)
+                {
+                    var card = new CatalogCategoryCard();
+                    card.Bind(summary, GetThumbnail(summary.SampleBarcode));
+                    int catId = summary.Category.CategoryID;
+                    card.CategoryClicked += (s, e) =>
+                    {
+                        _filterCategoryId = catId;
+                        UpdateChipSelectionStates();
+                        SetCatalogSubView(true);
+                        _visibleCardLimit = PageBatchSize;
+                        ApplyCatalogFiltersAndRender();
+                    };
+                    _flpCategoryCards.Controls.Add(card);
+                }
+
+                ResizeCategoryCards();
+            }
+            finally
+            {
+                _flpCategoryCards.ResumeLayout(true);
+            }
+        }
+
+        private List<CategoryCatalogSummary> BuildCategorySummaries(int? marketId)
+        {
+            var list = new List<CategoryCatalogSummary>(_allCategories.Count);
+            foreach (var cat in _allCategories)
+            {
+                var catProducts = _allCatalogProducts
+                    .Where(x => x.Product != null && x.Product.CategoryID == cat.CategoryID)
+                    .Where(x => !marketId.HasValue || x.GetActiveOffer(marketId) != null)
+                    .ToList();
+
+                decimal? minPrice = null;
+                int discountedCount = 0;
+                string sampleBarcode = null;
+                var brands = new List<string>();
+
+                foreach (var item in catProducts)
+                {
+                    var offer = item.GetActiveOffer(marketId);
+                    if (offer != null)
+                    {
+                        if (!minPrice.HasValue || offer.Price < minPrice.Value)
+                            minPrice = offer.Price;
+                    }
+                    if (item.HasDiscount(marketId))
+                        discountedCount++;
+
+                    if (sampleBarcode == null && !string.IsNullOrWhiteSpace(item.Product.Barcode) && GetThumbnail(item.Product.Barcode) != null)
+                        sampleBarcode = item.Product.Barcode;
+
+                    var b = (item.Product.Brand ?? string.Empty).Trim();
+                    if (b.Length > 0 && !brands.Contains(b, StringComparer.CurrentCultureIgnoreCase) && brands.Count < 3)
+                        brands.Add(b);
+                }
+
+                list.Add(new CategoryCatalogSummary
+                {
+                    Category = cat,
+                    ProductCount = catProducts.Count,
+                    DiscountedCount = discountedCount,
+                    MinPrice = minPrice,
+                    SampleBarcode = sampleBarcode,
+                    BrandsPreview = brands.Count > 0 ? string.Join("  •  ", brands) : "Çeşitli markalar"
+                });
+            }
+            return list;
+        }
+
+        private void ResizeCategoryCards()
+        {
+            if (_flpCategoryCards == null || _flpCategoryCards.Controls.Count == 0)
+                return;
+
+            int avail = Math.Max(260, _flpCategoryCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
+            int cols = Math.Max(1, Math.Min(4, avail / 268));
+            int cardW = Math.Max(240, (avail / cols) - 16);
+
+            foreach (Control ctrl in _flpCategoryCards.Controls)
+            {
+                if (ctrl is CatalogCategoryCard)
+                    ctrl.Size = new Size(cardW, 214);
+            }
         }
 
         private Label CreateFilterLabel(string text)
@@ -738,8 +1080,8 @@ namespace ComBuy.Catalog
                 Text = text,
                 AutoSize = true,
                 ForeColor = _headingColor,
-                Font = new Font("Segoe UI", 8.75F, FontStyle.Bold),
-                Margin = new Padding(2, 8, 2, 4)
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Margin = new Padding(2, 10, 2, 4)
             };
         }
 
@@ -751,7 +1093,7 @@ namespace ComBuy.Catalog
             ApplyCatalogFiltersAndRender();
         }
 
-        private void ResetAllCatalogFilters()
+        private void ResetAllCatalogFilters(bool stayInProductsView)
         {
             _suppressCatalogFilterEvents = true;
             try
@@ -781,12 +1123,14 @@ namespace ComBuy.Catalog
 
             UpdateChipSelectionStates();
             _visibleCardLimit = PageBatchSize;
+            if (!stayInProductsView)
+                SetCatalogSubView(false);
             ApplyCatalogFiltersAndRender();
         }
 
         #endregion
 
-        #region Primary View 2: Market Catalog Cards
+        #region Page 2: Market Catalog Cards
 
         private Panel BuildMarketsCatalogView()
         {
@@ -796,124 +1140,48 @@ namespace ComBuy.Catalog
                 BackColor = _pageBg
             };
 
-            var header = new GradientBannerPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 96,
-                Padding = new Padding(16, 10, 16, 10)
-            };
-
-            var headerTable = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                RowCount = 2,
-                BackColor = Color.Transparent
-            };
-            headerTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            headerTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            headerTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            headerTable.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            header.Controls.Add(headerTable);
-
-            var modeFlow = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                AutoSize = true,
-                WrapContents = false,
-                BackColor = Color.Transparent,
-                Margin = Padding.Empty
-            };
-            var btnBackToProducts = new CatalogPillButton("🛍  Ürün Kataloğu")
-            {
-                IsSelected = false,
-                UnselectedBackColor = Color.FromArgb(28, 72, 134),
-                UnselectedForeColor = Color.White
-            };
-            btnBackToProducts.Click += (s, e) => SwitchPrimaryMode(false);
-
-            var btnMarketsActive = new CatalogPillButton("🏪  Market Kataloğu")
-            {
-                IsSelected = true,
-                SelectedBackColor = CatalogGraphics.Mint,
-                SelectedForeColor = CatalogGraphics.Navy
-            };
-            modeFlow.Controls.Add(btnBackToProducts);
-            modeFlow.Controls.Add(btnMarketsActive);
-            headerTable.Controls.Add(modeFlow, 0, 0);
-
-            var btnAdminFromMarkets = new CatalogPillButton("⚙ Yönetim")
-            {
-                IsSelected = false,
-                UnselectedBackColor = Color.FromArgb(20, 58, 114),
-                UnselectedForeColor = Color.FromArgb(215, 228, 250),
-                Height = 28,
-                MinimumSize = new Size(72, 28)
-            };
-            btnAdminFromMarkets.Click += (s, e) => ShowAdminManagementView();
-            headerTable.Controls.Add(btnAdminFromMarkets, 1, 0);
+            var filterCard = CreateCardPanel();
+            filterCard.Dock = DockStyle.Top;
+            filterCard.AutoSize = true;
+            filterCard.Margin = new Padding(0, 8, 0, 4);
+            filterCard.Padding = new Padding(12, 8, 12, 8);
 
             var filterFlow = new FlowLayoutPanel
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Top,
                 AutoSize = true,
-                WrapContents = false,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0, 4, 0, 0)
+                WrapContents = true,
+                BackColor = Color.White,
+                Margin = Padding.Empty
             };
 
-            var searchHost = new RoundedInputHost
-            {
-                Width = 280,
-                Height = 33,
-                Padding = new Padding(12, 6, 12, 4),
-                Margin = new Padding(0, 1, 10, 0)
-            };
+            filterFlow.Controls.Add(CreateFilterLabel("Market veya Şehir Ara:"));
             _txtMarketSearch = new TextBox
             {
-                Dock = DockStyle.Fill,
-                BorderStyle = BorderStyle.None,
-                Font = new Font("Segoe UI", 9.75F),
+                Width = 220,
+                Font = new Font("Segoe UI", 10F),
+                Margin = new Padding(4, 6, 14, 4),
                 AccessibleName = "Market veya şehir ara"
             };
             _txtMarketSearch.TextChanged += (s, e) => RenderMarketCards();
-            searchHost.Controls.Add(_txtMarketSearch);
-            filterFlow.Controls.Add(searchHost);
+            filterFlow.Controls.Add(_txtMarketSearch);
 
-            filterFlow.Controls.Add(new Label
-            {
-                Text = "Şehir:",
-                AutoSize = true,
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Margin = new Padding(0, 8, 4, 0),
-                BackColor = Color.Transparent
-            });
-
+            filterFlow.Controls.Add(CreateFilterLabel("Şehir:"));
             _cmbMarketCityFilter = new ComboBox
             {
-                Width = 140,
+                Width = 148,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Margin = new Padding(0, 5, 10, 0)
+                Margin = new Padding(4, 6, 14, 4)
             };
             _cmbMarketCityFilter.SelectedIndexChanged += (s, e) => RenderMarketCards();
             filterFlow.Controls.Add(_cmbMarketCityFilter);
 
-            filterFlow.Controls.Add(new Label
-            {
-                Text = "Sırala:",
-                AutoSize = true,
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Margin = new Padding(0, 8, 4, 0),
-                BackColor = Color.Transparent
-            });
-
+            filterFlow.Controls.Add(CreateFilterLabel("Sırala:"));
             _cmbMarketSort = new ComboBox
             {
-                Width = 175,
+                Width = 186,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Margin = new Padding(0, 5, 8, 0)
+                Margin = new Padding(4, 6, 8, 4)
             };
             _cmbMarketSort.Items.AddRange(new object[]
             {
@@ -926,13 +1194,12 @@ namespace ComBuy.Catalog
             _cmbMarketSort.SelectedIndexChanged += (s, e) => RenderMarketCards();
             filterFlow.Controls.Add(_cmbMarketSort);
 
-            headerTable.Controls.Add(filterFlow, 0, 1);
-            headerTable.SetColumnSpan(filterFlow, 2);
+            filterCard.Controls.Add(filterFlow);
 
             var infoPanel = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 34,
+                Height = 36,
                 BackColor = _pageBg,
                 Padding = new Padding(6, 6, 6, 2)
             };
@@ -940,7 +1207,7 @@ namespace ComBuy.Catalog
             {
                 Dock = DockStyle.Fill,
                 ForeColor = _primaryColor,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleLeft
             };
             infoPanel.Controls.Add(_lblMarketsCount);
@@ -957,7 +1224,7 @@ namespace ComBuy.Catalog
 
             container.Controls.Add(_flpMarketCards);
             container.Controls.Add(infoPanel);
-            container.Controls.Add(header);
+            container.Controls.Add(filterCard);
             return container;
         }
 
@@ -999,7 +1266,7 @@ namespace ComBuy.Catalog
                     break;
             }
 
-            _lblMarketsCount.Text = matches.Count + " market listeleniyor  •  Bir market seçerek o marketteki tüm ürünleri ve indirimleri filtreleyebilirsiniz.";
+            _lblMarketsCount.Text = matches.Count + " market listeleniyor  •  Market seçerek o marketteki kategorileri, ürünleri ve indirimleri inceleyebilirsiniz.";
 
             _flpMarketCards.SuspendLayout();
             while (_flpMarketCards.Controls.Count > 0)
@@ -1021,7 +1288,7 @@ namespace ComBuy.Catalog
                 {
                     AutoSize = true,
                     ForeColor = _mutedColor,
-                    Font = new Font("Segoe UI", 10F),
+                    Font = new Font("Segoe UI", 10.5F),
                     Text = "Aramanıza uygun market bulunamadı.",
                     Margin = new Padding(12)
                 });
@@ -1035,13 +1302,13 @@ namespace ComBuy.Catalog
         {
             if (_flpMarketCards == null || _flpMarketCards.Controls.Count == 0)
                 return;
-            int avail = Math.Max(260, _flpMarketCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
-            int cols = Math.Max(1, Math.Min(4, avail / 280));
-            int cardW = Math.Max(250, (avail / cols) - 16);
+            int avail = Math.Max(280, _flpMarketCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
+            int cols = Math.Max(1, Math.Min(4, avail / 296));
+            int cardW = Math.Max(264, (avail / cols) - 16);
             foreach (Control ctrl in _flpMarketCards.Controls)
             {
                 if (ctrl is CatalogMarketCard)
-                    ctrl.Size = new Size(cardW, 206);
+                    ctrl.Size = new Size(cardW, 224);
             }
         }
 
@@ -1051,6 +1318,7 @@ namespace ComBuy.Catalog
             try
             {
                 _filterMarketId = marketId;
+                _filterCategoryId = null;
                 _pillDiscountOnly.IsSelected = onlyDiscounts;
                 _pillDiscountOnly.Invalidate();
             }
@@ -1060,29 +1328,600 @@ namespace ComBuy.Catalog
             }
 
             UpdateChipSelectionStates();
-            SwitchPrimaryMode(false);
+            SwitchPrimaryPage(PrimaryPage.CategoriesAndProducts);
+            if (onlyDiscounts)
+            {
+                SetCatalogSubView(true);
+            }
+            else
+            {
+                // Land on Category Showcase filtered for this market so categories stay front and center!
+                SetCatalogSubView(false);
+            }
             _visibleCardLimit = PageBatchSize;
             ApplyCatalogFiltersAndRender();
         }
 
         #endregion
 
-        #region Catalog Data Loading, Filtering & Rendering
+        #region Page 3: Dedicated "Eklenen Listem" Page
+
+        private Panel BuildAddedListPageView()
+        {
+            var container = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = _pageBg,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+
+            // Top Toolbar Card for Managing the Selected List
+            var topCard = CreateCardPanel();
+            topCard.Dock = DockStyle.Top;
+            topCard.AutoSize = true;
+            topCard.Padding = new Padding(14, 10, 14, 10);
+
+            var topFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                WrapContents = true,
+                BackColor = Color.White,
+                Margin = Padding.Empty
+            };
+
+            topFlow.Controls.Add(new Label
+            {
+                Text = "Görüntülenen Liste:",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = _primaryColor,
+                Margin = new Padding(0, 10, 6, 4)
+            });
+
+            _cmbAddedPageList = new ComboBox
+            {
+                Width = 220,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 10F),
+                Margin = new Padding(0, 6, 10, 4)
+            };
+            _cmbAddedPageList.SelectedIndexChanged += (s, e) =>
+            {
+                if (_suppressListComboEvents)
+                    return;
+                if (_cmbAddedPageList.SelectedItem is ShoppingListModel selected)
+                {
+                    _activeListId = selected.ListID;
+                    SyncActiveListDropdowns();
+                    ReloadActiveListItems();
+                    RefreshVisibleCardQuantities();
+                    RenderAddedListPage();
+                }
+            };
+            topFlow.Controls.Add(_cmbAddedPageList);
+
+            var btnNewList = new CatalogPillButton("+ Yeni Liste")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.Pale,
+                SelectedForeColor = CatalogGraphics.Navy,
+                Height = 38,
+                MinimumSize = new Size(116, 38)
+            };
+            btnNewList.Click += (s, e) =>
+            {
+                if (PromptCreateNewShoppingList())
+                    RenderAddedListPage();
+            };
+            topFlow.Controls.Add(btnNewList);
+
+            var btnEditList = new CatalogPillButton("✎ Listeyi Düzenle")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.Pale,
+                SelectedForeColor = CatalogGraphics.Navy,
+                Height = 38,
+                MinimumSize = new Size(140, 38)
+            };
+            btnEditList.Click += (s, e) => EditActiveShoppingList();
+            topFlow.Controls.Add(btnEditList);
+
+            var btnDeleteList = new CatalogPillButton("🗑 Listeyi Sil")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.DangerSoft,
+                SelectedForeColor = _dangerColor,
+                Height = 38,
+                MinimumSize = new Size(118, 38)
+            };
+            btnDeleteList.Click += (s, e) => DeleteActiveShoppingList();
+            topFlow.Controls.Add(btnDeleteList);
+
+            var btnBackToCategories = new CatalogPillButton("+ Kategorilerden Ürün Ekle")
+            {
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.Teal,
+                SelectedForeColor = Color.White,
+                Height = 38,
+                MinimumSize = new Size(210, 38)
+            };
+            btnBackToCategories.Click += (s, e) =>
+            {
+                SwitchPrimaryPage(PrimaryPage.CategoriesAndProducts);
+                SetCatalogSubView(false);
+            };
+            topFlow.Controls.Add(btnBackToCategories);
+
+            _lblAddedListMeta = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 24,
+                ForeColor = _mutedColor,
+                Font = new Font("Segoe UI", 9.25F, FontStyle.Regular),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(2, 4, 2, 0)
+            };
+
+            topCard.Controls.Add(_lblAddedListMeta);
+            topCard.Controls.Add(topFlow);
+
+            // Split Body: Left = Added Products Cards, Right = Market & Budget Summary
+            var bodySplit = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = _pageBg,
+                Padding = new Padding(0, 10, 0, 0),
+                Margin = Padding.Empty
+            };
+            bodySplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            bodySplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 330F));
+            bodySplit.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // Left items container
+            var itemsCard = CreateCardPanel();
+            itemsCard.Margin = new Padding(0, 0, 10, 0);
+            itemsCard.Padding = new Padding(10);
+
+            _flpAddedListItems = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                WrapContents = false,
+                FlowDirection = FlowDirection.TopDown,
+                BackColor = Color.White,
+                Padding = new Padding(2)
+            };
+            _flpAddedListItems.SizeChanged += (s, e) => ResizeAddedListItems();
+            itemsCard.Controls.Add(_flpAddedListItems);
+            bodySplit.Controls.Add(itemsCard, 0, 0);
+
+            // Right summary card
+            var summaryCard = CreateCardPanel();
+            summaryCard.Padding = new Padding(14);
+
+            var summaryLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 6,
+                BackColor = Color.White
+            };
+            summaryLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            summaryLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            summaryLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            summaryLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            summaryLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            summaryLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            summaryLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            summaryLayout.Controls.Add(new Label
+            {
+                Text = "Liste ve Market Özeti",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = _primaryColor,
+                Margin = new Padding(0, 0, 0, 8)
+            }, 0, 0);
+
+            _lblSummaryCountValue = new Label
+            {
+                Text = "0 çeşit • 0 adet",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = _headingColor,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+            summaryLayout.Controls.Add(_lblSummaryCountValue, 0, 1);
+
+            _lblSummaryMixedTotalValue = new Label
+            {
+                Text = "En Uygun Karma Toplam: 0,00 TL",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                ForeColor = _accentColor,
+                Margin = new Padding(0, 2, 0, 6)
+            };
+            summaryLayout.Controls.Add(_lblSummaryMixedTotalValue, 0, 2);
+
+            _lblSummaryBudgetStatus = new Label
+            {
+                Text = "Bütçe sınırı belirlenmedi.",
+                AutoSize = true,
+                MaximumSize = new Size(294, 0),
+                Font = new Font("Segoe UI", 9.25F, FontStyle.Bold),
+                ForeColor = _mutedColor,
+                Margin = new Padding(0, 0, 0, 12)
+            };
+            summaryLayout.Controls.Add(_lblSummaryBudgetStatus, 0, 3);
+
+            summaryLayout.Controls.Add(new Label
+            {
+                Text = "Tek Marketten Alınırsa:",
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.75F, FontStyle.Bold),
+                ForeColor = _primaryColor,
+                Margin = new Padding(0, 4, 0, 6)
+            }, 0, 4);
+
+            _dgvListMarketTotals = CreateStyledGrid();
+            _dgvListMarketTotals.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Market",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+                FillWeight = 120
+            });
+            _dgvListMarketTotals.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Kapsam",
+                Width = 72
+            });
+            _dgvListMarketTotals.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Tutar",
+                Width = 98
+            });
+            summaryLayout.Controls.Add(_dgvListMarketTotals, 0, 5);
+
+            summaryCard.Controls.Add(summaryLayout);
+            bodySplit.Controls.Add(summaryCard, 1, 0);
+
+            container.Controls.Add(bodySplit);
+            container.Controls.Add(topCard);
+            return container;
+        }
+
+        private void RenderAddedListPage()
+        {
+            if (_flpAddedListItems == null)
+                return;
+
+            var activeList = _openShoppingLists.FirstOrDefault(l => l.ListID == _activeListId);
+
+            if (activeList == null)
+            {
+                _lblAddedListMeta.Text = "Henüz açık bir alışveriş listeniz bulunmuyor. '+ Yeni Liste' ile hemen oluşturabilirsiniz.";
+            }
+            else
+            {
+                string budgetStr = activeList.Budget.HasValue
+                    ? "Bütçe: " + CatalogGraphics.FormatMoney(activeList.Budget.Value)
+                    : "Bütçe sınırı yok";
+                _lblAddedListMeta.Text = string.Format("Liste: {0}   •   Oluşturulma: {1:dd.MM.yyyy HH:mm}   •   {2}",
+                    activeList.ListName, activeList.CreatedAt, budgetStr);
+            }
+
+            _flpAddedListItems.SuspendLayout();
+            try
+            {
+                while (_flpAddedListItems.Controls.Count > 0)
+                    _flpAddedListItems.Controls[0].Dispose();
+
+                if (activeList == null || _activeListItemsOrdered.Count == 0)
+                {
+                    var emptyPanel = new Panel
+                    {
+                        Size = new Size(Math.Max(320, _flpAddedListItems.ClientSize.Width - 28), 210),
+                        BackColor = Color.White,
+                        Padding = new Padding(18)
+                    };
+                    var lblEmptyTitle = new Label
+                    {
+                        Text = activeList == null
+                            ? "Henüz oluşturulmuş bir alışveriş listeniz yok"
+                            : "Bu listeye henüz ürün eklenmedi",
+                        Dock = DockStyle.Top,
+                        Height = 36,
+                        Font = new Font("Segoe UI", 12.5F, FontStyle.Bold),
+                        ForeColor = _primaryColor
+                    };
+                    var lblEmptyDesc = new Label
+                    {
+                        Text = "Kategoriler ekranından dilediğiniz kategoriyi açıp ürün kartlarındaki '+ Listeye Ekle' düğmesiyle ürünlerinizi buraya ekleyebilirsiniz.",
+                        Dock = DockStyle.Top,
+                        Height = 52,
+                        Font = new Font("Segoe UI", 9.75F),
+                        ForeColor = _mutedColor
+                    };
+                    var btnBrowse = new CatalogPillButton("📂  Kategorilere Git ve Ürün Ekle")
+                    {
+                        IsSelected = true,
+                        SelectedBackColor = CatalogGraphics.Teal,
+                        SelectedForeColor = Color.White,
+                        Height = 42,
+                        MinimumSize = new Size(250, 42),
+                        Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                        Location = new Point(18, 114)
+                    };
+                    btnBrowse.Click += (s, e) =>
+                    {
+                        SwitchPrimaryPage(PrimaryPage.CategoriesAndProducts);
+                        SetCatalogSubView(false);
+                    };
+
+                    emptyPanel.Controls.Add(btnBrowse);
+                    emptyPanel.Controls.Add(lblEmptyDesc);
+                    emptyPanel.Controls.Add(lblEmptyTitle);
+                    _flpAddedListItems.Controls.Add(emptyPanel);
+                }
+                else
+                {
+                    foreach (var item in _activeListItemsOrdered)
+                    {
+                        _catalogProductById.TryGetValue(item.ProductID, out var prodInfo);
+                        var thumb = GetThumbnail(prodInfo?.Product?.Barcode);
+                        var rowCard = new AddedListItemCard();
+                        rowCard.Bind(item, prodInfo, thumb);
+
+                        var captured = item;
+                        rowCard.TogglePurchasedClicked += (s, e) =>
+                        {
+                            ExecuteAction(() =>
+                            {
+                                _shoppingRepo.SetItemPurchased(captured.ListItemID, !captured.IsPurchased);
+                                ReloadActiveListItems();
+                                RenderAddedListPage();
+                            });
+                        };
+                        rowCard.IncrementClicked += (s, e) =>
+                        {
+                            ExecuteAction(() =>
+                            {
+                                _shoppingRepo.AddItem(_activeListId, captured.ProductID, 1);
+                                ReloadActiveListItems();
+                                RefreshVisibleCardQuantities();
+                                RenderAddedListPage();
+                            });
+                        };
+                        rowCard.DecrementClicked += (s, e) =>
+                        {
+                            ExecuteAction(() =>
+                            {
+                                if (captured.Quantity > 1)
+                                    _shoppingRepo.SetItemQuantity(captured.ListItemID, captured.Quantity - 1);
+                                else
+                                    _shoppingRepo.RemoveItem(captured.ListItemID);
+                                ReloadActiveListItems();
+                                RefreshVisibleCardQuantities();
+                                RenderAddedListPage();
+                            });
+                        };
+                        rowCard.RemoveClicked += (s, e) =>
+                        {
+                            ExecuteAction(() =>
+                            {
+                                _shoppingRepo.RemoveItem(captured.ListItemID);
+                                ReloadActiveListItems();
+                                RefreshVisibleCardQuantities();
+                                RenderAddedListPage();
+                                SetStatus("'" + captured.ProductName + "' listeden çıkarıldı.", false);
+                            });
+                        };
+
+                        _flpAddedListItems.Controls.Add(rowCard);
+                    }
+                }
+
+                ResizeAddedListItems();
+            }
+            finally
+            {
+                _flpAddedListItems.ResumeLayout(true);
+            }
+
+            UpdateAddedListSummaryPanel(activeList);
+        }
+
+        private void ResizeAddedListItems()
+        {
+            if (_flpAddedListItems == null || _flpAddedListItems.Controls.Count == 0)
+                return;
+            int w = Math.Max(300, _flpAddedListItems.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 14);
+            foreach (Control ctrl in _flpAddedListItems.Controls)
+            {
+                if (ctrl is AddedListItemCard)
+                    ctrl.Size = new Size(w, 88);
+                else
+                    ctrl.Width = w;
+            }
+        }
+
+        private void UpdateAddedListSummaryPanel(ShoppingListModel activeList)
+        {
+            int distinctCount = _activeListItemsOrdered.Count;
+            int totalQty = _activeListItemsOrdered.Sum(i => i.Quantity);
+            int purchasedCount = _activeListItemsOrdered.Count(i => i.IsPurchased);
+
+            _lblSummaryCountValue.Text = string.Format("{0} çeşit ürün  •  Toplam {1} adet  ({2} alındı)",
+                distinctCount, totalQty, purchasedCount);
+
+            decimal mixedCheapestTotal = 0m;
+            int unpricedCount = 0;
+            foreach (var item in _activeListItemsOrdered)
+            {
+                if (_catalogProductById.TryGetValue(item.ProductID, out var pView) && pView.CheapestOffer != null)
+                {
+                    mixedCheapestTotal += pView.CheapestOffer.Price * item.Quantity;
+                }
+                else
+                {
+                    unpricedCount++;
+                }
+            }
+
+            _lblSummaryMixedTotalValue.Text = "En Uygun Karma: " + CatalogGraphics.FormatMoney(mixedCheapestTotal)
+                + (unpricedCount > 0 ? string.Format(" (+{0} fiyatsız)", unpricedCount) : "");
+
+            if (activeList?.Budget == null)
+            {
+                _lblSummaryBudgetStatus.Text = "Bütçe sınırı belirlenmedi (Listeyi Düzenle ile ekleyebilirsiniz).";
+                _lblSummaryBudgetStatus.ForeColor = _mutedColor;
+            }
+            else
+            {
+                decimal diff = activeList.Budget.Value - mixedCheapestTotal;
+                if (diff < 0m)
+                {
+                    _lblSummaryBudgetStatus.Text = "⚠ Liste bütçesi " + CatalogGraphics.FormatMoney(Math.Abs(diff)) + " aşıldı!";
+                    _lblSummaryBudgetStatus.ForeColor = _dangerColor;
+                }
+                else
+                {
+                    _lblSummaryBudgetStatus.Text = "✓ Bütçeye uygun  •  Kalan: " + CatalogGraphics.FormatMoney(diff);
+                    _lblSummaryBudgetStatus.ForeColor = _accentColor;
+                }
+            }
+
+            // Market-by-market basket comparison
+            _dgvListMarketTotals.Rows.Clear();
+            if (distinctCount == 0)
+                return;
+
+            var rows = new List<(string MarketName, int Found, decimal Total)>();
+            foreach (var market in _allMarkets)
+            {
+                int found = 0;
+                decimal sum = 0m;
+                foreach (var item in _activeListItemsOrdered)
+                {
+                    if (_catalogProductById.TryGetValue(item.ProductID, out var pView))
+                    {
+                        var offer = pView.GetActiveOffer(market.MarketID);
+                        if (offer != null)
+                        {
+                            found++;
+                            sum += offer.Price * item.Quantity;
+                        }
+                    }
+                }
+                if (found > 0)
+                    rows.Add((market.MarketName, found, sum));
+            }
+
+            rows = rows
+                .OrderByDescending(r => r.Found == distinctCount)
+                .ThenByDescending(r => r.Found)
+                .ThenBy(r => r.Total)
+                .ToList();
+
+            decimal? cheapestComplete = rows
+                .Where(r => r.Found == distinctCount)
+                .Select(r => (decimal?)r.Total)
+                .FirstOrDefault();
+
+            foreach (var r in rows)
+            {
+                int idx = _dgvListMarketTotals.Rows.Add(
+                    r.MarketName,
+                    r.Found + " / " + distinctCount,
+                    CatalogGraphics.FormatMoney(r.Total));
+
+                if (cheapestComplete.HasValue && r.Found == distinctCount && r.Total == cheapestComplete.Value)
+                {
+                    var gridRow = _dgvListMarketTotals.Rows[idx];
+                    gridRow.DefaultCellStyle.BackColor = CatalogGraphics.MintSoft;
+                    gridRow.DefaultCellStyle.SelectionBackColor = CatalogGraphics.MintSoft;
+                    gridRow.DefaultCellStyle.ForeColor = CatalogGraphics.Teal;
+                    gridRow.DefaultCellStyle.SelectionForeColor = CatalogGraphics.Teal;
+                    gridRow.DefaultCellStyle.Font = new Font("Segoe UI", 9.25F, FontStyle.Bold);
+                }
+            }
+            _dgvListMarketTotals.ClearSelection();
+        }
+
+        private void EditActiveShoppingList()
+        {
+            var active = _openShoppingLists.FirstOrDefault(l => l.ListID == _activeListId);
+            if (active == null)
+            {
+                PromptCreateNewShoppingList();
+                return;
+            }
+
+            using (var dialog = new ListEditDialog("Alışveriş Listesini Düzenle", active.ListName, active.Budget))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                ExecuteAction(() =>
+                {
+                    _shoppingRepo.UpdateList(active.ListID, dialog.ListName, dialog.Budget);
+                    LoadShoppingListsState(active.ListID);
+                    RenderAddedListPage();
+                    SetStatus("Liste güncellendi: " + dialog.ListName, false);
+                });
+            }
+        }
+
+        private void DeleteActiveShoppingList()
+        {
+            var active = _openShoppingLists.FirstOrDefault(l => l.ListID == _activeListId);
+            if (active == null)
+                return;
+
+            var confirm = MessageBox.Show(
+                string.Format("'{0}' listesini ve içindeki ürünleri silmek istediğinize emin misiniz?", active.ListName),
+                "Liste Silme Onayı",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes)
+                return;
+
+            ExecuteAction(() =>
+            {
+                _shoppingRepo.DeleteList(active.ListID);
+                LoadShoppingListsState(null);
+                RefreshVisibleCardQuantities();
+                RenderAddedListPage();
+                SetStatus("Liste silindi.", false);
+            });
+        }
+
+        #endregion
+
+        #region Catalog Data Loading, Chips & Product Cards Rendering
 
         public void RefreshAllData()
         {
             try
             {
-                LoadShoppingListsState(null);
                 LoadCategories();
                 LoadMarkets();
                 LoadProducts();
                 BuildCatalogDataset();
+                LoadShoppingListsState(null);
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ApplyCatalogFiltersAndRender();
-                if (_marketsView.Visible)
+                if (_currentPage == PrimaryPage.Markets)
                     RenderMarketCards();
-                SetStatus("Katalog hazır: " + _allCatalogProducts.Count + " ürün ve " + _allMarkets.Count + " market yüklendi.", false);
+                else if (_currentPage == PrimaryPage.AddedList)
+                    RenderAddedListPage();
+
+                SetStatus("Katalog hazır: " + _allCategories.Count + " kategori, " + _allCatalogProducts.Count + " ürün ve " + _allMarkets.Count + " market yüklendi.", false);
             }
             catch (SqlException ex)
             {
@@ -1107,6 +1946,7 @@ namespace ComBuy.Catalog
             _marketSummaries = _repository.BuildMarketSummaries(_allMarkets, _offersByProduct);
 
             var catalog = new List<CatalogProductView>(dbProducts.Count + 8);
+            var byId = new Dictionary<int, CatalogProductView>();
             var seenBarcodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var p in dbProducts)
@@ -1115,11 +1955,14 @@ namespace ComBuy.Catalog
                     seenBarcodes.Add(p.Barcode);
 
                 _offersByProduct.TryGetValue(p.ProductID, out var offers);
-                catalog.Add(new CatalogProductView
+                var view = new CatalogProductView
                 {
                     Product = p,
                     Offers = offers ?? new List<CatalogMarketOffer>()
-                });
+                };
+                catalog.Add(view);
+                if (p.ProductID > 0)
+                    byId[p.ProductID] = view;
             }
 
             try
@@ -1154,11 +1997,12 @@ namespace ComBuy.Catalog
             }
 
             _allCatalogProducts = catalog;
+            _catalogProductById = byId;
 
-            if (_btnModeProducts != null)
-                _btnModeProducts.Text = "🛍  Ürün Kataloğu (" + _allCatalogProducts.Count + ")";
-            if (_btnModeMarkets != null)
-                _btnModeMarkets.Text = "🏪  Market Kataloğu (" + _allMarkets.Count + ")";
+            if (_btnNavCategories != null)
+                _btnNavCategories.Text = "📂  Kategoriler (" + _allCategories.Count + ")";
+            if (_btnNavMarkets != null)
+                _btnNavMarkets.Text = "🏪  Marketler (" + _allMarkets.Count + ")";
 
             PopulateBrandFilterChoices();
             PopulateMarketCityChoices();
@@ -1215,22 +2059,21 @@ namespace ComBuy.Catalog
 
         private void RebuildQuickFilterChips()
         {
-            // Market chips
+            // Large Market Filter Buttons
             _flpMarketChips.SuspendLayout();
             while (_flpMarketChips.Controls.Count > 0)
                 _flpMarketChips.Controls[0].Dispose();
 
             _flpMarketChips.Controls.Add(new Label
             {
-                Text = "Market:",
+                Text = "Market Seç:",
                 AutoSize = true,
-                ForeColor = _mutedColor,
-                Font = new Font("Segoe UI", 8.75F, FontStyle.Bold),
-                Margin = new Padding(2, 8, 6, 4)
+                ForeColor = _primaryColor,
+                Font = new Font("Segoe UI", 9.75F, FontStyle.Bold),
+                Margin = new Padding(4, 11, 8, 4)
             });
 
-            var allMktBtn = CreateChipButton("Tüm Marketler", null, true);
-            _flpMarketChips.Controls.Add(allMktBtn);
+            _flpMarketChips.Controls.Add(CreateLargeFilterButton("Tüm Marketler", null, true));
 
             foreach (var summary in _marketSummaries)
             {
@@ -1239,65 +2082,79 @@ namespace ComBuy.Catalog
                 string label = summary.ProductCount > 0
                     ? string.Format("{0} ({1})", summary.Market.MarketName, summary.ProductCount)
                     : summary.Market.MarketName;
-                var chip = CreateChipButton(label, summary.Market.MarketID, true);
-                _flpMarketChips.Controls.Add(chip);
+                _flpMarketChips.Controls.Add(CreateLargeFilterButton(label, summary.Market.MarketID, true));
             }
             _flpMarketChips.ResumeLayout(true);
 
-            // Category chips
+            // Large Category Navigation Buttons (inside Products Sub-view, starting with "← Kategorilere Dön")
             _flpCategoryChips.SuspendLayout();
             while (_flpCategoryChips.Controls.Count > 0)
                 _flpCategoryChips.Controls[0].Dispose();
 
-            _flpCategoryChips.Controls.Add(new Label
+            var btnBackToCatGrid = new CatalogPillButton("←  Kategorilere Dön")
             {
-                Text = "Kategori:",
-                AutoSize = true,
-                ForeColor = _mutedColor,
-                Font = new Font("Segoe UI", 8.75F, FontStyle.Bold),
-                Margin = new Padding(2, 8, 6, 4)
-            });
+                IsSelected = true,
+                SelectedBackColor = CatalogGraphics.Mint,
+                SelectedForeColor = CatalogGraphics.Navy,
+                Height = 38,
+                MinimumSize = new Size(164, 38),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                CornerRadius = 19,
+                Margin = new Padding(0, 2, 10, 5)
+            };
+            btnBackToCatGrid.Click += (s, e) => SetCatalogSubView(false);
+            _flpCategoryChips.Controls.Add(btnBackToCatGrid);
 
             var countsByCategory = _allCatalogProducts
                 .Where(x => x.Product != null && x.Product.CategoryID > 0)
                 .GroupBy(x => x.Product.CategoryID)
                 .ToDictionary(g => g.Key, g => g.Count());
 
-            var allCatBtn = CreateChipButton("Tümü (" + _allCatalogProducts.Count + ")", null, false);
-            _flpCategoryChips.Controls.Add(allCatBtn);
+            _flpCategoryChips.Controls.Add(CreateLargeFilterButton("Tüm Ürünler (" + _allCatalogProducts.Count + ")", null, false));
 
             foreach (var cat in _allCategories)
             {
                 countsByCategory.TryGetValue(cat.CategoryID, out var cnt);
-                var chip = CreateChipButton(string.Format("{0} ({1})", cat.CategoryName, cnt), cat.CategoryID, false);
-                _flpCategoryChips.Controls.Add(chip);
+                _flpCategoryChips.Controls.Add(CreateLargeFilterButton(string.Format("{0} ({1})", cat.CategoryName, cnt), cat.CategoryID, false));
             }
             _flpCategoryChips.ResumeLayout(true);
 
             UpdateChipSelectionStates();
         }
 
-        private CatalogPillButton CreateChipButton(string text, int? id, bool isMarketChip)
+        private CatalogPillButton CreateLargeFilterButton(string text, int? id, bool isMarketChip)
         {
             var btn = new CatalogPillButton(text)
             {
                 Tag = id,
-                Height = 28,
-                MinimumSize = new Size(52, 28),
+                HasFilterTag = true,
+                Height = 38,
+                MinimumSize = new Size(isMarketChip ? 108 : 104, 38),
+                Padding = new Padding(15, 6, 15, 6),
+                CornerRadius = 19,
+                Font = new Font("Segoe UI", 9.75F, FontStyle.Bold),
                 SelectedBackColor = isMarketChip ? CatalogGraphics.Teal : CatalogGraphics.Navy,
                 SelectedForeColor = Color.White,
                 UnselectedBackColor = Color.White,
                 UnselectedForeColor = CatalogGraphics.Navy,
-                Margin = new Padding(0, 2, 5, 3)
+                Margin = new Padding(0, 2, 7, 5)
             };
             btn.Click += (s, e) =>
             {
                 if (isMarketChip)
+                {
                     _filterMarketId = id;
+                    UpdateChipSelectionStates();
+                    if (!_showingProductsSubView)
+                        RenderCategoryShowcaseCards();
+                }
                 else
+                {
                     _filterCategoryId = id;
+                    UpdateChipSelectionStates();
+                    SetCatalogSubView(true);
+                }
 
-                UpdateChipSelectionStates();
                 _visibleCardLimit = PageBatchSize;
                 ApplyCatalogFiltersAndRender();
             };
@@ -1310,7 +2167,7 @@ namespace ComBuy.Catalog
             {
                 foreach (Control c in _flpMarketChips.Controls)
                 {
-                    if (c is CatalogPillButton pill)
+                    if (c is CatalogPillButton pill && pill.HasFilterTag)
                     {
                         var id = pill.Tag as int?;
                         pill.IsSelected = id == _filterMarketId;
@@ -1323,7 +2180,7 @@ namespace ComBuy.Catalog
             {
                 foreach (Control c in _flpCategoryChips.Controls)
                 {
-                    if (c is CatalogPillButton pill)
+                    if (c is CatalogPillButton pill && pill.HasFilterTag)
                     {
                         var id = pill.Tag as int?;
                         pill.IsSelected = id == _filterCategoryId;
@@ -1485,23 +2342,30 @@ namespace ComBuy.Catalog
             if (_lblCatalogCount == null)
                 return;
 
-            var parts = new List<string> { _filteredCatalogProducts.Count + " ürün bulundu" };
-            if (_filterMarketId.HasValue)
-            {
-                var mkt = _allMarkets.FirstOrDefault(m => m.MarketID == _filterMarketId.Value);
-                if (mkt != null)
-                    parts.Add(mkt.MarketName);
-            }
+            var parts = new List<string>();
             if (_filterCategoryId.HasValue)
             {
                 var cat = _allCategories.FirstOrDefault(c => c.CategoryID == _filterCategoryId.Value);
                 if (cat != null)
-                    parts.Add(cat.CategoryName);
+                    parts.Add("Kategori: " + cat.CategoryName);
+            }
+            else
+            {
+                parts.Add("Tüm Kategoriler");
+            }
+
+            parts.Add(_filteredCatalogProducts.Count + " ürün");
+
+            if (_filterMarketId.HasValue)
+            {
+                var mkt = _allMarkets.FirstOrDefault(m => m.MarketID == _filterMarketId.Value);
+                if (mkt != null)
+                    parts.Add("Market: " + mkt.MarketName);
             }
             if (_pillDiscountOnly != null && _pillDiscountOnly.IsSelected)
-                parts.Add("İndirimli");
+                parts.Add("% İndirimli");
             if (_pillInListOnly != null && _pillInListOnly.IsSelected)
-                parts.Add("Aktif Listemde");
+                parts.Add("Listemde Olanlar");
 
             _lblCatalogCount.Text = string.Join("  •  ", parts);
         }
@@ -1519,7 +2383,6 @@ namespace ComBuy.Catalog
                 if (resetScroll)
                     _flpProductCards.AutoScrollPosition = Point.Empty;
 
-                // Ensure pool has enough cards
                 while (_cardPool.Count < showCount)
                 {
                     var card = new CatalogProductCard();
@@ -1531,7 +2394,6 @@ namespace ComBuy.Catalog
                     _cardPool.Add(card);
                 }
 
-                // Clear non-pooled empty labels / load-more button positioning cleanly
                 _flpProductCards.Controls.Clear();
 
                 if (_filteredCatalogProducts.Count == 0)
@@ -1541,7 +2403,7 @@ namespace ComBuy.Catalog
                         AutoSize = true,
                         ForeColor = _mutedColor,
                         Font = new Font("Segoe UI", 10.5F, FontStyle.Regular),
-                        Text = "Seçilen arama veya filtrelere uygun ürün bulunamadı. Filtreleri sıfırlayıp tekrar deneyebilirsiniz.",
+                        Text = "Seçilen kategori veya filtrelere uygun ürün bulunamadı. Filtreleri sıfırlayıp tekrar deneyebilirsiniz.",
                         Margin = new Padding(14, 18, 14, 14)
                     };
                     _flpProductCards.Controls.Add(emptyLabel);
@@ -1593,22 +2455,22 @@ namespace ComBuy.Catalog
             if (_flpProductCards == null || _flpProductCards.Controls.Count == 0)
                 return;
 
-            int avail = Math.Max(220, _flpProductCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
-            int cols = Math.Max(1, Math.Min(5, avail / 224));
-            int cardWidth = Math.Max(198, (avail / cols) - 14);
+            int avail = Math.Max(230, _flpProductCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
+            int cols = Math.Max(1, Math.Min(5, avail / 236));
+            int cardWidth = Math.Max(210, (avail / cols) - 14);
 
             foreach (Control ctrl in _flpProductCards.Controls)
             {
                 if (ctrl is CatalogProductCard)
                 {
-                    ctrl.Size = new Size(cardWidth, 314);
+                    ctrl.Size = new Size(cardWidth, 330);
                 }
             }
         }
 
         #endregion
 
-        #region Shopping List Integration ("Sepete Ekle", "+ / - Stepper", "Liste Seç")
+        #region Shopping List Integration ("+ Listeye Ekle", "+ / - Stepper", "Liste Seç")
 
         private void LoadShoppingListsState(int? preferredListId)
         {
@@ -1622,37 +2484,47 @@ namespace ComBuy.Catalog
                              ?? _openShoppingLists.FirstOrDefault();
 
                 _activeListId = chosen?.ListID ?? 0;
-
-                _suppressListComboEvents = true;
-                try
-                {
-                    _cmbActiveList.Items.Clear();
-                    if (_openShoppingLists.Count == 0)
-                    {
-                        _cmbActiveList.Items.Add("(Henüz açık liste yok)");
-                        _cmbActiveList.SelectedIndex = 0;
-                    }
-                    else
-                    {
-                        foreach (var list in _openShoppingLists)
-                            _cmbActiveList.Items.Add(list);
-                        int idx = _openShoppingLists.FindIndex(l => l.ListID == _activeListId);
-                        _cmbActiveList.SelectedIndex = idx >= 0 ? idx : 0;
-                    }
-                }
-                finally
-                {
-                    _suppressListComboEvents = false;
-                }
-
+                SyncActiveListDropdowns();
                 ReloadActiveListItems();
             }
             catch (Exception ex) when (ex is SqlException || ex is InvalidOperationException)
             {
                 _openShoppingLists = new List<ShoppingListModel>();
                 _activeListId = 0;
+                _activeListItemsOrdered = new List<ShoppingListItemModel>();
                 _activeListItemsByProduct.Clear();
-                UpdateActiveListBadge();
+                UpdateAddedListButtonCounter();
+            }
+        }
+
+        private void SyncActiveListDropdowns()
+        {
+            _suppressListComboEvents = true;
+            try
+            {
+                foreach (var combo in new[] { _cmbActiveList, _cmbAddedPageList })
+                {
+                    if (combo == null)
+                        continue;
+
+                    combo.Items.Clear();
+                    if (_openShoppingLists.Count == 0)
+                    {
+                        combo.Items.Add("(Henüz açık liste yok)");
+                        combo.SelectedIndex = 0;
+                    }
+                    else
+                    {
+                        foreach (var list in _openShoppingLists)
+                            combo.Items.Add(list);
+                        int idx = _openShoppingLists.FindIndex(l => l.ListID == _activeListId);
+                        combo.SelectedIndex = idx >= 0 ? idx : 0;
+                    }
+                }
+            }
+            finally
+            {
+                _suppressListComboEvents = false;
             }
         }
 
@@ -1661,23 +2533,26 @@ namespace ComBuy.Catalog
             _activeListItemsByProduct.Clear();
             if (_activeListId > 0)
             {
-                foreach (var item in _shoppingRepo.GetItems(_activeListId))
+                _activeListItemsOrdered = _shoppingRepo.GetItems(_activeListId);
+                foreach (var item in _activeListItemsOrdered)
                 {
                     _activeListItemsByProduct[item.ProductID] = item;
                 }
             }
-            UpdateActiveListBadge();
+            else
+            {
+                _activeListItemsOrdered = new List<ShoppingListItemModel>();
+            }
+            UpdateAddedListButtonCounter();
         }
 
-        private void UpdateActiveListBadge()
+        private void UpdateAddedListButtonCounter()
         {
-            if (_lblActiveListBadge == null)
+            if (_btnNavAddedList == null)
                 return;
             int distinctCount = _activeListItemsByProduct.Count;
-            int totalUnits = _activeListItemsByProduct.Values.Sum(i => i.Quantity);
-            _lblActiveListBadge.Text = _activeListId <= 0
-                ? "Liste yok"
-                : string.Format("{0} çeşit • {1} adet", distinctCount, totalUnits);
+            _btnNavAddedList.Text = string.Format("📋  Eklenen Listem ({0})", distinctCount);
+            _btnNavAddedList.Invalidate();
         }
 
         private void OnActiveShoppingListChanged(object sender, EventArgs e)
@@ -1688,13 +2563,16 @@ namespace ComBuy.Catalog
             if (_cmbActiveList.SelectedItem is ShoppingListModel selected)
             {
                 _activeListId = selected.ListID;
+                SyncActiveListDropdowns();
                 ExecuteAction(() =>
                 {
                     ReloadActiveListItems();
                     RefreshVisibleCardQuantities();
                     if (_pillInListOnly != null && _pillInListOnly.IsSelected)
                         ApplyCatalogFiltersAndRender();
-                    SetStatus("Aktif hedef liste değiştirildi: " + selected.ListName, false);
+                    if (_currentPage == PrimaryPage.AddedList)
+                        RenderAddedListPage();
+                    SetStatus("Hedef alışveriş listesi değiştirildi: " + selected.ListName, false);
                 });
             }
         }
@@ -1738,7 +2616,7 @@ namespace ComBuy.Catalog
                 {
                     int pid = card.Item.Product.ProductID;
                     int qty = (pid > 0 && _activeListItemsByProduct.TryGetValue(pid, out var li)) ? li.Quantity : 0;
-                    card.SetBasketQuantity(qty);
+                    card.SetListQuantity(qty);
                 }
             }
         }
@@ -1763,9 +2641,10 @@ namespace ComBuy.Catalog
                 _shoppingRepo.AddItem(_activeListId, product.ProductID, 1);
                 ReloadActiveListItems();
                 int qty = _activeListItemsByProduct.TryGetValue(product.ProductID, out var li) ? li.Quantity : 1;
-                card.SetBasketQuantity(qty);
+                card.SetListQuantity(qty);
                 var listName = _openShoppingLists.FirstOrDefault(l => l.ListID == _activeListId)?.ListName ?? "liste";
-                SetStatus(string.Format("✓ '{0}' → {1} listesine eklendi ({2} adet).", product.ProductName, listName, qty), false);
+                SetStatus(string.Format("✓ '{0}' → '{1}' listesine eklendi ({2} adet). Üstteki 'Eklenen Listem' butonundan görebilirsiniz.",
+                    product.ProductName, listName, qty), false);
             });
         }
 
@@ -1796,15 +2675,15 @@ namespace ComBuy.Catalog
 
                 ReloadActiveListItems();
                 int newQty = _activeListItemsByProduct.TryGetValue(product.ProductID, out var li) ? li.Quantity : 0;
-                card.SetBasketQuantity(newQty);
+                card.SetListQuantity(newQty);
 
                 if (_pillInListOnly != null && _pillInListOnly.IsSelected && newQty == 0)
                     ApplyCatalogFiltersAndRender();
 
                 SetStatus(
                     newQty > 0
-                        ? string.Format("'{0}' adedi {1} olarak güncellendi.", product.ProductName, newQty)
-                        : string.Format("'{0}' aktif listeden çıkarıldı.", product.ProductName),
+                        ? string.Format("'{0}' listedeki adedi {1} olarak güncellendi.", product.ProductName, newQty)
+                        : string.Format("'{0}' listeden çıkarıldı.", product.ProductName),
                     false);
             });
         }
@@ -1912,7 +2791,7 @@ namespace ComBuy.Catalog
 
                 var chkSetActive = new CheckBox
                 {
-                    Text = "Seçilen listeyi katalog için aktif hedef liste yap",
+                    Text = "Seçilen listeyi aktif hedef liste yap",
                     Checked = true,
                     AutoSize = true,
                     Location = new Point(18, 300),
@@ -1930,7 +2809,7 @@ namespace ComBuy.Catalog
                 btnCancel.Location = new Point(18, 358);
                 btnCancel.DialogResult = DialogResult.Cancel;
 
-                var btnConfirm = CreateButton("Seçili Listeye Ekle", _accentColor, Color.White);
+                var btnConfirm = CreateButton("+ Listeye Ekle", _accentColor, Color.White);
                 btnConfirm.Location = new Point(292, 358);
                 btnConfirm.MinimumSize = new Size(150, 34);
 
@@ -2015,6 +2894,8 @@ namespace ComBuy.Catalog
                         int? targetActive = chkSetActive.Checked ? option.List.ListID : (int?)_activeListId;
                         LoadShoppingListsState(targetActive);
                         RefreshVisibleCardQuantities();
+                        if (_currentPage == PrimaryPage.AddedList)
+                            RenderAddedListPage();
                         SetStatus(string.Format("✓ '{0}' ({1} adet) → '{2}' listesine eklendi.",
                             product.ProductName, qtyToAdd, option.List.ListName), false);
                         dialog.DialogResult = DialogResult.OK;
@@ -2038,7 +2919,7 @@ namespace ComBuy.Catalog
             public override string ToString()
             {
                 string suffix = ExistingProductQuantity > 0
-                    ? string.Format("  •  Bu üründen {0} adet var", ExistingProductQuantity)
+                    ? string.Format("  •  Listede {0} adet var", ExistingProductQuantity)
                     : string.Empty;
                 return string.Format("{0} ({1} kalem{2})", List.ListName, List.ItemCount, suffix);
             }
@@ -2153,7 +3034,7 @@ namespace ComBuy.Catalog
                 var bottomBar = new Panel
                 {
                     Dock = DockStyle.Bottom,
-                    Height = 54,
+                    Height = 56,
                     BackColor = Color.White,
                     Padding = new Padding(12, 10, 12, 10)
                 };
@@ -2177,7 +3058,7 @@ namespace ComBuy.Catalog
                     var btnChoose = CreateButton("Liste Seç...", CatalogGraphics.Pale, _primaryColor);
                     btnChoose.Click += (s, e) => ShowChooseListDialog(item);
 
-                    var btnQuickAdd = CreateButton("+ Aktif Listeye Ekle", _accentColor, Color.White);
+                    var btnQuickAdd = CreateButton("+ Listeye Ekle", _accentColor, Color.White);
                     btnQuickAdd.Click += (s, e) =>
                     {
                         if (!EnsureActiveShoppingList())
@@ -2351,7 +3232,7 @@ namespace ComBuy.Catalog
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 var rect = new Rectangle(0, 0, Width - 1, Height - 1);
-                using (var path = CatalogGraphics.RoundedRect(rect, Math.Min(18, Height / 2)))
+                using (var path = CatalogGraphics.RoundedRect(rect, Math.Min(20, Height / 2)))
                 {
                     e.Graphics.FillPath(Brushes.White, path);
                 }
@@ -2373,14 +3254,14 @@ namespace ComBuy.Catalog
             var topBar = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 44,
+                Height = 46,
                 BackColor = Color.White,
                 Padding = new Padding(10, 6, 10, 6),
                 Margin = new Padding(0, 0, 0, 8)
             };
             topBar.Paint += DrawSubtleBorder;
 
-            var btnBack = CreateButton("←  Ürün ve Market Kataloğuna Dön", CatalogGraphics.Pale, _primaryColor);
+            var btnBack = CreateButton("←  Kategoriler ve Market Kataloğuna Dön", CatalogGraphics.Pale, _primaryColor);
             btnBack.Dock = DockStyle.Left;
             btnBack.Click += (s, e) => ReturnFromAdminToCatalog();
 
@@ -3013,6 +3894,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ClearProductForm();
                 SetStatus("Yeni ürün eklendi: " + model.ProductName, false);
             });
@@ -3036,6 +3918,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ClearProductForm();
                 SetStatus("Ürün güncellendi: " + model.ProductName, false);
             });
@@ -3065,6 +3948,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ClearProductForm();
                 SetStatus("Ürün silindi.", false);
             });
@@ -3193,6 +4077,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ShowProductPhoto(_txtBarcode.Text.Trim());
                 SetStatus(loaded + " ürünün fotoğrafı hazır.", false);
             }
@@ -3254,6 +4139,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ClearCategoryForm();
                 SetStatus("Yeni kategori eklendi: " + name, false);
             });
@@ -3282,6 +4168,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ClearCategoryForm();
                 SetStatus("Kategori güncellendi: " + name, false);
             });
@@ -3312,6 +4199,7 @@ namespace ComBuy.Catalog
                 LoadProducts();
                 BuildCatalogDataset();
                 RebuildQuickFilterChips();
+                RenderCategoryShowcaseCards();
                 ClearCategoryForm();
                 SetStatus("Kategori silindi.", false);
             });
@@ -3577,12 +4465,12 @@ namespace ComBuy.Catalog
             {
                 Text = text,
                 AutoSize = true,
-                MinimumSize = new Size(88, 32),
+                MinimumSize = new Size(88, 34),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = backColor,
                 ForeColor = foreColor,
                 Cursor = Cursors.Hand,
-                Padding = new Padding(10, 4, 10, 4),
+                Padding = new Padding(12, 5, 12, 5),
                 Margin = new Padding(0, 2, 8, 4)
             };
             button.FlatAppearance.BorderSize = 0;

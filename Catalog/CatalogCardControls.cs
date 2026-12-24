@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Windows.Forms;
+using ComBuy.Shopping;
 
 namespace ComBuy.Catalog
 {
@@ -21,7 +22,29 @@ namespace ComBuy.Catalog
         public static readonly Color Muted = Color.FromArgb(73, 90, 110);
         public static readonly Color Border = Color.FromArgb(217, 226, 238);
         public static readonly Color OrangeBadge = Color.FromArgb(234, 88, 12);
+        public static readonly Color Danger = Color.FromArgb(185, 28, 28);
+        public static readonly Color DangerSoft = Color.FromArgb(254, 226, 226);
         public static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+
+        private static readonly Color[] CategoryAccents = new[]
+        {
+            Color.FromArgb(0, 106, 97),
+            Color.FromArgb(0, 68, 148),
+            Color.FromArgb(180, 83, 9),
+            Color.FromArgb(124, 58, 237),
+            Color.FromArgb(190, 24, 93),
+            Color.FromArgb(15, 118, 110),
+            Color.FromArgb(29, 78, 216),
+            Color.FromArgb(185, 28, 28),
+            Color.FromArgb(101, 163, 13),
+            Color.FromArgb(194, 65, 12)
+        };
+
+        public static Color GetCategoryAccent(int categoryId)
+        {
+            int idx = Math.Abs(categoryId) % CategoryAccents.Length;
+            return CategoryAccents[idx];
+        }
 
         public static string FormatMoney(decimal amount)
         {
@@ -48,25 +71,26 @@ namespace ComBuy.Catalog
     {
         private bool _hover;
         public bool IsSelected { get; set; }
+        public bool HasFilterTag { get; set; }
         public Color SelectedBackColor { get; set; } = CatalogGraphics.Navy;
         public Color SelectedForeColor { get; set; } = Color.White;
         public Color UnselectedBackColor { get; set; } = CatalogGraphics.Pale;
         public Color UnselectedForeColor { get; set; } = CatalogGraphics.Navy;
-        public int CornerRadius { get; set; } = 15;
+        public int CornerRadius { get; set; } = 18;
 
         public CatalogPillButton(string text)
         {
             Text = text;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            MinimumSize = new Size(56, 31);
-            Height = 31;
+            MinimumSize = new Size(76, 36);
+            Height = 36;
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
             Cursor = Cursors.Hand;
-            Padding = new Padding(11, 4, 11, 4);
-            Margin = new Padding(0, 2, 6, 4);
-            Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            Padding = new Padding(15, 6, 15, 6);
+            Margin = new Padding(0, 2, 8, 5);
+            Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         }
 
@@ -94,7 +118,7 @@ namespace ComBuy.Catalog
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var bg = IsSelected ? SelectedBackColor : UnselectedBackColor;
             if (_hover && Enabled)
-                bg = IsSelected ? ControlPaint.Light(bg, 0.12f) : CatalogGraphics.PaleHover;
+                bg = IsSelected ? ControlPaint.Light(bg, 0.14f) : CatalogGraphics.PaleHover;
             var fg = !Enabled ? CatalogGraphics.Muted : (IsSelected ? SelectedForeColor : UnselectedForeColor);
 
             var rect = new Rectangle(0, 0, Width - 1, Height - 1);
@@ -114,6 +138,219 @@ namespace ComBuy.Catalog
         }
     }
 
+    internal sealed class CatalogCategoryCard : Control
+    {
+        private static readonly Font TitleFont = new Font("Segoe UI", 16.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font BrandsFont = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font BadgeFont = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font PriceHintFont = new Font("Segoe UI", 12.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font CtaFont = new Font("Segoe UI", 13.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+
+        private bool _hover;
+        public CategoryCatalogSummary Summary { get; private set; }
+        public Image SampleImage { get; private set; }
+
+        public event EventHandler CategoryClicked;
+
+        public CatalogCategoryCard()
+        {
+            Size = new Size(276, 214);
+            Margin = new Padding(7);
+            BackColor = Color.White;
+            Cursor = Cursors.Hand;
+            TabStop = true;
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.UserPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw |
+                ControlStyles.Selectable,
+                true);
+        }
+
+        public void Bind(CategoryCatalogSummary summary, Image sampleImage)
+        {
+            Summary = summary;
+            SampleImage = sampleImage;
+            AccessibleName = summary?.Category?.CategoryName ?? "Kategori kartı";
+            Invalidate();
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hover = false;
+            Invalidate();
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button == MouseButtons.Left && Summary != null)
+                CategoryClicked?.Invoke(this, EventArgs.Empty);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) && Summary != null)
+            {
+                CategoryClicked?.Invoke(this, EventArgs.Empty);
+                e.Handled = true;
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? CatalogGraphics.PageBg);
+            if (Width < 140 || Height < 150 || Summary?.Category == null)
+                return;
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var cat = Summary.Category;
+            var accent = CatalogGraphics.GetCategoryAccent(cat.CategoryID);
+            bool active = _hover || Focused;
+
+            var cardBounds = new Rectangle(1, 1, Width - 3, Height - 3);
+            using (var cardPath = CatalogGraphics.RoundedRect(cardBounds, 16))
+            using (var borderPen = new Pen(active ? accent : CatalogGraphics.Border, active ? 2.2f : 1.1f))
+            {
+                g.FillPath(Brushes.White, cardPath);
+                g.DrawPath(borderPen, cardPath);
+            }
+
+            // Top accent pill strip
+            var topAccent = new Rectangle(16, 12, 46, 6);
+            using (var stripPath = CatalogGraphics.RoundedRect(topAccent, 3))
+            using (var stripBrush = new SolidBrush(accent))
+            {
+                g.FillPath(stripBrush, stripPath);
+            }
+
+            // Right product visual box
+            int imgBoxSize = 86;
+            var imgBox = new Rectangle(Width - imgBoxSize - 14, 16, imgBoxSize, imgBoxSize);
+            using (var imgPath = CatalogGraphics.RoundedRect(imgBox, 14))
+            using (var imgBrush = new SolidBrush(Color.FromArgb(245, 248, 252)))
+            {
+                g.FillPath(imgBrush, imgPath);
+            }
+
+            if (SampleImage != null)
+            {
+                double scale = Math.Min((imgBox.Width - 14.0) / SampleImage.Width, (imgBox.Height - 14.0) / SampleImage.Height);
+                int w = Math.Max(1, (int)(SampleImage.Width * scale));
+                int h = Math.Max(1, (int)(SampleImage.Height * scale));
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(SampleImage, imgBox.Left + (imgBox.Width - w) / 2, imgBox.Top + (imgBox.Height - h) / 2, w, h);
+            }
+            else
+            {
+                string initial = string.IsNullOrWhiteSpace(cat.CategoryName) ? "K" : cat.CategoryName.Substring(0, 1).ToUpper(CatalogGraphics.Tr);
+                using (var bigFont = new Font("Segoe UI", 26F, FontStyle.Bold, GraphicsUnit.Pixel))
+                {
+                    TextRenderer.DrawText(g, initial, bigFont, imgBox, accent,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                }
+            }
+
+            int textW = Math.Max(70, imgBox.Left - 24);
+
+            // Category Title
+            TextRenderer.DrawText(
+                g,
+                cat.CategoryName,
+                TitleFont,
+                new Rectangle(16, 26, textW, 44),
+                CatalogGraphics.Navy,
+                TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+            // Brands preview
+            string brandsLine = string.IsNullOrWhiteSpace(Summary.BrandsPreview)
+                ? "Katalog ürünleri"
+                : Summary.BrandsPreview;
+            TextRenderer.DrawText(
+                g,
+                brandsLine,
+                BrandsFont,
+                new Rectangle(16, 72, textW, 20),
+                CatalogGraphics.Muted,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+
+            // Badges row (Product count + Discounts + Starting price)
+            int badgeY = 112;
+            string countText = Summary.ProductCount + " Ürün";
+            int countW = Math.Max(66, TextRenderer.MeasureText(countText, BadgeFont).Width + 18);
+            var countRect = new Rectangle(16, badgeY, countW, 26);
+            using (var cPath = CatalogGraphics.RoundedRect(countRect, 13))
+            using (var cBrush = new SolidBrush(CatalogGraphics.Pale))
+            {
+                g.FillPath(cBrush, cPath);
+            }
+            TextRenderer.DrawText(g, countText, BadgeFont, countRect, CatalogGraphics.Navy,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+            int nextX = countRect.Right + 6;
+            if (Summary.DiscountedCount > 0)
+            {
+                string discText = "% " + Summary.DiscountedCount + " İndirim";
+                int discW = Math.Max(78, TextRenderer.MeasureText(discText, BadgeFont).Width + 16);
+                var discRect = new Rectangle(nextX, badgeY, discW, 26);
+                using (var dPath = CatalogGraphics.RoundedRect(discRect, 13))
+                using (var dBrush = new SolidBrush(Color.FromArgb(255, 241, 228)))
+                {
+                    g.FillPath(dBrush, dPath);
+                }
+                TextRenderer.DrawText(g, discText, BadgeFont, discRect, CatalogGraphics.OrangeBadge,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            }
+
+            if (Summary.MinPrice.HasValue)
+            {
+                TextRenderer.DrawText(
+                    g,
+                    CatalogGraphics.FormatMoney(Summary.MinPrice.Value) + "'den başlayan fiyatlar",
+                    PriceHintFont,
+                    new Rectangle(16, 143, Width - 32, 20),
+                    CatalogGraphics.Teal,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            }
+            else
+            {
+                TextRenderer.DrawText(
+                    g,
+                    "Bu kategorideki ürünleri keşfet",
+                    BrandsFont,
+                    new Rectangle(16, 143, Width - 32, 20),
+                    CatalogGraphics.Muted,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            }
+
+            // Large Bottom CTA Button
+            var ctaRect = new Rectangle(14, Height - 48, Width - 28, 38);
+            using (var ctaPath = CatalogGraphics.RoundedRect(ctaRect, 11))
+            using (var ctaBrush = new SolidBrush(active ? accent : CatalogGraphics.Pale))
+            {
+                g.FillPath(ctaBrush, ctaPath);
+            }
+            TextRenderer.DrawText(
+                g,
+                "Kategoriyi İncele   →",
+                CtaFont,
+                ctaRect,
+                active ? Color.White : CatalogGraphics.Navy,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+    }
+
     internal sealed class CatalogProductCard : Control
     {
         private enum HitZone
@@ -126,21 +363,21 @@ namespace ComBuy.Catalog
             ChooseList
         }
 
-        private static readonly Font BadgeFont = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font BadgeFont = new Font("Segoe UI", 11.5F, FontStyle.Bold, GraphicsUnit.Pixel);
         private static readonly Font BrandFont = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
         private static readonly Font TitleFont = new Font("Segoe UI", 13.5F, FontStyle.Bold, GraphicsUnit.Pixel);
-        private static readonly Font PriceFont = new Font("Segoe UI", 19F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font PriceFont = new Font("Segoe UI", 19.5F, FontStyle.Bold, GraphicsUnit.Pixel);
         private static readonly Font UnitPriceFont = new Font("Segoe UI", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
         private static readonly Font MarketFont = new Font("Segoe UI", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private static readonly Font ButtonFont = new Font("Segoe UI", 12.5F, FontStyle.Bold, GraphicsUnit.Pixel);
-        private static readonly Font StepperSymbolFont = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font ButtonFont = new Font("Segoe UI", 13.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font StepperSymbolFont = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Pixel);
 
         private HitZone _hoverZone = HitZone.None;
 
         public CatalogProductView Item { get; private set; }
         public Image ProductImage { get; private set; }
         public int? SelectedMarketId { get; private set; }
-        public int BasketQuantity { get; private set; }
+        public int ListQuantity { get; private set; }
 
         public event EventHandler QuickAddClicked;
         public event EventHandler IncrementClicked;
@@ -150,7 +387,7 @@ namespace ComBuy.Catalog
 
         public CatalogProductCard()
         {
-            Size = new Size(228, 316);
+            Size = new Size(236, 330);
             Margin = new Padding(6);
             BackColor = Color.White;
             Cursor = Cursors.Hand;
@@ -164,22 +401,22 @@ namespace ComBuy.Catalog
                 true);
         }
 
-        public void Bind(CatalogProductView item, Image thumbnail, int? selectedMarketId, int basketQuantity)
+        public void Bind(CatalogProductView item, Image thumbnail, int? selectedMarketId, int listQuantity)
         {
             Item = item;
             ProductImage = thumbnail;
             SelectedMarketId = selectedMarketId;
-            BasketQuantity = Math.Max(0, basketQuantity);
+            ListQuantity = Math.Max(0, listQuantity);
             AccessibleName = item?.Product?.ProductName ?? "Ürün kartı";
             Invalidate();
         }
 
-        public void SetBasketQuantity(int quantity)
+        public void SetListQuantity(int quantity)
         {
             var normalized = Math.Max(0, quantity);
-            if (BasketQuantity == normalized)
+            if (ListQuantity == normalized)
                 return;
-            BasketQuantity = normalized;
+            ListQuantity = normalized;
             Invalidate();
         }
 
@@ -190,17 +427,17 @@ namespace ComBuy.Catalog
             out Rectangle chooseListRect)
         {
             int pad = 10;
-            int btnHeight = 34;
+            int btnHeight = 40;
             int y = Height - btnHeight - 10;
-            int totalWidth = Math.Max(60, Width - pad * 2);
-            int gap = 6;
-            int chooseWidth = Math.Max(68, Math.Min(84, (int)(totalWidth * 0.36)));
-            int primaryWidth = Math.Max(70, totalWidth - chooseWidth - gap);
+            int totalWidth = Math.Max(80, Width - pad * 2);
+            int gap = 7;
+            int chooseWidth = Math.Max(76, Math.Min(92, (int)(totalWidth * 0.36)));
+            int primaryWidth = Math.Max(78, totalWidth - chooseWidth - gap);
 
             primaryRect = new Rectangle(pad, y, primaryWidth, btnHeight);
             chooseListRect = new Rectangle(pad + primaryWidth + gap, y, chooseWidth, btnHeight);
 
-            int stepBtnWidth = Math.Min(34, primaryWidth / 3);
+            int stepBtnWidth = Math.Min(38, primaryWidth / 3);
             minusRect = new Rectangle(primaryRect.Left, primaryRect.Top, stepBtnWidth, btnHeight);
             plusRect = new Rectangle(primaryRect.Right - stepBtnWidth, primaryRect.Top, stepBtnWidth, btnHeight);
         }
@@ -217,7 +454,7 @@ namespace ComBuy.Catalog
 
             if (primaryRect.Contains(pt))
             {
-                if (BasketQuantity > 0 && !Item.IsApiOnly)
+                if (ListQuantity > 0 && !Item.IsApiOnly)
                 {
                     if (minusRect.Contains(pt))
                         return HitZone.StepperMinus;
@@ -306,13 +543,13 @@ namespace ComBuy.Catalog
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var p = Item.Product;
             bool cardHovered = _hoverZone != HitZone.None || Focused;
-            bool inBasket = BasketQuantity > 0;
+            bool inList = ListQuantity > 0;
 
             var cardBounds = new Rectangle(1, 1, Width - 3, Height - 3);
             var borderColor = cardHovered
                 ? CatalogGraphics.Teal
-                : (inBasket ? Color.FromArgb(110, 200, 182) : CatalogGraphics.Border);
-            float borderWidth = (cardHovered || inBasket) ? 1.8f : 1f;
+                : (inList ? Color.FromArgb(110, 200, 182) : CatalogGraphics.Border);
+            float borderWidth = (cardHovered || inList) ? 1.9f : 1f;
 
             using (var cardPath = CatalogGraphics.RoundedRect(cardBounds, 14))
             using (var borderPen = new Pen(borderColor, borderWidth))
@@ -322,7 +559,7 @@ namespace ComBuy.Catalog
             }
 
             // Image container area
-            var imgBox = new Rectangle(10, 10, Width - 20, 108);
+            var imgBox = new Rectangle(10, 10, Width - 20, 112);
             using (var imgBgPath = CatalogGraphics.RoundedRect(imgBox, 10))
             using (var imgBgBrush = new SolidBrush(Color.FromArgb(248, 250, 253)))
             {
@@ -352,7 +589,7 @@ namespace ComBuy.Catalog
             // Top-left discount badge
             if (Item.HasDiscount(SelectedMarketId))
             {
-                var badgeRect = new Rectangle(14, 14, 72, 22);
+                var badgeRect = new Rectangle(14, 14, 74, 23);
                 using (var badgePath = CatalogGraphics.RoundedRect(badgeRect, 11))
                 using (var brush = new SolidBrush(CatalogGraphics.OrangeBadge))
                 {
@@ -367,12 +604,12 @@ namespace ComBuy.Catalog
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             }
 
-            // Top-right "In Basket" badge
-            if (inBasket)
+            // Top-right "Listede" badge
+            if (inList)
             {
-                var basketText = "✓ " + BasketQuantity + " adet";
-                int bw = Math.Min(82, TextRenderer.MeasureText(basketText, BadgeFont).Width + 14);
-                var bRect = new Rectangle(Width - 14 - bw, 14, bw, 22);
+                var listText = "✓ Listede: " + ListQuantity;
+                int bw = Math.Min(98, TextRenderer.MeasureText(listText, BadgeFont).Width + 14);
+                var bRect = new Rectangle(Width - 14 - bw, 14, bw, 23);
                 using (var bPath = CatalogGraphics.RoundedRect(bRect, 11))
                 using (var brush = new SolidBrush(CatalogGraphics.MintSoft))
                 {
@@ -380,7 +617,7 @@ namespace ComBuy.Catalog
                 }
                 TextRenderer.DrawText(
                     g,
-                    basketText,
+                    listText,
                     BadgeFont,
                     bRect,
                     CatalogGraphics.Teal,
@@ -396,7 +633,7 @@ namespace ComBuy.Catalog
                 g,
                 metaLine,
                 BrandFont,
-                new Rectangle(12, 124, Width - 24, 18),
+                new Rectangle(12, 128, Width - 24, 18),
                 CatalogGraphics.Muted,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
@@ -405,7 +642,7 @@ namespace ComBuy.Catalog
                 g,
                 p.ProductName,
                 TitleFont,
-                new Rectangle(12, 143, Width - 24, 40),
+                new Rectangle(12, 148, Width - 24, 40),
                 CatalogGraphics.Navy,
                 TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
@@ -420,7 +657,7 @@ namespace ComBuy.Catalog
                     g,
                     priceText,
                     PriceFont,
-                    new Rectangle(12, 188, Width - 24, 28),
+                    new Rectangle(12, 194, Width - 24, 28),
                     CatalogGraphics.Teal,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
@@ -435,7 +672,7 @@ namespace ComBuy.Catalog
                             g,
                             unitText,
                             UnitPriceFont,
-                            new Rectangle(unitX, 192, Width - unitX - 10, 24),
+                            new Rectangle(unitX, 198, Width - unitX - 10, 24),
                             CatalogGraphics.Muted,
                             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
                     }
@@ -465,7 +702,7 @@ namespace ComBuy.Catalog
                     g,
                     marketSubtitle,
                     MarketFont,
-                    new Rectangle(12, 218, Width - 24, 20),
+                    new Rectangle(12, 224, Width - 24, 20),
                     subtitleColor,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             }
@@ -475,7 +712,7 @@ namespace ComBuy.Catalog
                     g,
                     Item.IsApiOnly ? "Open Food Facts" : "Fiyat kaydı yok",
                     TitleFont,
-                    new Rectangle(12, 190, Width - 24, 26),
+                    new Rectangle(12, 196, Width - 24, 26),
                     CatalogGraphics.Muted,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
@@ -483,30 +720,30 @@ namespace ComBuy.Catalog
                     g,
                     !string.IsNullOrWhiteSpace(p.CategoryName) ? p.CategoryName : "Kataloğa eklenebilir",
                     MarketFont,
-                    new Rectangle(12, 218, Width - 24, 20),
+                    new Rectangle(12, 224, Width - 24, 20),
                     CatalogGraphics.Muted,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             }
 
-            // Category chip above buttons
+            // Category line above buttons
             if (!string.IsNullOrWhiteSpace(p.CategoryName))
             {
                 TextRenderer.DrawText(
                     g,
                     p.CategoryName + (!string.IsNullOrWhiteSpace(p.Barcode) ? "  •  #" + p.Barcode : ""),
                     UnitPriceFont,
-                    new Rectangle(12, 241, Width - 24, 18),
+                    new Rectangle(12, 248, Width - 24, 18),
                     Color.FromArgb(120, 134, 152),
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             }
 
-            // Bottom Action Buttons: Primary ("+ Sepete Ekle" or "- N +") + Secondary ("Liste Seç")
+            // Large Bottom Action Buttons: Primary ("+ Listeye Ekle" or "- N +") + Secondary ("Liste Seç")
             GetActionRectangles(out var primaryRect, out var minusRect, out var plusRect, out var chooseListRect);
 
             if (Item.IsApiOnly)
             {
                 bool hov = _hoverZone == HitZone.QuickAdd;
-                using (var path = CatalogGraphics.RoundedRect(primaryRect, 9))
+                using (var path = CatalogGraphics.RoundedRect(primaryRect, 10))
                 using (var brush = new SolidBrush(hov ? CatalogGraphics.Navy : CatalogGraphics.Pale))
                 {
                     g.FillPath(brush, path);
@@ -519,17 +756,17 @@ namespace ComBuy.Catalog
                     hov ? Color.White : CatalogGraphics.Navy,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
-            else if (!inBasket)
+            else if (!inList)
             {
                 bool hov = _hoverZone == HitZone.QuickAdd;
-                using (var path = CatalogGraphics.RoundedRect(primaryRect, 9))
+                using (var path = CatalogGraphics.RoundedRect(primaryRect, 10))
                 using (var brush = new SolidBrush(hov ? CatalogGraphics.TealHover : CatalogGraphics.Teal))
                 {
                     g.FillPath(brush, path);
                 }
                 TextRenderer.DrawText(
                     g,
-                    "+ Sepete Ekle",
+                    "+ Listeye Ekle",
                     ButtonFont,
                     primaryRect,
                     Color.White,
@@ -537,10 +774,10 @@ namespace ComBuy.Catalog
             }
             else
             {
-                // Trendyol Go style quantity stepper: [ - ]  N  [ + ]
-                using (var path = CatalogGraphics.RoundedRect(primaryRect, 9))
+                // Quantity stepper for active shopping list: [ - ]  N  [ + ]
+                using (var path = CatalogGraphics.RoundedRect(primaryRect, 10))
                 using (var bgBrush = new SolidBrush(CatalogGraphics.MintSoft))
-                using (var pen = new Pen(CatalogGraphics.Teal, 1.5f))
+                using (var pen = new Pen(CatalogGraphics.Teal, 1.6f))
                 {
                     g.FillPath(bgBrush, path);
                     g.DrawPath(pen, path);
@@ -548,13 +785,13 @@ namespace ComBuy.Catalog
 
                 if (_hoverZone == HitZone.StepperMinus)
                 {
-                    using (var mPath = CatalogGraphics.RoundedRect(minusRect, 8))
+                    using (var mPath = CatalogGraphics.RoundedRect(minusRect, 9))
                     using (var mBrush = new SolidBrush(CatalogGraphics.Teal))
                         g.FillPath(mBrush, mPath);
                 }
                 if (_hoverZone == HitZone.StepperPlus)
                 {
-                    using (var pPath = CatalogGraphics.RoundedRect(plusRect, 8))
+                    using (var pPath = CatalogGraphics.RoundedRect(plusRect, 9))
                     using (var pBrush = new SolidBrush(CatalogGraphics.Teal))
                         g.FillPath(pBrush, pPath);
                 }
@@ -578,7 +815,7 @@ namespace ComBuy.Catalog
                 var qtyRect = new Rectangle(minusRect.Right, primaryRect.Top, Math.Max(10, plusRect.Left - minusRect.Right), primaryRect.Height);
                 TextRenderer.DrawText(
                     g,
-                    BasketQuantity.ToString(CatalogGraphics.Tr),
+                    ListQuantity.ToString(CatalogGraphics.Tr),
                     ButtonFont,
                     qtyRect,
                     CatalogGraphics.Navy,
@@ -587,7 +824,7 @@ namespace ComBuy.Catalog
 
             // Secondary Button: "Liste Seç"
             bool chooseHover = _hoverZone == HitZone.ChooseList && !Item.IsApiOnly;
-            using (var cPath = CatalogGraphics.RoundedRect(chooseListRect, 9))
+            using (var cPath = CatalogGraphics.RoundedRect(chooseListRect, 10))
             using (var cBrush = new SolidBrush(chooseHover ? CatalogGraphics.Navy : CatalogGraphics.Pale))
             {
                 g.FillPath(cBrush, cPath);
@@ -612,12 +849,12 @@ namespace ComBuy.Catalog
             ViewDiscounts
         }
 
-        private static readonly Font AvatarFont = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Pixel);
-        private static readonly Font NameFont = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Pixel);
-        private static readonly Font CityFont = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private static readonly Font StatValueFont = new Font("Segoe UI", 15F, FontStyle.Bold, GraphicsUnit.Pixel);
-        private static readonly Font StatLabelFont = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private static readonly Font BtnFont = new Font("Segoe UI", 12.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font AvatarFont = new Font("Segoe UI", 20F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font NameFont = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font CityFont = new Font("Segoe UI", 12.5F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font StatValueFont = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font StatLabelFont = new Font("Segoe UI", 11.5F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font BtnFont = new Font("Segoe UI", 13.5F, FontStyle.Bold, GraphicsUnit.Pixel);
 
         private MarketHit _hover = MarketHit.None;
         public MarketCatalogSummary Summary { get; private set; }
@@ -627,7 +864,7 @@ namespace ComBuy.Catalog
 
         public CatalogMarketCard()
         {
-            Size = new Size(286, 206);
+            Size = new Size(300, 224);
             Margin = new Padding(7);
             BackColor = Color.White;
             Cursor = Cursors.Hand;
@@ -649,13 +886,14 @@ namespace ComBuy.Catalog
         private void GetButtons(out Rectangle productsBtn, out Rectangle discountsBtn)
         {
             int pad = 14;
-            int y = Height - 44;
-            int totalW = Math.Max(80, Width - pad * 2);
+            int btnH = 40;
+            int y = Height - btnH - 12;
+            int totalW = Math.Max(100, Width - pad * 2);
             int gap = 8;
-            int discW = Math.Max(92, (int)(totalW * 0.38));
-            int prodW = Math.Max(90, totalW - discW - gap);
-            productsBtn = new Rectangle(pad, y, prodW, 32);
-            discountsBtn = new Rectangle(pad + prodW + gap, y, discW, 32);
+            int discW = Math.Max(104, (int)(totalW * 0.39));
+            int prodW = Math.Max(104, totalW - discW - gap);
+            productsBtn = new Rectangle(pad, y, prodW, btnH);
+            discountsBtn = new Rectangle(pad + prodW + gap, y, discW, btnH);
         }
 
         private MarketHit HitTest(Point pt)
@@ -707,7 +945,7 @@ namespace ComBuy.Catalog
         {
             var g = e.Graphics;
             g.Clear(Parent?.BackColor ?? CatalogGraphics.PageBg);
-            if (Width < 120 || Height < 140 || Summary?.Market == null)
+            if (Width < 120 || Height < 150 || Summary?.Market == null)
                 return;
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -715,16 +953,16 @@ namespace ComBuy.Catalog
             bool active = _hover != MarketHit.None;
 
             var bounds = new Rectangle(1, 1, Width - 3, Height - 3);
-            using (var path = CatalogGraphics.RoundedRect(bounds, 14))
-            using (var pen = new Pen(active ? CatalogGraphics.Teal : CatalogGraphics.Border, active ? 1.8f : 1f))
+            using (var path = CatalogGraphics.RoundedRect(bounds, 15))
+            using (var pen = new Pen(active ? CatalogGraphics.Teal : CatalogGraphics.Border, active ? 2f : 1f))
             {
                 g.FillPath(Brushes.White, path);
                 g.DrawPath(pen, path);
             }
 
             // Avatar tile
-            var avatarRect = new Rectangle(14, 14, 46, 46);
-            using (var avPath = CatalogGraphics.RoundedRect(avatarRect, 12))
+            var avatarRect = new Rectangle(14, 14, 52, 52);
+            using (var avPath = CatalogGraphics.RoundedRect(avatarRect, 14))
             using (var avBrush = new LinearGradientBrush(avatarRect, CatalogGraphics.Navy, CatalogGraphics.Teal, 45f))
             {
                 g.FillPath(avBrush, avPath);
@@ -745,7 +983,7 @@ namespace ComBuy.Catalog
                 g,
                 m.MarketName,
                 NameFont,
-                new Rectangle(70, 14, Width - 84, 24),
+                new Rectangle(76, 15, Width - 90, 26),
                 CatalogGraphics.Navy,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
@@ -754,15 +992,15 @@ namespace ComBuy.Catalog
                 g,
                 cityText,
                 CityFont,
-                new Rectangle(70, 38, Width - 84, 20),
+                new Rectangle(76, 42, Width - 90, 20),
                 CatalogGraphics.Muted,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 
             // 3 Metric boxes
-            int statY = 74;
-            int statH = 68;
+            int statY = 80;
+            int statH = 74;
             int pad = 14;
-            int gap = 6;
+            int gap = 7;
             int colW = (Width - pad * 2 - gap * 2) / 3;
 
             DrawStatTile(g, new Rectangle(pad, statY, colW, statH),
@@ -775,21 +1013,21 @@ namespace ComBuy.Catalog
             GetButtons(out var prodBtn, out var discBtn);
 
             bool prodHover = _hover == MarketHit.ViewProducts || _hover == MarketHit.Body;
-            using (var pPath = CatalogGraphics.RoundedRect(prodBtn, 9))
+            using (var pPath = CatalogGraphics.RoundedRect(prodBtn, 10))
             using (var pBrush = new SolidBrush(prodHover ? CatalogGraphics.TealHover : CatalogGraphics.Teal))
             {
                 g.FillPath(pBrush, pPath);
             }
             TextRenderer.DrawText(
                 g,
-                "Ürünleri Gör  →",
+                "Market Ürünleri  →",
                 BtnFont,
                 prodBtn,
                 Color.White,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
 
             bool discHover = _hover == MarketHit.ViewDiscounts;
-            using (var dPath = CatalogGraphics.RoundedRect(discBtn, 9))
+            using (var dPath = CatalogGraphics.RoundedRect(discBtn, 10))
             using (var dBrush = new SolidBrush(discHover ? CatalogGraphics.Navy : CatalogGraphics.Pale))
             {
                 g.FillPath(dBrush, dPath);
@@ -816,16 +1054,282 @@ namespace ComBuy.Catalog
                 g,
                 value,
                 StatValueFont,
-                new Rectangle(rect.Left, rect.Top + 8, rect.Width, 26),
+                new Rectangle(rect.Left, rect.Top + 10, rect.Width, 26),
                 accent,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             TextRenderer.DrawText(
                 g,
                 label,
                 StatLabelFont,
-                new Rectangle(rect.Left + 2, rect.Top + 36, rect.Width - 4, 24),
+                new Rectangle(rect.Left + 2, rect.Top + 40, rect.Width - 4, 24),
                 CatalogGraphics.Muted,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+        }
+    }
+
+    internal sealed class AddedListItemCard : Control
+    {
+        private enum ItemHit
+        {
+            None,
+            TogglePurchased,
+            Minus,
+            Plus,
+            Remove
+        }
+
+        private static readonly Font TitleFont = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font TitleStrikeFont = new Font("Segoe UI", 14F, FontStyle.Bold | FontStyle.Strikeout, GraphicsUnit.Pixel);
+        private static readonly Font MetaFont = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font PriceFont = new Font("Segoe UI", 14.5F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font BtnFont = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font StepFont = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Pixel);
+
+        private ItemHit _hover = ItemHit.None;
+
+        public ShoppingListItemModel ListItem { get; private set; }
+        public CatalogProductView ProductInfo { get; private set; }
+        public Image Thumbnail { get; private set; }
+
+        public event EventHandler TogglePurchasedClicked;
+        public event EventHandler IncrementClicked;
+        public event EventHandler DecrementClicked;
+        public event EventHandler RemoveClicked;
+
+        public AddedListItemCard()
+        {
+            Size = new Size(560, 88);
+            Margin = new Padding(4, 4, 4, 6);
+            BackColor = Color.White;
+            Cursor = Cursors.Hand;
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.UserPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw,
+                true);
+        }
+
+        public void Bind(ShoppingListItemModel item, CatalogProductView productInfo, Image thumbnail)
+        {
+            ListItem = item;
+            ProductInfo = productInfo;
+            Thumbnail = thumbnail;
+            AccessibleName = item?.ProductName ?? "Liste ürünü";
+            Invalidate();
+        }
+
+        private void GetRects(
+            out Rectangle checkRect,
+            out Rectangle minusRect,
+            out Rectangle qtyBoxRect,
+            out Rectangle plusRect,
+            out Rectangle removeRect)
+        {
+            int centerY = Height / 2;
+            checkRect = new Rectangle(12, centerY - 17, 34, 34);
+            removeRect = new Rectangle(Width - 88, centerY - 18, 76, 36);
+            plusRect = new Rectangle(removeRect.Left - 46, centerY - 18, 36, 36);
+            qtyBoxRect = new Rectangle(plusRect.Left - 52, centerY - 18, 52, 36);
+            minusRect = new Rectangle(qtyBoxRect.Left - 36, centerY - 18, 36, 36);
+        }
+
+        private ItemHit HitTest(Point pt)
+        {
+            if (!ClientRectangle.Contains(pt) || ListItem == null)
+                return ItemHit.None;
+            GetRects(out var checkRect, out var minusRect, out _, out var plusRect, out var removeRect);
+            if (checkRect.Contains(pt)) return ItemHit.TogglePurchased;
+            if (minusRect.Contains(pt)) return ItemHit.Minus;
+            if (plusRect.Contains(pt)) return ItemHit.Plus;
+            if (removeRect.Contains(pt)) return ItemHit.Remove;
+            return ItemHit.None;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            var h = HitTest(e.Location);
+            if (h != _hover)
+            {
+                _hover = h;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            if (_hover != ItemHit.None)
+            {
+                _hover = ItemHit.None;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button != MouseButtons.Left || ListItem == null)
+                return;
+
+            switch (HitTest(e.Location))
+            {
+                case ItemHit.TogglePurchased:
+                    TogglePurchasedClicked?.Invoke(this, EventArgs.Empty);
+                    break;
+                case ItemHit.Minus:
+                    DecrementClicked?.Invoke(this, EventArgs.Empty);
+                    break;
+                case ItemHit.Plus:
+                    IncrementClicked?.Invoke(this, EventArgs.Empty);
+                    break;
+                case ItemHit.Remove:
+                    RemoveClicked?.Invoke(this, EventArgs.Empty);
+                    break;
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? CatalogGraphics.PageBg);
+            if (Width < 260 || Height < 64 || ListItem == null)
+                return;
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            bool purchased = ListItem.IsPurchased;
+
+            var cardBounds = new Rectangle(1, 1, Width - 3, Height - 3);
+            using (var path = CatalogGraphics.RoundedRect(cardBounds, 12))
+            using (var fill = new SolidBrush(purchased ? Color.FromArgb(245, 250, 248) : Color.White))
+            using (var pen = new Pen(purchased ? Color.FromArgb(168, 218, 204) : CatalogGraphics.Border, 1.1f))
+            {
+                g.FillPath(fill, path);
+                g.DrawPath(pen, path);
+            }
+
+            GetRects(out var checkRect, out var minusRect, out var qtyBoxRect, out var plusRect, out var removeRect);
+
+            // Purchased toggle circle/rounded box
+            using (var chkPath = CatalogGraphics.RoundedRect(checkRect, 10))
+            using (var chkBrush = new SolidBrush(purchased
+                ? CatalogGraphics.Teal
+                : (_hover == ItemHit.TogglePurchased ? CatalogGraphics.PaleHover : CatalogGraphics.Pale)))
+            {
+                g.FillPath(chkBrush, chkPath);
+            }
+            TextRenderer.DrawText(
+                g,
+                purchased ? "✓" : "○",
+                BtnFont,
+                checkRect,
+                purchased ? Color.White : CatalogGraphics.Navy,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+            // Thumbnail box
+            var imgBox = new Rectangle(checkRect.Right + 10, 10, 66, Height - 20);
+            using (var imgPath = CatalogGraphics.RoundedRect(imgBox, 10))
+            using (var imgBrush = new SolidBrush(Color.FromArgb(248, 250, 253)))
+            {
+                g.FillPath(imgBrush, imgPath);
+            }
+            if (Thumbnail != null)
+            {
+                double scale = Math.Min((imgBox.Width - 10.0) / Thumbnail.Width, (imgBox.Height - 10.0) / Thumbnail.Height);
+                int w = Math.Max(1, (int)(Thumbnail.Width * scale));
+                int h = Math.Max(1, (int)(Thumbnail.Height * scale));
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(Thumbnail, imgBox.Left + (imgBox.Width - w) / 2, imgBox.Top + (imgBox.Height - h) / 2, w, h);
+            }
+
+            int textX = imgBox.Right + 12;
+            int textW = Math.Max(60, minusRect.Left - textX - 14);
+
+            // Title
+            TextRenderer.DrawText(
+                g,
+                ListItem.ProductName,
+                purchased ? TitleStrikeFont : TitleFont,
+                new Rectangle(textX, 11, textW, 24),
+                purchased ? CatalogGraphics.Muted : CatalogGraphics.Navy,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+
+            // Meta line (Brand + Category + Package)
+            string catName = ProductInfo?.Product?.CategoryName;
+            string amountText = ProductInfo != null
+                ? ProductInfo.FormattedAmount
+                : (ListItem.PackageSize.ToString("0.###", CatalogGraphics.Tr) + " " + ListItem.Unit);
+            string meta = (!string.IsNullOrWhiteSpace(ListItem.Brand) ? ListItem.Brand + "  •  " : "")
+                          + (!string.IsNullOrWhiteSpace(catName) ? catName + "  •  " : "")
+                          + amountText;
+            TextRenderer.DrawText(
+                g,
+                meta,
+                MetaFont,
+                new Rectangle(textX, 35, textW, 18),
+                CatalogGraphics.Muted,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+
+            // Price line
+            var best = ProductInfo?.CheapestOffer;
+            string priceLine = best != null
+                ? string.Format("En uygun: {0} ({1})   •   Satır toplamı: {2}",
+                    CatalogGraphics.FormatMoney(best.Price),
+                    best.MarketName,
+                    CatalogGraphics.FormatMoney(best.Price * ListItem.Quantity))
+                : "Kayıtlı market fiyatı bulunmuyor";
+            TextRenderer.DrawText(
+                g,
+                priceLine,
+                PriceFont,
+                new Rectangle(textX, 55, textW, 22),
+                best != null ? CatalogGraphics.Teal : CatalogGraphics.Muted,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+
+            // Stepper [ - ]  Qty  [ + ]
+            var stepperOuter = new Rectangle(minusRect.Left, minusRect.Top, plusRect.Right - minusRect.Left, minusRect.Height);
+            using (var stPath = CatalogGraphics.RoundedRect(stepperOuter, 10))
+            using (var stBg = new SolidBrush(CatalogGraphics.MintSoft))
+            using (var stPen = new Pen(CatalogGraphics.Teal, 1.4f))
+            {
+                g.FillPath(stBg, stPath);
+                g.DrawPath(stPen, stPath);
+            }
+
+            if (_hover == ItemHit.Minus)
+            {
+                using (var mPath = CatalogGraphics.RoundedRect(minusRect, 9))
+                using (var mBrush = new SolidBrush(CatalogGraphics.Teal))
+                    g.FillPath(mBrush, mPath);
+            }
+            if (_hover == ItemHit.Plus)
+            {
+                using (var pPath = CatalogGraphics.RoundedRect(plusRect, 9))
+                using (var pBrush = new SolidBrush(CatalogGraphics.Teal))
+                    g.FillPath(pBrush, pPath);
+            }
+
+            TextRenderer.DrawText(g, "−", StepFont, minusRect,
+                _hover == ItemHit.Minus ? Color.White : CatalogGraphics.Teal,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(g, ListItem.Quantity.ToString(CatalogGraphics.Tr), BtnFont, qtyBoxRect,
+                CatalogGraphics.Navy,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(g, "+", StepFont, plusRect,
+                _hover == ItemHit.Plus ? Color.White : CatalogGraphics.Teal,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+
+            // Remove button
+            bool remHover = _hover == ItemHit.Remove;
+            using (var rPath = CatalogGraphics.RoundedRect(removeRect, 10))
+            using (var rBrush = new SolidBrush(remHover ? CatalogGraphics.Danger : CatalogGraphics.DangerSoft))
+            {
+                g.FillPath(rBrush, rPath);
+            }
+            TextRenderer.DrawText(g, "Çıkar", BtnFont, removeRect,
+                remHover ? Color.White : CatalogGraphics.Danger,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
     }
 }
