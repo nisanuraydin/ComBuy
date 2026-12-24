@@ -8,7 +8,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from contextlib import ExitStack
 from dataclasses import dataclass
-from itertools import combinations, groupby, islice
+from itertools import combinations, groupby
 from operator import itemgetter
 from pathlib import Path, PurePosixPath
 from tempfile import NamedTemporaryFile
@@ -32,8 +32,13 @@ def normalize(text):
     return " ".join("".join(c for c in text if not unicodedata.combining(c)).split())
 
 
-def product_family(name, category):
+def label(name, category):
     return (normalize(category), PACKAGE_SUFFIX.sub("", normalize(name)))
+
+
+def product_family(name, category):
+    key = label(name, category)
+    return GROUPS.get(key, key)
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,39 @@ def read_rows(path, columns):
             if None in row or any(not row[column] or not row[column].strip() for column in columns):
                 raise ValueError(f"{path.name}: eksik veya geçersiz alan (satır {reader.line_num}).")
             yield row
+
+
+GROUPS = {
+    label(row["ProductName"], row["CategoryName"]): row["Group"]
+    for row in read_rows(Path(__file__).with_name("product_groups.csv"), ["CategoryName", "ProductName", "Group"])
+}
+
+# Only rank plausible complements. A missing basket score stays blank in the CSV.
+COMPLEMENTS = {}
+for sources, targets in [
+    ("pasta", "cheese oliveoil butter yogurt"),
+    ("noodle", "butter yogurt lentils oliveoil"),
+    ("peas chickpeas beans greenbeans lentils", "oliveoil yogurt bread butter"),
+    ("roasted peanuts chips", "soda icedtea water ayran"),
+    ("hummus", "wrap crackers oliveoil bread"),
+    ("cheese creamcheese butter", "bread crackers wrap honey jam"),
+    ("milk", "cereal oats granola cookies chocolate"),
+    ("kefir yogurt", "granola oats honey cereal"),
+    ("ayran", "wrap crackers bread"),
+    ("cream", "chocolate cookies jam honey"),
+    ("spread honey jam", "bread butter creamcheese oats"),
+    ("cereal granola oats", "milk yogurt kefir honey"),
+    ("crackers", "creamcheese hummus cheese ayran"),
+    ("flavoredmilk", "cookies wafer cereal"),
+    ("chocolate cookies wafer", "milk tea peanuts oats"),
+    ("water soda icedtea energy", "chips peanuts crackers roasted"),
+    ("tea", "honey cookies chocolate"),
+    ("bread", "cheese butter jam spread honey"),
+    ("wrap", "hummus cheese ayran beans"),
+    ("oliveoil oil", "pasta lentils chickpeas greenbeans peas"),
+]:
+    for source in sources.split():
+        COMPLEMENTS[source] = targets.split()
 
 
 def read_catalog(path):
@@ -136,10 +174,23 @@ def write_suggestions(path, catalog, families, product_orders, pair_orders, min_
     co_purchases = fallback = 0
     for product in catalog:
         family = product_family(product.name, product.category)
-        candidates = ranked[families[family].id][:3]
-        if not candidates:
-            choices = (other_id for key, other_id in by_category[product.category].items() if key != family)
-            candidates = [(other_id, None) for other_id in islice(choices, 3)]
+        scores = dict(ranked[families[family].id])
+        if family in COMPLEMENTS:
+            choices = [families[key].id for key in COMPLEMENTS[family] if key in families]
+            choices.sort(key=lambda i: -scores.get(i, 0))
+        else:
+            choices = list(scores)
+        if not choices:
+            choices = [other_id for key, other_id in by_category[product.category].items() if key != family]
+        names = {normalize(product.name)}
+        candidates = []
+        for other_id in choices:
+            name = normalize(by_id[other_id].name)
+            if name not in names:
+                names.add(name)
+                candidates.append((other_id, scores.get(other_id)))
+            if len(candidates) == 3:
+                break
         for other_id, score in candidates:
             suggested = by_id[other_id]
             if score is None:
@@ -211,7 +262,7 @@ def main():
         return 1
 
     print(f"{len(set(matches.values()))}/{len(families)} ürün grubu eşleşti. "
-          f"{co_purchases} sepet önerisi ve {fallback} kategori önerisi yazıldı: {args.output}")
+          f"{co_purchases} sepet önerisi ve {fallback} kural önerisi yazıldı: {args.output}")
     return 0
 
 

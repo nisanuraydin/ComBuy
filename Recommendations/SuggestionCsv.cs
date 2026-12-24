@@ -57,9 +57,12 @@ namespace ComBuy.Recommendations
             }
         }
 
-        public static List<SuggestionRow> Read(string path, IEnumerable<CatalogProduct> catalog)
+        public static List<SuggestionRow> Read(string path, IEnumerable<CatalogProduct> catalog,
+            bool skipUnavailable = false)
         {
             var productsByLabel = catalog.ToLookup(product => Tuple.Create(product.Name, product.Category));
+            var labels = new Dictionary<int, Tuple<string, string>>();
+            var parsed = new List<SuggestionRow>();
             var suggestions = new List<SuggestionRow>();
             var seen = new HashSet<Tuple<int, int>>();
             var counts = new Dictionary<int, int>();
@@ -84,44 +87,55 @@ namespace ComBuy.Recommendations
                         throw InvalidRow(line, "Sütunlar veya ürün kimlikleri geçersiz.");
                     }
 
-                    int productId = ResolveProduct(productsByLabel, sourceId, fields[3], fields[4], line);
-                    int suggestedId = ResolveProduct(productsByLabel, targetId, fields[5], fields[6], line);
+                    RegisterLabel(labels, sourceId, fields[3], fields[4], line);
+                    RegisterLabel(labels, targetId, fields[5], fields[6], line);
                     double? score = ReadScore(fields[2], line);
-                    if (!score.HasValue && fields[4] != fields[6])
-                    {
-                        throw InvalidRow(line, "Kategori önerileri aynı kategoride olmalı.");
-                    }
-                    if (productId == suggestedId || !seen.Add(Tuple.Create(productId, suggestedId)))
+                    if (sourceId == targetId || fields[3] == fields[5] || !seen.Add(Tuple.Create(sourceId, targetId)))
                     {
                         throw InvalidRow(line, "Bir ürün kendisine önerilemez ve ürün çifti tekrarlanamaz.");
                     }
 
-                    counts.TryGetValue(productId, out int count);
+                    counts.TryGetValue(sourceId, out int count);
                     if (count == 3)
                     {
                         throw InvalidRow(line, "Her ürün için en fazla üç öneri olabilir.");
                     }
-                    counts[productId] = count + 1;
-                    suggestions.Add(new SuggestionRow(productId, suggestedId, score));
+                    counts[sourceId] = count + 1;
+                    parsed.Add(new SuggestionRow(sourceId, targetId, score));
                 }
+            }
+            var ids = new Dictionary<int, int>();
+            foreach (var group in labels.GroupBy(pair => pair.Value))
+            {
+                var local = productsByLabel[group.Key].Select(p => p.Id).OrderBy(id => id).ToArray();
+                var file = group.Select(pair => pair.Key).OrderBy(id => id).ToArray();
+                // Equal labels (e.g. Labne) get distinct slots even after LocalDB reseeding.
+                for (int i = 0; i < file.Length; i++)
+                {
+                    if (local.Length == file.Length)
+                        ids[file[i]] = local[i];
+                    else if (local.Contains(file[i]))
+                        ids[file[i]] = file[i];
+                    else if (!skipUnavailable)
+                        throw new InvalidDataException($"Katalog eşleşmesi belirsiz veya eksik: {group.Key.Item1}");
+                }
+            }
+            foreach (var row in parsed)
+            {
+                if (ids.TryGetValue(row.ProductId, out int source) &&
+                    ids.TryGetValue(row.SuggestedProductId, out int target))
+                    suggestions.Add(new SuggestionRow(source, target, row.Score));
             }
             return suggestions;
         }
 
-        private static int ResolveProduct(ILookup<Tuple<string, string>, CatalogProduct> productsByLabel,
+        private static void RegisterLabel(Dictionary<int, Tuple<string, string>> labels,
             int fileId, string name, string category, long line)
         {
-            // A unique label can be resolved on another LocalDB even if it has different identity values.
-            CatalogProduct[] matches = productsByLabel[Tuple.Create(name, category)].ToArray();
-            if (matches.Length == 1)
-            {
-                return matches[0].Id;
-            }
-            if (matches.Any(product => product.Id == fileId))
-            {
-                return fileId;
-            }
-            throw InvalidRow(line, $"“{name}” ({category}) katalogda bulunamadı veya birden fazla ürünle eşleşti.");
+            var label = Tuple.Create(name, category);
+            if (labels.TryGetValue(fileId, out var previous) && !previous.Equals(label))
+                throw InvalidRow(line, "Aynı ürün kimliği farklı ad veya kategori içeriyor.");
+            labels[fileId] = label;
         }
 
         private static bool TryReadId(string field, out int id)
