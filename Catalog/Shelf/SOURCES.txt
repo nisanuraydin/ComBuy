@@ -1,0 +1,7 @@
+Food data by Open Food Facts contributors, ODbL / DbCL
+https://world.openfoodfacts.org/data
+Market marks belong to their owners. Sources
+https://commons.wikimedia.org/wiki/File:A101_logo.svg
+https://commons.wikimedia.org/wiki/File:Bim_(company)_logo.svg
+https://commons.wikimedia.org/wiki/File:MiGROS_Logo.svg
+https://commons.wikimedia.org/wiki/File:ŞOK_Market_logo.svg

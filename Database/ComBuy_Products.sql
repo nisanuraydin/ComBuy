@@ -8,7 +8,9 @@ DECLARE @Catalog TABLE (
  Barcode nvarchar(20) PRIMARY KEY, ProductName nvarchar(200), Brand nvarchar(100),
  CategoryName nvarchar(100), Unit nvarchar(10), PackageSize decimal(10,3)
 );
+-- 50099528 için API miktarı eksik. Demo paket boyutu 50 gramdır.
 INSERT INTO @Catalog VALUES
+(N'50099528', N'Altınbaşak Tahıl Cipsi', N'Altınbaşak', N'Atıştırmalık', N'kg', 0.050),
 (N'1500144301463', N'Beden pınarı su', N'Barem', N'İçecekler', N'L', 0.500),
 (N'2000000028977', N'Doğadan Ihlamur Çayı', N'doğadan', N'İçecekler', N'adet', 20.000),
 (N'5000112664492', N'coca-cola 1 L', N'Coca Cola', N'İçecekler', N'L', 1.000),

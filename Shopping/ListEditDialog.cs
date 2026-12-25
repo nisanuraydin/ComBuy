@@ -89,6 +89,23 @@ namespace ComBuy.Shopping
             cancel.FlatAppearance.BorderSize = 0;
 
             Controls.AddRange(new Control[] { nameLabel, _nameBox, _useBudget, _budgetBox, currency, _errorLabel, ok, cancel });
+            var errors = new ErrorProvider(this) { BlinkStyle = ErrorBlinkStyle.NeverBlink };
+            Disposed += (s, e) => errors.Dispose();
+            _nameBox.TextChanged += (s, e) =>
+            {
+                if (ListName.Length == 0) return;
+                errors.SetError(_nameBox, "");
+                _errorLabel.Text = "";
+            };
+            FormClosing += (s, e) =>
+            {
+                if (DialogResult != DialogResult.OK || ListName.Length != 0) return;
+                e.Cancel = true;
+                _errorLabel.Text = "Liste adı boş olamaz.";
+                errors.SetError(_nameBox, _errorLabel.Text);
+                _nameBox.Focus();
+            };
+            AppSupport.TabOrder(this);
             AcceptButton = ok;
             CancelButton = cancel;
         }
@@ -103,15 +120,5 @@ namespace ComBuy.Shopping
             get { return _useBudget.Checked ? (decimal?)_budgetBox.Value : null; }
         }
 
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            if (DialogResult == DialogResult.OK && ListName.Length == 0)
-            {
-                e.Cancel = true;
-                _errorLabel.Text = "Liste adı boş olamaz.";
-                _nameBox.Focus();
-            }
-            base.OnFormClosing(e);
-        }
     }
 }

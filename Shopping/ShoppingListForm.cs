@@ -8,6 +8,7 @@ using System.Linq;
 using System.Windows.Forms;
 using ComBuy.Catalog;
 using ComBuy.Pricing;
+using ComBuy.Recommendations;
 
 namespace ComBuy.Shopping
 {
@@ -16,7 +17,7 @@ namespace ComBuy.Shopping
     /// durumunu güncelle. Fiyatlar Pricing modülündeki güncel tekliflerden okunur ve sepet
     /// tutarı market bazında karşılaştırılır.
     /// </summary>
-    public partial class ShoppingListForm : Form
+    public partial class ShoppingListForm : Form, IHistoryPage
     {
         private const int MaxProductChoices = 1000;
 
@@ -106,17 +107,49 @@ namespace ComBuy.Shopping
             };
 
             BuildLayout();
+            _txtSearch.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { _txtSearch.Clear(); e.SuppressKeyPress = true; }
+            };
             Load += OnFormLoad;
         }
 
-        private void OnFormLoad(object sender, EventArgs e)
+        private bool fetching;
+        private object pending;
+
+        private async void OnFormLoad(object sender, EventArgs e)
         {
-            ExecuteAction(() =>
+            fetching = true;
+            Enabled = false;
+            SetStatus("Listeler yükleniyor…", false);
+            try
             {
-                LoadOffers();
-                LoadProductChoices();
-                RefreshLists(null, null);
-            });
+                var data = await System.Threading.Tasks.Task.Run(() =>
+                {
+                    var offers = new Dictionary<int, List<MarketOffer>>();
+                    SuggestionCatalog suggestions = null;
+                    try { offers = OfferQuery.Latest(); }
+                    catch (SqlException ex) { AppSupport.Log(ex); }
+                    try { suggestions = new SuggestionStore(DatabaseConfig.GetConnectionString()).Load(); }
+                    catch (Exception ex) { AppSupport.Log(ex); }
+                    return (Offers: offers, Suggestions: suggestions, Products: _catalog.SearchProducts());
+                });
+                if (IsDisposed || Disposing) return;
+                _offers = data.Offers;
+                _recommendations = data.Suggestions;
+                BindChoices(data.Products);
+                SetStatus("Hazır.", false);
+                fetching = false;
+                if (pending != null)
+                {
+                    var view = pending;
+                    pending = null;
+                    ((IHistoryPage)this).RestoreView(view);
+                }
+                else RefreshLists(null, null);
+            }
+            catch (Exception ex) { if (!IsDisposed) SetStatus(AppSupport.Error(ex), true); }
+            finally { fetching = false; if (!IsDisposed) Enabled = true; }
         }
 
         #region Layout
@@ -176,6 +209,160 @@ namespace ComBuy.Shopping
             root.Controls.Add(statusBar, 0, 1);
         }
 
+        private SuggestionCatalog _recommendations;
+        private Services.ProductPhotos _photos;
+        private List<CatalogProduct> _choices = new List<CatalogProduct>();
+        private int _choiceIndex;
+        private readonly TableLayoutPanel _cards = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, RowCount = 1, Margin = Padding.Empty
+        };
+        private Button _previous, _next;
+        private readonly RowStyle _suggestionRow = new RowStyle(SizeType.Absolute, 0);
+
+        private int VisibleChoices => Math.Min(_choices.Count,
+            Math.Max(1, _cards.ClientSize.Width / Math.Max(1, (int)(345 * Font.SizeInPoints / 9.5f))));
+
+        private void ShowChoice(int index)
+        {
+            var count = VisibleChoices;
+            _choiceIndex = count == 0 || count == _choices.Count ? 0 :
+                (index + _choices.Count) % _choices.Count;
+            _previous.Enabled = _next.Enabled = count < _choices.Count;
+            _cards.SuspendLayout();
+            try
+            {
+                while (_cards.Controls.Count > 0) _cards.Controls[0].Dispose();
+                _cards.ColumnStyles.Clear();
+                _cards.ColumnCount = Math.Max(1, count);
+                for (int i = 0; i < count; i++)
+                {
+                    int position = (_choiceIndex + i) % _choices.Count;
+                    _cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / count));
+                    _cards.Controls.Add(BuildChoiceCard(_choices[position], position), i, 0);
+                }
+            }
+            finally { _cards.ResumeLayout(true); }
+        }
+
+        private Control BuildChoiceCard(CatalogProduct product, int position)
+        {
+            var card = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2,
+                BackColor = Color.White, Margin = new Padding(4, 5, 4, 5)
+            };
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 72));
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78));
+            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
+            card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            var image = new PictureBox
+            {
+                Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Margin = new Padding(4),
+                Image = _photos.Get(product.Barcode), AccessibleName = product.Name
+            };
+            card.Controls.Add(image, 0, 0);
+            card.SetRowSpan(image, 2);
+            card.Controls.Add(new Label
+            {
+                Text = $"Önerilen   {position + 1} / {_choices.Count}", Font = BoldFont,
+                ForeColor = AccentColor, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft
+            }, 1, 0);
+            card.Controls.Add(new Label
+            {
+                Text = product.Name, Dock = DockStyle.Fill, ForeColor = PrimaryColor,
+                AutoEllipsis = true, UseMnemonic = false
+            }, 1, 1);
+            var add = CreateButton("+ Ekle", AccentColor, Color.White);
+            add.AutoSize = false;
+            add.MinimumSize = Size.Empty;
+            add.Padding = Padding.Empty;
+            add.Size = new Size(68, 34);
+            add.Anchor = AnchorStyles.None;
+            add.AccessibleName = product.Name + " listeye ekle";
+            add.Click += (sender, args) => ExecuteAction(() =>
+            {
+                var list = SelectedList();
+                if (list == null || list.IsCompleted) return;
+                var id = _lists.AddItem(list.ListID, product.Id, 1);
+                RefreshLists(list.ListID, id);
+                SetStatus(product.Name + " listeye eklendi.", false);
+            });
+            card.Controls.Add(add, 2, 0);
+            card.SetRowSpan(add, 2);
+            return card;
+        }
+
+        private Control BuildSuggestions()
+        {
+            _photos = new Services.ProductPhotos(this);
+            var strip = new TableLayoutPanel
+            {
+                ColumnCount = 3, RowCount = 1, Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(225, 245, 240), Margin = new Padding(0, 0, 0, 6)
+            };
+            strip.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
+            strip.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            strip.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
+            _previous = Arrow("‹", "Önceki öneri", -1);
+            _next = Arrow("›", "Sonraki öneri", 1);
+            strip.Controls.Add(_previous, 0, 0);
+            strip.Controls.Add(_cards, 1, 0);
+            strip.Controls.Add(_next, 2, 0);
+            _cards.SizeChanged += (sender, args) =>
+            {
+                if (!_cards.Disposing && _cards.Controls.Count != VisibleChoices)
+                    ShowChoice(_choiceIndex);
+            };
+            return strip;
+        }
+
+        private Button Arrow(string text, string name, int offset)
+        {
+            var button = new Button
+            {
+                Text = text, AccessibleName = name, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand,
+                Font = new Font("Segoe UI", 20F, FontStyle.Bold), ForeColor = PrimaryColor,
+                Dock = DockStyle.Fill, Margin = new Padding(3, 10, 3, 10)
+            };
+            button.FlatAppearance.BorderSize = 0;
+            button.Click += (sender, args) => ShowChoice(_choiceIndex + offset);
+            return button;
+        }
+
+        private void UpdateSuggestions(List<ItemRow> rows, bool editable)
+        {
+            _suggestionRow.Height = 0;
+            _choices.Clear();
+            ShowChoice(0);
+            if (!editable || rows.Count == 0) return;
+            try
+            {
+                if (_recommendations == null)
+                    _recommendations = new SuggestionStore(DatabaseConfig.GetConnectionString()).Load();
+                var ids = new HashSet<int>(rows.Select(r => r.ProductID));
+                var available = _recommendations.Products.Where(p => !ids.Contains(p.Id))
+                    .ToLookup(p => (p.Name, p.Category));
+                var choices = ids.SelectMany(id => _recommendations.Suggestions[id])
+                    .GroupBy(s => (s.ProductName, s.Category))
+                    .OrderByDescending(group => group.Count())
+                    .Select(group => available[group.Key].FirstOrDefault())
+                    .Where(p => p != null).ToList();
+                _choices = choices;
+                if (choices.Count > 0)
+                {
+                    _suggestionRow.Height = 92;
+                    ShowChoice(0);
+                }
+            }
+            catch (Exception ex) when (ex is SqlException || ex is System.IO.IOException ||
+                ex is System.IO.InvalidDataException || ex is FormatException)
+            {
+                SetStatus("Öneriler yüklenemedi. " + AppSupport.Error(ex), true);
+            }
+        }
+
         private Control BuildDetailPanel()
         {
             var panel = new TableLayoutPanel
@@ -202,12 +389,15 @@ namespace ComBuy.Shopping
             };
             work.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             work.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+            work.RowCount = 3;
+            work.RowStyles.Add(_suggestionRow);
             work.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             _addCard = BuildAddCard();
             _itemsCard = BuildItemsCard();
             work.Controls.Add(_addCard, 0, 0);
-            work.Controls.Add(_itemsCard, 0, 1);
+            work.Controls.Add(BuildSuggestions(), 0, 1);
+            work.Controls.Add(_itemsCard, 0, 2);
             _workArea = work;
 
             // Liste yokken ürün ekleme ve kalem alanları yerine gösterilir.
@@ -404,6 +594,7 @@ namespace ComBuy.Shopping
                     e.SuppressKeyPress = true;
                     _searchTimer.Stop();
                     ExecuteAction(LoadProductChoices);
+                    _cmbProduct.Focus();
                 }
             };
             layout.Controls.Add(_txtSearch, 1, 0);
@@ -458,6 +649,13 @@ namespace ComBuy.Shopping
             return card;
         }
 
+        private readonly ComboBox _itemOrder = new ComboBox
+        {
+            Width = 158, DropDownStyle = ComboBoxStyle.DropDownList,
+            AccessibleName = "Liste sıralaması", Margin = new Padding(3, 5, 3, 0)
+        };
+        private int _sortIndex;
+
         private Control BuildItemsCard()
         {
             var card = CreateCardPanel();
@@ -467,10 +665,11 @@ namespace ComBuy.Shopping
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 2,
+                RowCount = 3,
                 BackColor = Color.White
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             card.Controls.Add(layout);
@@ -506,6 +705,8 @@ namespace ComBuy.Shopping
             };
 
             _gridItems.Columns.Add(_colPurchased);
+            _gridItems.RowTemplate.Height = 56;
+            _gridItems.Columns.Add(Services.ProductPhotos.Column(64));
             _gridItems.Columns.Add(_colProduct);
             _colDecrease = QuantityButtonColumn("\u2212", "Adedi azalt");
             _colIncrease = QuantityButtonColumn("+", "Adedi artır");
@@ -543,7 +744,7 @@ namespace ComBuy.Shopping
                 }
             };
             _gridItems.SelectionChanged += (s, e) => UpdateItemButtons();
-            layout.Controls.Add(_gridItems, 0, 0);
+            layout.Controls.Add(_gridItems, 0, 1);
 
             var buttons = new FlowLayoutPanel
             {
@@ -560,6 +761,21 @@ namespace ComBuy.Shopping
             _btnTogglePurchased.Click += (s, e) => ExecuteAction(OnTogglePurchased);
             _btnRemoveItem = CreateButton("Seçili Ürünü Sil", DangerColor, Color.White);
             _btnRemoveItem.Click += (s, e) => ExecuteAction(OnRemoveItem);
+            _itemOrder.Items.AddRange(new[] { "Varsayılan sıra", "Artan fiyat", "Azalan fiyat",
+                "Ürün adı A–Z", "Ürün adı Z–A", "Artan tutar", "Azalan tutar" });
+            _itemOrder.SelectedIndex = 0;
+            _itemOrder.SelectionChangeCommitted += (s, e) =>
+            {
+                if (_sortIndex == _itemOrder.SelectedIndex) return;
+                (TopLevelControl as MainForm)?.RecordStep(this);
+                _sortIndex = _itemOrder.SelectedIndex;
+                ShowItems(SelectedItem()?.ListItemID);
+            };
+            var orderBar = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+            _itemOrder.Dock = DockStyle.Right;
+            orderBar.Controls.Add(CreateSectionTitle("Listedeki ürünler"));
+            orderBar.Controls.Add(_itemOrder);
+            layout.Controls.Add(orderBar, 0, 0);
             buttons.Controls.Add(_btnTogglePurchased);
             buttons.Controls.Add(_btnRemoveItem);
 
@@ -583,7 +799,7 @@ namespace ComBuy.Shopping
             bottomBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             bottomBar.Controls.Add(buttons, 0, 0);
             bottomBar.Controls.Add(_btnCompleteList, 1, 0);
-            layout.Controls.Add(bottomBar, 0, 1);
+            layout.Controls.Add(bottomBar, 0, 2);
 
             return card;
         }
@@ -611,7 +827,7 @@ namespace ComBuy.Shopping
             }
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 80F));
             card.Controls.Add(layout);
 
@@ -670,27 +886,28 @@ namespace ComBuy.Shopping
             _lblMissingTitle = new Label
             {
                 Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                ForeColor = PrimaryColor,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.White,
                 AutoEllipsis = true,
-                TextAlign = ContentAlignment.BottomLeft,
-                Margin = Padding.Empty
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 4, 0),
+                Margin = new Padding(0, 8, 0, 0)
             };
             layout.Controls.Add(_lblMissingTitle, 0, 9);
 
             var missingHost = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = MissingListColor,
-                Margin = new Padding(0, 4, 0, 0)
+                Margin = Padding.Empty,
+                Padding = new Padding(8, 5, 6, 4)
             };
-            missingHost.Paint += DrawSubtleBorder;
             _lstMissing = new ListBox
             {
                 Dock = DockStyle.Fill,
                 BorderStyle = BorderStyle.None,
                 BackColor = MissingListColor,
-                ForeColor = HeadingColor,
+                ForeColor = Color.FromArgb(123, 32, 32),
+                Font = BoldFont,
                 IntegralHeight = false,
                 SelectionMode = SelectionMode.None,
                 HorizontalScrollbar = true
@@ -702,7 +919,7 @@ namespace ComBuy.Shopping
                 TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = Color.Transparent
             };
-            missingHost.Padding = new Padding(1);
+            _lblMissingMessage.Font = BoldFont;
             missingHost.Controls.Add(_lstMissing);
             missingHost.Controls.Add(_lblMissingMessage);
             layout.Controls.Add(missingHost, 0, 10);
@@ -778,24 +995,15 @@ namespace ComBuy.Shopping
 
         #region Data loading
 
-        private void LoadOffers()
-        {
-            try
-            {
-                _offers = OfferQuery.Latest();
-            }
-            catch (SqlException ex)
-            {
-                // Fiyatlar alınamazsa liste yine de çalışır; yalnızca tutarlar boş kalır.
-                _offers = new Dictionary<int, List<MarketOffer>>();
-                SetStatus("Fiyatlar okunamadı, tutarlar gösterilemiyor: " + ex.Message, true);
-            }
-        }
-
         private void LoadProductChoices()
         {
             var term = _txtSearch.Text.Trim();
             var found = _catalog.SearchProducts(term.Length == 0 ? null : term);
+            BindChoices(found);
+        }
+
+        private void BindChoices(List<ProductModel> found)
+        {
             var choices = found.Take(MaxProductChoices).Select(p => new ProductChoice(p)).ToList();
 
             _cmbProduct.DataSource = choices;
@@ -834,14 +1042,30 @@ namespace ComBuy.Shopping
             ShowItems(itemId);
         }
 
+        private int? _displayedList;
+
+        object IHistoryPage.CaptureView() => pending ?? (object)(_displayedList, _choiceIndex, _txtSearch.Text, _sortIndex);
+
+        void IHistoryPage.RestoreView(object state)
+        {
+            if (fetching) { pending = state; return; }
+            var view = ((int? List, int Choice, string Query, int Sort))state;
+            _itemOrder.SelectedIndex = _sortIndex = view.Sort;
+            _txtSearch.Text = view.Query;
+            RefreshLists(view.List, null);
+            ShowChoice(view.Choice);
+        }
+
         private void ShowSelectedList()
         {
+            if (_displayedList != CurrentListId()) (TopLevelControl as MainForm)?.RecordStep(this);
             ShowItems(null);
         }
 
         private void ShowItems(int? selectItemId)
         {
             var list = SelectedList();
+            _displayedList = list?.ListID;
             var hasList = list != null;
 
             // Tamamlanan liste salt okunurdur: ürün eklenemez, adet ve alındı durumu değişmez.
@@ -878,7 +1102,8 @@ namespace ComBuy.Shopping
             _loading = true;
             try
             {
-                _gridItems.DataSource = new BindingList<ItemRow>(rows);
+                UpdateSuggestions(rows, editable);
+                _gridItems.DataSource = new BindingList<ItemRow>(SortedItems(rows));
                 _gridItems.ClearSelection();
                 _gridItems.CurrentCell = null;
                 if (selectItemId.HasValue)
@@ -903,12 +1128,25 @@ namespace ComBuy.Shopping
             UpdateSummary(list, rows);
         }
 
+        private List<ItemRow> SortedItems(List<ItemRow> rows)
+        {
+            if (_sortIndex == 0) return rows;
+            var names = StringComparer.Create(Tr, true);
+            if (_sortIndex == 3) return rows.OrderBy(r => r.ProductText, names).ToList();
+            if (_sortIndex == 4) return rows.OrderByDescending(r => r.ProductText, names).ToList();
+            int direction = _sortIndex == 2 || _sortIndex == 6 ? -1 : 1;
+            return rows.OrderBy(r => !r.BestPrice.HasValue)
+                .ThenBy(r => direction * r.BestPrice * (_sortIndex >= 5 ? r.Quantity : 1))
+                .ThenBy(r => r.ProductText, names).ToList();
+        }
+
         private ItemRow CreateRow(ShoppingListItemModel item)
         {
             var row = new ItemRow
             {
                 ListItemID = item.ListItemID,
                 ProductID = item.ProductID,
+                Photo = _photos.Get(item.Barcode),
                 IsPurchased = item.IsPurchased,
                 Quantity = item.Quantity,
                 ProductText = item.ProductName +
@@ -1069,17 +1307,23 @@ namespace ComBuy.Shopping
             var market = SelectedMarketRow();
             _lstMissing.BeginUpdate();
             _lstMissing.Items.Clear();
+            bool missing = market != null && market.MissingNames.Count > 0;
+            _lblMissingTitle.BackColor = market == null ? PrimaryColor : missing ? DangerColor : AccentColor;
+            _lstMissing.Parent.BackColor = market == null ? NeutralBg :
+                missing ? MissingListColor : Color.FromArgb(225, 245, 240);
 
             if (market == null)
             {
                 _highlightProductIds = null;
                 _lblMissingTitle.Text = "Eksik ürünler";
-                ShowMissingMessage("Eksik ürünleri görmek için bir market seçin.", MutedColor);
+                ShowMissingMessage("Yukarıdan bir market seçin.", MutedColor);
             }
             else
             {
                 _highlightProductIds = market.MissingProductIds;
-                _lblMissingTitle.Text = "Eksik ürünler – " + market.Market;
+                _lblMissingTitle.Text = missing
+                    ? "⚠  " + market.MissingNames.Count.ToString(Tr) + " eksik ürün  ·  " + market.Market
+                    : "✓  Liste tam  ·  " + market.Market;
                 if (market.MissingNames.Count == 0)
                 {
                     ShowMissingMessage("Bu markette tüm ürünler var", AccentColor);
@@ -1087,7 +1331,7 @@ namespace ComBuy.Shopping
                 else
                 {
                     foreach (var name in market.MissingNames)
-                        _lstMissing.Items.Add(name);
+                        _lstMissing.Items.Add("•  " + name);
                     _lstMissing.Visible = true;
                     _lblMissingMessage.Visible = false;
                 }
@@ -1469,14 +1713,16 @@ namespace ComBuy.Shopping
             }
             catch (SqlException ex)
             {
-                SetStatus("Veritabanı hatası: " + ex.Message, true);
-                MessageBox.Show(this, "Veritabanı işlemi sırasında hata oluştu:\n" + ex.Message,
+                var message = AppSupport.Error(ex);
+                SetStatus(message, true);
+                MessageBox.Show(this, message,
                     "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
-                SetStatus("Beklenmeyen hata: " + ex.Message, true);
-                MessageBox.Show(this, ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                var message = AppSupport.Error(ex);
+                SetStatus(message, true);
+                MessageBox.Show(this, message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1631,6 +1877,7 @@ namespace ComBuy.Shopping
         {
             public int ListItemID { get; set; }
             public int ProductID { get; set; }
+            public Image Photo { get; set; }
             public bool IsPurchased { get; set; }
             public int Quantity { get; set; }
             public string ProductText { get; set; }

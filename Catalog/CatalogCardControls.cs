@@ -80,6 +80,9 @@ namespace ComBuy.Catalog
 
         public CatalogPillButton(string text)
         {
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            UseVisualStyleBackColor = false;
+            BackColor = Color.Transparent;
             Text = text;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -111,7 +114,7 @@ namespace ComBuy.Catalog
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.Clear(Parent?.BackColor ?? Color.White);
+            base.OnPaintBackground(e);
             if (Width < 4 || Height < 4)
                 return;
 
@@ -138,7 +141,7 @@ namespace ComBuy.Catalog
         }
     }
 
-    internal sealed class CatalogCategoryCard : Control
+    internal sealed class CatalogCategoryCard : UserControl
     {
         private static readonly Font TitleFont = new Font("Segoe UI", 16.5F, FontStyle.Bold, GraphicsUnit.Pixel);
         private static readonly Font BrandsFont = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -351,7 +354,7 @@ namespace ComBuy.Catalog
         }
     }
 
-    internal sealed class CatalogProductCard : Control
+    internal sealed class CatalogProductCard : UserControl
     {
         private enum HitZone
         {
@@ -839,7 +842,7 @@ namespace ComBuy.Catalog
         }
     }
 
-    internal sealed class CatalogMarketCard : Control
+    internal sealed class CatalogMarketCard : UserControl
     {
         private enum MarketHit
         {
@@ -926,6 +929,16 @@ namespace ComBuy.Catalog
             {
                 _hover = MarketHit.None;
                 Invalidate();
+            }
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) && Summary != null)
+            {
+                e.SuppressKeyPress = true;
+                BrowseMarketClicked?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -1067,7 +1080,7 @@ namespace ComBuy.Catalog
         }
     }
 
-    internal sealed class AddedListItemCard : Control
+    internal sealed class AddedListItemCard : UserControl
     {
         private enum ItemHit
         {
@@ -1164,6 +1177,16 @@ namespace ComBuy.Catalog
             {
                 _hover = ItemHit.None;
                 Invalidate();
+            }
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) && ListItem != null)
+            {
+                e.SuppressKeyPress = true;
+                TogglePurchasedClicked?.Invoke(this, EventArgs.Empty);
             }
         }
 

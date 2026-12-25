@@ -1,0 +1,53 @@
+<!doctype html><html lang="tr"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ComBuy • Kurulum ve sunum provası</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:900px;font:16px/1.5 'Segoe UI',sans-serif;color:#122f55;background:#edf3f8}section{padding:36px 44px;background:white;margin:20px 0}header{color:#00695d;font-size:.82em;letter-spacing:.12em;font-weight:700;display:flex;justify-content:space-between;border-bottom:2px solid #64d6c2;padding-bottom:12px}h1,h2{font-family:Georgia,serif;color:#002869}h1{font-size:2em;line-height:1.16}h2{font-size:1.29em;margin:1.3em 0 .45em}li{margin:.42em 0}p{margin:.55em 0}code{font: .92em Consolas,monospace;overflow-wrap:anywhere;color:#004f52;background:#eff8f6;padding:1px 3px}aside{padding:12px 18px;background:#dff7ef;border-left:4px solid #007466;margin:15px 0}label{display:block;margin:.55em 0;cursor:pointer}input{accent-color:#007466;width:17px;height:17px;vertical-align:middle;margin-right:9px}label:has(:checked){color:#007466}b,strong{color:#002869}small{color:#466078}dt{font-weight:bold;margin-top:13px}dd{margin:2px 0 0}footer{margin-top:23px;border-top:1px solid #bfd0db;padding-top:9px;font-size:.83em}button{background:#002869;color:white;border:none;padding:10px;cursor:pointer} @media print{@page{size:A4;margin:13mm}body{font-size:10.3pt;background:white}section{padding:0;margin:0;break-after:page}section:last-of-type{break-after:auto}button{display:none}}@media(max-width:550px){section{padding:22px}}</style>
+<section><header><span>COMBUY &nbsp; / &nbsp; v1.0.0</span><span>01 &nbsp; KURULUM</span></header>
+<h1>ComBuy’u sunum bilgisayarında açma</h1>
+<aside>ZIP dosyasını tamamen çıkarın. Klasör yapısını koruyun. Mevcut ComBuyDB hazırsa doğrudan <code>Uygulama\ComBuy.exe</code> dosyasını çalıştırın. Sağ altta <b>ComBuy v1.0.0</b> görünmeli.</aside>
+<h2>Sunumdan önce bilgisayarı hazırlayın</h2>
+<p>Windows, .NET Framework 4.8, SQL Server Express LocalDB ve canlı harita için Edge WebView2 Runtime gerekir. Paket bu bileşenlerin kurulum programlarını içermez. Uygulamayı kullanacak Windows hesabıyla çalışın. Farklı hesapların LocalDB verileri ayrı olabilir.</p>
+<h2>ComBuyDB yoksa ilk kurulum</h2>
+<p>Visual Studio SQL Server Object Explorer veya SQL Server Management Studio ile <code>(localdb)\MSSQLLocalDB</code> sunucusuna Windows kimlik doğrulamasıyla bağlanın. <code>Database</code> klasöründeki dosyaları sırayla ve ayrı ayrı çalıştırın. Bir hata alırsanız sonraki adıma geçmeyin.</p>
+<ol>
+<li><code>ComBuyDB_Schema.sql</code> veritabanını oluşturur. Mevcut veritabanında çalıştırmayın.</li>
+<li><code>ComBuy_Products.sql</code> 203 ürün ve 10 kategori yükler.</li>
+<li><code>ComBuy_Markets.sql</code> Bandırma için beş zinciri ekler.</li>
+<li><code>ComBuy_Prices.sql</code> örnek fiyat geçmişini üretir. Tarihe bağlı olarak satır sayısı değişebilir. Mevcut fiyatlarla çalışan bilgisayarda bu adımı atlayın.</li>
+</ol>
+<p>Eski şemada <code>IsCompleted</code> yoksa yedek aldıktan sonra <code>ComBuy_ShoppingList_Completed.sql</code> dosyasını çalıştırın. Güncel şema bu alanı içerir.</p>
+<h2>Bağlantı ve dosya kontrolü</h2>
+<p>Uygulamanın yapılandırması <code>ComBuy.exe.config</code> dosyasındadır. <code>COMBUY_CONNECTION_STRING</code> tanımlanmışsa öncelik ondadır. Görseller için <code>Assets</code>, ürünler için <code>Data</code>, öneriler için <code>Recommendations</code>, harita için <code>MarketMap</code> ve <code>runtimes</code> klasörlerini koruyun.</p>
+<footer>Kişisel .bak dosyanızı paylaşmayın. Kişisel alışveriş listeleri içerebilir.</footer></section>
+<section><header><span>COMBUY &nbsp; / &nbsp; 29 ARALIK</span><span>02 &nbsp; PROVA</span></header><h1>Sunumdan bir gün önce</h1>
+<p>Bu adımları sunumda kullanılacak bilgisayarda ve hesapta uygulayın. Kutular bu sayfa açık kaldığı sürece işaretlenir. Sonucu saklamak için yazdırabilirsiniz.</p>
+<aside><strong id="score"></strong> &nbsp; <button onclick="window.print()">Yazdır / PDF kaydet</button></aside>
+<div id="items">
+<label><input type="checkbox">ZIP’i USB’ye kopyaladım. ZIP’i yerel bir klasöre çıkardım ve ComBuy v1.0.0 açıldı.</label>
+<label><input type="checkbox">LocalDB’ye bağlandım. Market Kataloğu ekranında 203 ürün, 10 kategori ve 5 market var.</label>
+<label><input type="checkbox"><code>Uygulama\SunumKontrol.exe</code> çalıştı ve “TÜM TESTLER BAŞARILI” yazdı. Bitene kadar pencereyi kapatmadım.</label>
+<label><input type="checkbox">Alışveriş Listem’de prova listesi oluşturdum, ürün ekledim, miktarı güncelledim ve prova listesini sildim.</label>
+<label><input type="checkbox">Alışveriş Listem’de geçici liste oluşturdum. Ürünü ekledim, adedi değiştirdim, alındı işaretledim, listeyi tamamlayıp geri açtım. Deneme satırını ve listesini kaldırdım.</label>
+<label><input type="checkbox">Fiyat Karşılaştırma’da filtreledim. Ürün detayından Geri ve İleri ile aynı ürüne döndüm. Fiyat yazma testi geçici veritabanında yapıldı.</label>
+<label><input type="checkbox">Ürün Önerileri’nde Spagetti aradım. Görseller ve farklı kategorilerden öneriler geldi.</label>
+<label><input type="checkbox">Boş liste adı ve eksik ürün bilgileriyle uyarıları kontrol ettim. Tab, Shift+Tab, Enter ve Esc ile önemli işlemleri denedim.</label>
+<label><input type="checkbox">Pencereyi küçültüp büyüttüm. Katalog düğmeleri görünür, liste önerileri uygun genişlikte ve oklarla geziliyor.</label>
+<label><input type="checkbox">Canlı haritada şubeleri yükledim. Ağ yokken Yakındaki Marketler’i yeniden açıp son kayıt tarihini ve şubeleri kontrol ettim. Ağ yokken katalog, liste, öneri ve fiyat ekranlarını kontrol ettim.</label>
+<label><input type="checkbox">Her ekip üyesi uygulamayı başlattı ve kendi modülüyle bir arkadaşının modülünü anlattı.</label>
+</div><footer>SunumKontrol geçici bir ComBuyTest veritabanında çalışır. Kendi oluşturduğu veritabanını test sonunda kaldırır. Gerçek ComBuyDB’yi kurmaz veya değiştirmez. Arayüzdeki provayı ayrıca yapın.</footer></section>
+<section><header><span>COMBUY &nbsp; / &nbsp; 30 ARALIK</span><span>03 &nbsp; SUNUM</span></header><h1>Üç dakikalık gösterim</h1>
+<ol>
+<li><b>0–40 saniye.</b> Logoyla Genel Bakış’a dönün. Market Kataloğu’ndan kategori seçin ve açık bir listeye ürün ekleyin.</li>
+<li><b>40–90 saniye.</b> Alışveriş Listem’de adedi değiştirin. Toplamı, eksik ürünleri ve görselli önerileri gösterin.</li>
+<li><b>90–140 saniye.</b> Fiyat Karşılaştırma’dan ürünü açın. En düşük fiyatı, birim fiyatı ve haftalık değişimi gösterin. Geri ile listeye dönün.</li>
+<li><b>140–180 saniye.</b> Spagetti önerilerini gösterin. Yakındaki Marketler’den Bandırma’yı açın. Bağlantı yoksa son kaydın tarihini ve şubelerini gösterin.</li>
+</ol>
+<h2>Hocanın sorabileceği sorular</h2>
+<dl>
+<dt>Veriler nereden geliyor?</dt><dd>Ürünler ve fotoğraflar Open Food Facts kaynaklı. Paket 203 barkod ve 202 ürün fotoğrafı içeriyor. Fiyatlar eğitim için üretilmiş örneklerdir. Open Food Facts market fiyatı sağlamıyor.</dd>
+<dt>Öneriler nasıl oluşuyor?</dt><dd>Benzer ürün gruplarının Instacart sepetlerinde birlikte görülme sıklığı ve tamamlayıcı ürün kuralları kullanılıyor. CSV önce yerel katalogla eşleştiriliyor. Eksik öneriler veritabanı veya kategoriyle tamamlanıyor.</dd>
+<dt>En ucuz sepet nasıl hesaplanıyor?</dt><dd>Ürün ve market bazında güncel fiyatlar karşılaştırılıyor. Her ürünü en ucuz marketten alma toplamı ile tek market toplamı ayrı gösteriliyor. Eksik ürünler ayrıca belirtiliyor.</dd>
+<dt>Veritabanı güvenliği nasıl sağlanıyor?</dt><dd>Windows kimlik doğrulaması ve parametreli SQL kullanılıyor. Uygulamada kullanıcı parolası tutulmuyor. ADO.NET bağlantıları ve okuyucular using ile kapatılıyor.</dd>
+<dt>Arayüzü nasıl düzenlediniz?</dt><dd>Tekrarlanan kartlar UserControl. Dock, Anchor ve akış panelleri boyuta uyum sağlıyor. İlk veri yüklemeleri ve yedekleme arka planda çalışıyor. Gezinme iki geçmiş yığını kullanıyor.</dd>
+<dt>İnternet kesilirse ne olur?</dt><dd>Katalog, fiyatlar, listeler ve öneriler yerelde çalışır. Yeni API aktarımı ve canlı harita internet ister. Şubeler ilk başarılı aramadan sonra bu bilgisayarda saklanır. Ağ yoksa son kayıt, zamanı ve o aramadaki kuş uçuşu mesafeler gösterilir. Konum değişince yeniden arama gerekir.</dd>
+</dl><footer>Hata günlükleri %LOCALAPPDATA%\ComBuy\Logs altında, doğrulanmış yedekler %LOCALAPPDATA%\ComBuy\Backups altındadır. Ürün kaynak ve lisans bilgileri Data/README.md içindedir.</footer></section>
+<script>const boxes=[...document.querySelectorAll('input')];function scoreNow(){document.getElementById('score').textContent=boxes.filter(b=>b.checked).length+' / '+boxes.length+' kontrol tamamlandı'}boxes.forEach(b=>b.onchange=scoreNow);scoreNow()</script></html>

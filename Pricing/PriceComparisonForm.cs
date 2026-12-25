@@ -11,7 +11,7 @@ using ComBuy.Shopping;
 
 namespace ComBuy.Pricing
 {
-    public sealed class PriceComparisonForm : Form
+    public sealed class PriceComparisonForm : Form, IHistoryPage
     {
         private static readonly Color Navy = Color.FromArgb(0,40,105);
         private static readonly Color Green = Color.FromArgb(0,106,97);
@@ -29,6 +29,67 @@ namespace ComBuy.Pricing
         private List<ProductModel> products = new List<ProductModel>();
         private Dictionary<int, List<MarketOffer>> offers = new Dictionary<int, List<MarketOffer>>();
         private int category;
+        private (int Category, string Search, bool Deals, int Sort) applied = (0, "", false, 0);
+        private readonly ComboBox sortOrder = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList, Width = 158, Dock = DockStyle.Right,
+            AccessibleName = "Ürün sıralaması"
+        };
+        private ProductModel selectedProduct;
+        private Panel offerContent;
+        private bool restoring;
+        private bool fetching;
+        private View pending;
+        private const int PageSize = 20;
+        private int pageIndex;
+        private readonly Button previous = ActionButton("‹ Önceki", Pale, Navy);
+        private readonly Button nextPage = ActionButton("Sonraki ›", Pale, Navy);
+
+        private sealed class View
+        {
+            public (int Category, string Search, bool Deals, int Sort) Filters;
+            public int? ProductId;
+            public string Barcode;
+            public int ListY, DetailY, Page;
+        }
+
+        object IHistoryPage.CaptureView() => pending ?? new View
+        {
+            Page = pageIndex, Filters = applied, ProductId = selectedProduct?.ProductID, Barcode = selectedProduct?.Barcode,
+            ListY = -cards.AutoScrollPosition.Y, DetailY = -(offerContent?.AutoScrollPosition.Y ?? 0)
+        };
+
+        void IHistoryPage.RestoreView(object state)
+        {
+            var view = (View)state;
+            if (fetching) { pending = view; return; }
+            restoring = true;
+            try
+            {
+                selectedProduct = null;
+                detail.Visible = false;
+                browse.Visible = true;
+                category = view.Filters.Category;
+                search.Text = view.Filters.Search;
+                deals.Checked = view.Filters.Deals;
+                sortOrder.SelectedIndex = view.Filters.Sort;
+                if (!applied.Equals(view.Filters) || pageIndex != view.Page)
+                {
+                    pageIndex = view.Page;
+                    Filter();
+                }
+                cards.AutoScrollPosition = new Point(0, view.ListY);
+                if (!view.ProductId.HasValue) return;
+                var product = products.FirstOrDefault(p => p.ProductID == view.ProductId &&
+                    (p.ProductID > 0 || p.Barcode == view.Barcode));
+                if (product == null) return;
+                offers.TryGetValue(product.ProductID, out var prices);
+                ShowOffers(product, prices);
+                offerContent.AutoScrollPosition = new Point(0, view.DetailY);
+            }
+            finally { restoring = false; }
+        }
+
         private readonly Label note = new Label { AutoSize=true, ForeColor=Muted, Visible=false };
 
         private sealed class DiscountFilter : CheckBox
@@ -168,13 +229,13 @@ namespace ComBuy.Pricing
             bar.Controls.Add(field,0,1);
             var go = FilterButton("Ara", Color.FromArgb(112,238,207), 74);
             go.Click += (s,e) => Filter();
-            search.KeyDown += (s,e) => { if(e.KeyCode==Keys.Enter) { e.SuppressKeyPress=true; Filter(); } };
+            search.KeyDown += (s,e) => { if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress=true; ShowAll(); } if(e.KeyCode==Keys.Enter) { e.SuppressKeyPress=true; Filter(); } };
             bar.Controls.Add(go,1,1);
             var reset = FilterButton("Temizle", Pale, 96);
             reset.Click += (s,e) => ShowAll();
             bar.Controls.Add(reset,2,1);
 
-            deals.CheckedChanged += (s,e) => Filter();
+            deals.CheckedChanged += (s,e) => { if (!restoring) Filter(); };
             bar.Controls.Add(deals,3,1);
             categories.Padding = new Padding(0,6,0,4);
             var info = new Panel { Dock=DockStyle.Top, Height=34, Padding=new Padding(6,0,8,0) };
@@ -185,6 +246,15 @@ namespace ComBuy.Pricing
             note.Width=154;
             note.TextAlign=ContentAlignment.MiddleRight;
             info.Controls.Add(count);
+            sortOrder.Items.AddRange(new[] { "Varsayılan sıra", "Artan fiyat", "Azalan fiyat", "Ürün adı A–Z", "Ürün adı Z–A" });
+            sortOrder.SelectedIndex = 0;
+            sortOrder.SelectedIndexChanged += (s,e) => { if (!restoring) Filter(); };
+            info.Controls.Add(sortOrder);
+            previous.Dock = nextPage.Dock = DockStyle.Right;
+            previous.Click += (s,e) => SwitchPage(-1);
+            nextPage.Click += (s,e) => SwitchPage(1);
+            info.Controls.Add(previous);
+            info.Controls.Add(nextPage);
             info.Controls.Add(note);
             browse.Controls.Add(cards);
             browse.Controls.Add(info);
@@ -208,13 +278,20 @@ namespace ComBuy.Pricing
             while(parent.Controls.Count>0) parent.Controls[0].Dispose();
         }
 
-        private void Reload()
+        private async void Reload()
         {
+            if (fetching) return;
+            fetching = true;
+            browse.Enabled = false;
+            count.Text = "Fiyatlar yükleniyor…";
             try
             {
                 var repo = new CatalogRepository();
-                products = repo.SearchProducts();
-                offers = OfferQuery.Latest();
+                var data = await System.Threading.Tasks.Task.Run(() =>
+                    (Products: repo.SearchProducts(), Offers: OfferQuery.Latest(), Categories: repo.GetCategories()));
+                if (IsDisposed || Disposing) return;
+                products = data.Products;
+                offers = data.Offers;
                 // SQL kaydı önceliklidir. Yalnızca yerel listede olan ürüne fiyat uydurmayız.
                 var codes = new HashSet<string>(products.Select(p=>p.Barcode));
                 try
@@ -231,24 +308,41 @@ namespace ComBuy.Pricing
                 catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException ||
                     ex is System.Runtime.Serialization.SerializationException)
                 {
+                    AppSupport.Log(ex);
                     note.Visible=true; note.Text="API listesi okunamadı";
                 }
                 ClearControls(categories);
                 AddCategory(0,"Tümü");
-                foreach(var c in repo.GetCategories()) AddCategory(c.CategoryID,c.CategoryName);
+                foreach(var c in data.Categories) AddCategory(c.CategoryID,c.CategoryName);
                 var refresh = ActionButton("Yenile",Pale,Green);
                 refresh.Click += (s,e) => Reload();
                 categories.Controls.Add(refresh);
                 Filter();
             }
-            catch (System.Data.SqlClient.SqlException)
+            catch (System.Data.SqlClient.SqlException ex)
             {
+                AppSupport.Log(ex);
+                if (IsDisposed) return;
                 count.Text="Veritabanı bağlantısını kontrol edin.";
                 if(categories.Controls.Count==0)
                 {
                     var retry=ActionButton("Tekrar dene",Pale,Navy);
                     retry.Click += (s,e) => Reload();
                     categories.Controls.Add(retry);
+                }
+            }
+            finally
+            {
+                fetching = false;
+                if (!IsDisposed && !Disposing)
+                {
+                    browse.Enabled = true;
+                    if (pending != null && products.Count > 0)
+                    {
+                        var view = pending;
+                        pending = null;
+                        ((IHistoryPage)this).RestoreView(view);
+                    }
                 }
             }
         }
@@ -269,8 +363,20 @@ namespace ComBuy.Pricing
             else Filter();
         }
 
+        private void SwitchPage(int step)
+        {
+            (TopLevelControl as MainForm)?.RecordStep(this);
+            pageIndex += step;
+            Render();
+        }
+
         private void Filter()
         {
+            var next = (category, search.Text, deals.Checked, sortOrder.SelectedIndex);
+            if (!restoring && !applied.Equals(next))
+                (TopLevelControl as MainForm)?.RecordStep(this);
+            if (!restoring && !applied.Equals(next)) pageIndex = 0;
+            applied = next;
             foreach(Button b in categories.Controls)
             {
                 if(!(b.Tag is int id)) continue;
@@ -297,11 +403,29 @@ namespace ComBuy.Pricing
                 && (!deals.Checked || (offers.TryGetValue(p.ProductID,out var list) && list.Any(x=>x.Discount))))
                 .OrderByDescending(p=>offers.ContainsKey(p.ProductID))
                 .ThenByDescending(p=>!string.IsNullOrEmpty(p.Barcode)).ToList();
-            count.Text=matches.Count+" ürün"+(deals.Checked ? "  •  İndirimli" : "");
+            var names = StringComparer.Create(Tr, true);
+            int sort = sortOrder.SelectedIndex;
+            if (sort == 1 || sort == 2)
+            {
+                // Use the same lowest offer as the card, before splitting into pages.
+                matches = matches.OrderBy(p => !offers.TryGetValue(p.ProductID, out var prices) || prices.Count == 0)
+                    .ThenBy(p => offers.TryGetValue(p.ProductID, out var prices) && prices.Count > 0
+                        ? (sort == 1 ? prices[0].Price : -prices[0].Price) : 0m)
+                    .ThenBy(p => p.ProductName, names).ToList();
+            }
+            else if (sort == 3) matches = matches.OrderBy(p => p.ProductName, names).ToList();
+            else if (sort == 4) matches = matches.OrderByDescending(p => p.ProductName, names).ToList();
+            int pages = Math.Max(1, (matches.Count + PageSize - 1) / PageSize);
+            pageIndex = Math.Max(0, Math.Min(pageIndex, pages - 1));
+            previous.Visible = nextPage.Visible = pages > 1;
+            previous.Enabled = pageIndex > 0;
+            nextPage.Enabled = pageIndex + 1 < pages;
+            count.Text = matches.Count + " ürün" + (deals.Checked ? "  •  İndirimli" : "") +
+                (pages > 1 ? $"  •  Sayfa {pageIndex + 1} / {pages}" : "");
             cards.SuspendLayout();
             ClearControls(cards);
             cards.AutoScrollPosition=Point.Empty;
-            foreach(var p in matches)
+            foreach(var p in matches.Skip(pageIndex * PageSize).Take(PageSize))
             {
                 offers.TryGetValue(p.ProductID,out var list);
                 var card = new ProductCard(p,list);
@@ -328,13 +452,22 @@ namespace ComBuy.Pricing
 
         private void ChooseList(ProductModel product, Button trigger)
         {
+            var listName = ChooseList(this, new ShoppingListRepository(), product.ProductID, product.ProductName);
+            if (listName == null) return;
+            trigger.Text = "✓  Listeye eklendi";
+            trigger.AccessibleDescription = listName;
+        }
+
+        internal static string ChooseList(IWin32Window owner, ShoppingListRepository repo, int productId, string productName)
+        {
+            string addedTo = null;
             using (var dialog = new Form {
                 Text = "Listeye ekle", ClientSize = new Size(436,370), Font = new Font("Segoe UI",10),
                 BackColor = Color.White, ForeColor = Navy, StartPosition = FormStartPosition.CenterParent,
                 FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
                 ShowInTaskbar = false, AutoScaleMode = AutoScaleMode.Dpi })
             {
-                var title = new Label { Text = product.ProductName, AutoEllipsis = true,
+                var title = new Label { Text = productName, AutoEllipsis = true,
                     Bounds = new Rectangle(20,14,396,48), Font = new Font("Segoe UI",12,FontStyle.Bold) };
                 var prompt = new Label { Text = "Alışveriş listeni seç", Bounds = new Rectangle(20,65,390,26) };
                 var picker = new ListBox { Bounds = new Rectangle(20,94,396,126), IntegralHeight = false,
@@ -352,11 +485,11 @@ namespace ComBuy.Pricing
                 var message = new Label { Bounds=new Rectangle(20,272,396,43), ForeColor=Color.Firebrick };
                 dialog.Controls.AddRange(new Control[]{picker,amount,create,add,cancel,title,prompt,message,
                     new Label { Text="Adet", Bounds=new Rectangle(279,237,49,25) }});
+                AppSupport.TabOrder(dialog);
                 dialog.AcceptButton=add;
                 dialog.CancelButton=cancel;
-                var repo = new ShoppingListRepository();
                 Action<int> refresh = id => {
-                    var lists=repo.GetLists();
+                    var lists=repo.GetLists().Where(x => !x.IsCompleted).ToList();
                     picker.DataSource=lists;
                     picker.SelectedIndex=lists.FindIndex(x=>x.ListID==id);
                     prompt.Text=lists.Count==0 ? "Henüz listen yok. Önce yeni bir liste oluştur." : "Alışveriş listeni seç";
@@ -365,7 +498,7 @@ namespace ComBuy.Pricing
                 Action<Action> run = action => {
                     message.Text="";
                     try { action(); }
-                    catch (System.Data.SqlClient.SqlException) { message.Text="Veritabanına erişilemedi. Tekrar dene."; }
+                    catch (System.Data.SqlClient.SqlException ex) { AppSupport.Log(ex); message.Text="Veritabanına erişilemedi. Tekrar dene."; }
                     catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
                     { message.Text=ex.Message; }
                 };
@@ -378,14 +511,14 @@ namespace ComBuy.Pricing
                 add.Click+=(s,e)=>run(()=>{
                     var target=picker.SelectedItem as ShoppingListModel;
                     if(target==null) return;
-                    repo.AddItem(target.ListID,product.ProductID,(int)amount.Value);
-                    trigger.Text="✓  Listeye eklendi";
-                    trigger.AccessibleDescription=target.ListName;
+                    repo.AddItem(target.ListID,productId,(int)amount.Value);
+                    addedTo = target.ListName;
                     dialog.DialogResult=DialogResult.OK;
                 });
                 add.Enabled=false;
                 dialog.Shown+=(s,e)=>run(()=>refresh(0));
-                dialog.ShowDialog(this);
+                dialog.ShowDialog(owner);
+                return addedTo;
             }
         }
 
@@ -557,13 +690,29 @@ namespace ComBuy.Pricing
             }
         }
 
+        protected override bool ProcessCmdKey(ref Message msg, Keys keys)
+        {
+            if (keys == Keys.Escape && detail.Visible && TopLevelControl is MainForm host)
+            {
+                host.Back();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keys);
+        }
+
         private void ShowOffers(ProductModel p,List<MarketOffer> list)
         {
+            if (!restoring) (TopLevelControl as MainForm)?.RecordStep(this);
+            selectedProduct = p;
             ClearControls(detail);
             var back=ActionButton("←  Ürünlere dön",Pale,Navy);
             back.Dock=DockStyle.Top;
             back.TextAlign=ContentAlignment.MiddleLeft;
-            back.Click+=(s,e)=> { detail.Visible=false; browse.Visible=true; };
+            back.Click += (s,e) =>
+            {
+                if (TopLevelControl is MainForm host) host.Back();
+                else { selectedProduct = null; detail.Visible = false; browse.Visible = true; }
+            };
             var product=new Panel { Dock=DockStyle.Top, Height=94, BackColor=Navy, Padding=new Padding(9) };
             var photo=new PictureBox { Width=86, Dock=DockStyle.Left, BackColor=Color.White,
                 SizeMode=PictureBoxSizeMode.Zoom, Image=OpenFoodFactsService.ReadPhoto(p.Barcode) };
@@ -656,6 +805,7 @@ namespace ComBuy.Pricing
             content.SizeChanged+=(s,e)=>graph.Height=Math.Max(240,
                 content.ClientSize.Height-product.Height-summary.Height-table.Height-note.Height);
             graph.Height=240;
+            offerContent = content;
             detail.Controls.Add(content);
             detail.Controls.Add(back);
             browse.Visible=false;

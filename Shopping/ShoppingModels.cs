@@ -39,6 +39,7 @@ namespace ComBuy.Shopping
         public int ListItemID { get; set; }
         public int ListID { get; set; }
         public int ProductID { get; set; }
+        public string Barcode { get; set; }
         public string ProductName { get; set; }
         public string Brand { get; set; }
         public string Unit { get; set; }

@@ -10,7 +10,7 @@ using ComBuy.Shopping;
 
 namespace ComBuy.Catalog
 {
-    public partial class UrunMarketForm : Form
+    public partial class UrunMarketForm : Form, IHistoryPage
     {
         private enum PrimaryPage
         {
@@ -39,6 +39,7 @@ namespace ComBuy.Catalog
         // Top-level shell
         private Panel _primaryShell;
         private GradientBannerPanel _heroBanner;
+        private Action _layoutBanner;
         private Panel _heroSearchRowHost;
         private Panel _contentHost;
         private Panel _catalogView;
@@ -143,6 +144,18 @@ namespace ComBuy.Catalog
         private int _selectedMarketId;
         private bool _suppressSelectionEvents;
 
+        // Present the catalog and its child controls together during a resize.
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int WS_EX_COMPOSITED = 0x02000000;
+                var parameters = base.CreateParams;
+                parameters.ExStyle |= WS_EX_COMPOSITED;
+                return parameters;
+            }
+        }
+
         public UrunMarketForm()
             : this(new CatalogRepository())
         {
@@ -156,6 +169,7 @@ namespace ComBuy.Catalog
 
             _errorProvider = new ErrorProvider(this.components)
             {
+                ContainerControl = this,
                 BlinkStyle = ErrorBlinkStyle.NeverBlink
             };
 
@@ -170,13 +184,101 @@ namespace ComBuy.Catalog
             };
 
             BuildLayout();
-            Load += OnFormLoad;
+            Load += (sender, args) => PrepareCatalog();
             Disposed += (s, e) => ClearThumbnails();
         }
 
-        private void OnFormLoad(object sender, EventArgs e)
+        private bool fetching;
+        private CatalogView pending;
+        private sealed class CatalogView
         {
-            RefreshAllData();
+            public PrimaryPage Page;
+            public bool Products, Admin, Discount, Priced, InList;
+            public int? Category, Market;
+            public string Query, Brand, Min, Max, Shelf;
+            public int Unit, Sort, Limit, Scroll;
+        }
+
+        private FlowLayoutPanel CurrentCards => _currentPage == PrimaryPage.Markets ? _flpMarketCards :
+            _currentPage == PrimaryPage.AddedList ? _flpAddedListItems :
+            _showingProductsSubView ? _flpProductCards : _flpCategoryCards;
+
+        object IHistoryPage.CaptureView() => pending ?? new CatalogView
+        {
+            Shelf = shelfState, Page = _currentPage, Products = _showingProductsSubView, Admin = _adminView.Visible,
+            Category = _filterCategoryId, Market = _filterMarketId, Query = _txtCatalogSearch.Text,
+            Brand = _cmbBrandFilter.Text, Unit = _cmbUnitFilter.SelectedIndex, Sort = _cmbSortOrder.SelectedIndex,
+            Min = _txtMinPrice.Text, Max = _txtMaxPrice.Text, Discount = _pillDiscountOnly.IsSelected,
+            Priced = _pillPricedOnly.IsSelected, InList = _pillInListOnly.IsSelected,
+            Limit = _visibleCardLimit, Scroll = -CurrentCards.AutoScrollPosition.Y
+        };
+
+        void IHistoryPage.RestoreView(object state)
+        {
+            var view = (CatalogView)state;
+            if (fetching) { pending = view; return; }
+            restoringCatalog = true;
+            try { RestoreCatalog(view); }
+            finally { restoringCatalog = false; }
+        }
+
+        private void RestoreCatalog(CatalogView view)
+        {
+            _liveSearchTimer.Stop();
+            if (!classicMode)
+            {
+                var state = view.Shelf ?? "{}";
+                if (state != shelfState)
+                {
+                    shelfState = state;
+                    RefreshShelf(true);
+                }
+                return;
+            }
+            _suppressCatalogFilterEvents = true;
+            try
+            {
+                _filterCategoryId = view.Category;
+                _filterMarketId = view.Market;
+                _txtCatalogSearch.Text = view.Query;
+                _cmbBrandFilter.SelectedItem = view.Brand;
+                _cmbUnitFilter.SelectedIndex = view.Unit;
+                _cmbSortOrder.SelectedIndex = view.Sort;
+                _txtMinPrice.Text = view.Min;
+                _txtMaxPrice.Text = view.Max;
+                _pillDiscountOnly.IsSelected = view.Discount;
+                _pillPricedOnly.IsSelected = view.Priced;
+                _pillInListOnly.IsSelected = view.InList;
+                _visibleCardLimit = view.Limit;
+            }
+            finally { _suppressCatalogFilterEvents = false; }
+            UpdateChipSelectionStates();
+            SwitchPrimaryPage(view.Page);
+            SetCatalogSubView(view.Products);
+            ApplyCatalogFiltersAndRender();
+            if (view.Admin) ShowAdminManagementView();
+            CurrentCards.AutoScrollPosition = new Point(0, view.Scroll);
+        }
+
+        private void SaveCatalogStep()
+        {
+            if (!restoringCatalog) (TopLevelControl as MainForm)?.RecordStep(this);
+        }
+        private bool restoringCatalog;
+
+        private bool prepared, classicMode;
+        internal void PrepareCatalog()
+        {
+            if (prepared) return;
+            prepared = true;
+            LoadInitialCatalog();
+            _ = OpenShelf();
+        }
+
+        internal void ResumeCatalog()
+        {
+            FitShelf();
+            if (!fetching) LoadInitialCatalog();
         }
 
         #region Shell & Top Navigation
@@ -255,13 +357,12 @@ namespace ComBuy.Catalog
             var heroLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 2,
+                ColumnCount = 1,
                 RowCount = 2,
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty
             };
             heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            heroLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             heroLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
             heroLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             _heroBanner.Controls.Add(heroLayout);
@@ -271,7 +372,7 @@ namespace ComBuy.Catalog
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
-                WrapContents = false,
+                WrapContents = true,
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty
             };
@@ -292,14 +393,21 @@ namespace ComBuy.Catalog
             navFlow.Controls.Add(_btnNavCategories);
             navFlow.Controls.Add(_btnNavMarkets);
             navFlow.Controls.Add(_btnNavAddedList);
-            heroLayout.Controls.Add(navFlow, 0, 0);
+            var top = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, BackColor = Color.Transparent, Margin = Padding.Empty,
+                WrapContents = true
+            };
+            navFlow.Dock = DockStyle.None;
+            top.Controls.Add(navFlow);
+            heroLayout.Controls.Add(top, 0, 0);
 
             // Right: Active Target Shopping List Selector + New List + Admin
             var listTargetFlow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
-                WrapContents = false,
+                WrapContents = true,
                 FlowDirection = FlowDirection.LeftToRight,
                 BackColor = Color.Transparent,
                 Margin = new Padding(0, 4, 0, 0)
@@ -338,19 +446,8 @@ namespace ComBuy.Catalog
             btnQuickNewList.Click += (s, e) => PromptCreateNewShoppingList();
             listTargetFlow.Controls.Add(btnQuickNewList);
 
-            var btnAdmin = new CatalogPillButton("⚙ Yönetim")
-            {
-                IsSelected = false,
-                UnselectedBackColor = Color.FromArgb(20, 58, 114),
-                UnselectedForeColor = Color.FromArgb(215, 228, 250),
-                Height = 36,
-                MinimumSize = new Size(88, 36),
-                Margin = new Padding(0, 2, 0, 0)
-            };
-            btnAdmin.Click += (s, e) => ShowAdminManagementView();
-            listTargetFlow.Controls.Add(btnAdmin);
-
-            heroLayout.Controls.Add(listTargetFlow, 1, 0);
+            listTargetFlow.Dock = DockStyle.None;
+            top.Controls.Add(listTargetFlow);
 
             // Row 2: Search Bar (shown on Categories & Products page)
             _heroSearchRowHost = new Panel
@@ -395,6 +492,7 @@ namespace ComBuy.Catalog
             };
             _txtCatalogSearch.KeyDown += (s, e) =>
             {
+                if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; _liveSearchTimer.Stop(); ResetAllCatalogFilters(false); return; }
                 if (e.KeyCode == Keys.Enter)
                 {
                     e.SuppressKeyPress = true;
@@ -444,7 +542,53 @@ namespace ComBuy.Catalog
 
             _heroSearchRowHost.Controls.Add(searchTable);
             heroLayout.Controls.Add(_heroSearchRowHost, 0, 1);
-            heroLayout.SetColumnSpan(_heroSearchRowHost, 2);
+            var normalFont = _btnNavCategories.Font;
+            bool? lastCompact = null;
+            int lastWidth = -1;
+            bool layingOut = false;
+            _layoutBanner = () =>
+            {
+                if (layingOut || _heroBanner.IsDisposed) return;
+                layingOut = true;
+                _heroBanner.SuspendLayout();
+                top.SuspendLayout();
+                try
+                {
+                    int width = Math.Max(1, _heroBanner.ClientSize.Width - _heroBanner.Padding.Horizontal);
+                    lastWidth = width;
+                    bool compact = width < 660;
+                    if (compact != lastCompact)
+                    {
+                        lastCompact = compact;
+                        foreach (CatalogPillButton button in navFlow.Controls)
+                        {
+                            button.MinimumSize = new Size(compact ? 100 : 182, compact ? 38 : 46);
+                            button.Padding = compact ? new Padding(5, 4, 5, 4) : new Padding(18, 8, 18, 8);
+                            button.Margin = new Padding(0, 0, compact ? 4 : 10, 0);
+                            button.Font = compact ? btnQuickNewList.Font : normalFont;
+                        }
+                        _cmbActiveList.Width = compact ? 124 : 176;
+                    }
+                    navFlow.MaximumSize = listTargetFlow.MaximumSize = new Size(width, 0);
+                    int height = top.GetPreferredSize(new Size(width, 0)).Height + 6;
+                    if (heroLayout.RowStyles[0].Height != height)
+                        heroLayout.RowStyles[0].Height = height;
+                    _heroBanner.Height = height + _heroBanner.Padding.Vertical +
+                        (_currentPage == PrimaryPage.CategoriesAndProducts ? 48 : 0);
+                }
+                finally
+                {
+                    top.ResumeLayout(true);
+                    _heroBanner.ResumeLayout(true);
+                    layingOut = false;
+                }
+            };
+            _heroBanner.SizeChanged += (s, e) =>
+            {
+                if (_heroBanner.ClientSize.Width - _heroBanner.Padding.Horizontal != lastWidth)
+                    _layoutBanner();
+            };
+            _btnNavAddedList.TextChanged += (s, e) => _layoutBanner();
 
             // Page content host
             _contentHost = new Panel
@@ -466,6 +610,25 @@ namespace ComBuy.Catalog
 
             shell.Controls.Add(_contentHost);
             shell.Controls.Add(_heroBanner);
+            shelf = new Microsoft.Web.WebView2.WinForms.WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = _pageBg };
+            _heroBanner.Visible = _contentHost.Visible = false;
+            shell.Controls.Add(shelf);
+            shelf.SizeChanged += (sender,args) => { if (shelfReady) FitShelf(); };
+            shelf.BringToFront();
+            loading = new Panel { Dock = DockStyle.Fill, BackColor = _pageBg };
+            var center = new Panel { Size = new Size(280, 80) };
+            center.Controls.Add(loadingText = new Label {
+                Text = "Market rafları hazırlanıyor…", Dock = DockStyle.Top,
+                Height = 54, Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                ForeColor = _primaryColor, TextAlign = ContentAlignment.MiddleCenter
+            });
+            center.Controls.Add(loadingProgress = new ProgressBar { Dock = DockStyle.Bottom, Height = 6,
+                Style = ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 24 });
+            loading.Controls.Add(center);
+            loading.Resize += (s,e) => center.Location = new Point(
+                (loading.Width-center.Width)/2, (loading.Height-center.Height)/2);
+            shell.Controls.Add(loading);
+            loading.BringToFront();
             return shell;
         }
 
@@ -487,15 +650,18 @@ namespace ComBuy.Catalog
             };
         }
 
-        private void SwitchPrimaryPage(PrimaryPage page)
+        private void SwitchPrimaryPage(PrimaryPage page, bool record = true)
         {
+            if (record && (_currentPage != page ||
+                (page == PrimaryPage.CategoriesAndProducts && _showingProductsSubView)))
+                SaveCatalogStep();
             _currentPage = page;
             _adminView.Visible = false;
             _primaryShell.Visible = true;
 
             bool isCatalog = page == PrimaryPage.CategoriesAndProducts;
             _heroSearchRowHost.Visible = isCatalog;
-            _heroBanner.Height = isCatalog ? 122 : 74;
+            _layoutBanner();
 
             _catalogView.Visible = page == PrimaryPage.CategoriesAndProducts;
             _marketsView.Visible = page == PrimaryPage.Markets;
@@ -528,15 +694,19 @@ namespace ComBuy.Catalog
 
         private void ShowAdminManagementView()
         {
+            SaveCatalogStep();
             _primaryShell.Visible = false;
             _adminView.Visible = true;
+            if (shelfReady) FitShelf();
             SetStatus("Yönetim paneli açık. Katalog görünümüne dönmek için üstteki düğmeyi kullanın.", false);
         }
 
         private void ReturnFromAdminToCatalog()
         {
+            SaveCatalogStep();
             _adminView.Visible = false;
             _primaryShell.Visible = true;
+            if (shelfReady) FitShelf();
             RefreshAllData();
         }
 
@@ -640,6 +810,7 @@ namespace ComBuy.Catalog
             };
             btnDiscountShortcut.Click += (s, e) =>
             {
+                SaveCatalogStep();
                 _suppressCatalogFilterEvents = true;
                 _filterCategoryId = null;
                 _pillDiscountOnly.IsSelected = true;
@@ -663,6 +834,7 @@ namespace ComBuy.Catalog
             };
             btnShowAllProducts.Click += (s, e) =>
             {
+                SaveCatalogStep();
                 _filterCategoryId = null;
                 UpdateChipSelectionStates();
                 SetCatalogSubView(true);
@@ -993,6 +1165,7 @@ namespace ComBuy.Catalog
                     int catId = summary.Category.CategoryID;
                     card.CategoryClicked += (s, e) =>
                     {
+                        SaveCatalogStep();
                         _filterCategoryId = catId;
                         UpdateChipSelectionStates();
                         SetCatalogSubView(true);
@@ -1062,15 +1235,20 @@ namespace ComBuy.Catalog
             if (_flpCategoryCards == null || _flpCategoryCards.Controls.Count == 0)
                 return;
 
-            int avail = Math.Max(260, _flpCategoryCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
+            int avail = Math.Max(260, _flpCategoryCards.Width - SystemInformation.VerticalScrollBarWidth - 6);
             int cols = Math.Max(1, Math.Min(4, avail / 268));
             int cardW = Math.Max(240, (avail / cols) - 16);
 
-            foreach (Control ctrl in _flpCategoryCards.Controls)
+            _flpCategoryCards.SuspendLayout();
+            try
             {
-                if (ctrl is CatalogCategoryCard)
-                    ctrl.Size = new Size(cardW, 214);
+                foreach (Control ctrl in _flpCategoryCards.Controls)
+                {
+                    if (ctrl is CatalogCategoryCard)
+                        ctrl.Size = new Size(cardW, 214);
+                }
             }
+            finally { _flpCategoryCards.ResumeLayout(true); }
         }
 
         private Label CreateFilterLabel(string text)
@@ -1302,18 +1480,24 @@ namespace ComBuy.Catalog
         {
             if (_flpMarketCards == null || _flpMarketCards.Controls.Count == 0)
                 return;
-            int avail = Math.Max(280, _flpMarketCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
+            int avail = Math.Max(280, _flpMarketCards.Width - SystemInformation.VerticalScrollBarWidth - 6);
             int cols = Math.Max(1, Math.Min(4, avail / 296));
             int cardW = Math.Max(264, (avail / cols) - 16);
-            foreach (Control ctrl in _flpMarketCards.Controls)
+            _flpMarketCards.SuspendLayout();
+            try
             {
-                if (ctrl is CatalogMarketCard)
-                    ctrl.Size = new Size(cardW, 224);
+                foreach (Control ctrl in _flpMarketCards.Controls)
+                {
+                    if (ctrl is CatalogMarketCard)
+                        ctrl.Size = new Size(cardW, 224);
+                }
             }
+            finally { _flpMarketCards.ResumeLayout(true); }
         }
 
         private void JumpToMarketCatalog(int marketId, bool onlyDiscounts)
         {
+            SaveCatalogStep();
             _suppressCatalogFilterEvents = true;
             try
             {
@@ -1328,7 +1512,7 @@ namespace ComBuy.Catalog
             }
 
             UpdateChipSelectionStates();
-            SwitchPrimaryPage(PrimaryPage.CategoriesAndProducts);
+            SwitchPrimaryPage(PrimaryPage.CategoriesAndProducts, false);
             if (onlyDiscounts)
             {
                 SetCatalogSubView(true);
@@ -1738,14 +1922,19 @@ namespace ComBuy.Catalog
         {
             if (_flpAddedListItems == null || _flpAddedListItems.Controls.Count == 0)
                 return;
-            int w = Math.Max(300, _flpAddedListItems.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 14);
-            foreach (Control ctrl in _flpAddedListItems.Controls)
+            int w = Math.Max(300, _flpAddedListItems.Width - SystemInformation.VerticalScrollBarWidth - 14);
+            _flpAddedListItems.SuspendLayout();
+            try
             {
-                if (ctrl is AddedListItemCard)
-                    ctrl.Size = new Size(w, 88);
-                else
-                    ctrl.Width = w;
+                foreach (Control ctrl in _flpAddedListItems.Controls)
+                {
+                    if (ctrl is AddedListItemCard)
+                        ctrl.Size = new Size(w, 88);
+                    else
+                        ctrl.Width = w;
+                }
             }
+            finally { _flpAddedListItems.ResumeLayout(true); }
         }
 
         private void UpdateAddedListSummaryPanel(ShoppingListModel activeList)
@@ -1904,6 +2093,61 @@ namespace ComBuy.Catalog
 
         #region Catalog Data Loading, Chips & Product Cards Rendering
 
+        private async void LoadInitialCatalog()
+        {
+            fetching = true;
+            if (!shelfLoaded)
+            {
+                loadingText.Text = "Market rafları hazırlanıyor…";
+                loadingProgress.Visible = true;
+                SetStatus("Katalog yükleniyor…", false);
+            }
+            try
+            {
+                var data = await System.Threading.Tasks.Task.Run(() => (
+                    Categories: _repository.GetCategories(), Markets: _repository.GetMarkets(),
+                    Products: _repository.SearchProducts(), Offers: _repository.GetLatestProductOffers()));
+                if (IsDisposed || Disposing) return;
+                _allCategories = data.Categories;
+                _allMarkets = data.Markets;
+                if (classicMode)
+                {
+                    LoadCategories(data.Categories);
+                    LoadMarkets(data.Markets);
+                    LoadProducts(data.Products);
+                }
+                BuildCatalogDataset(data.Products, data.Offers);
+                FinishCatalog();
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed && !Disposing)
+                {
+                    SetStatus(AppSupport.Error(ex), true);
+                    if (!shelfLoaded)
+                    {
+                        loading.Visible = true;
+                        loadingProgress.Visible = false;
+                        loadingText.Text = "Katalog yüklenemedi. Tekrar açmayı dene.";
+                    }
+                }
+            }
+            finally
+            {
+                fetching = false;
+                if (!IsDisposed && !Disposing)
+                {
+                    Enabled = true;
+                    if (pending != null)
+                    {
+                        var view = pending;
+                        pending = null;
+                        ((IHistoryPage)this).RestoreView(view);
+                    }
+                }
+            }
+        }
+
         public void RefreshAllData()
         {
             try
@@ -1912,6 +2156,39 @@ namespace ComBuy.Catalog
                 LoadMarkets();
                 LoadProducts();
                 BuildCatalogDataset();
+                FinishCatalog();
+            }
+            catch (SqlException ex)
+            {
+                SetStatus(AppSupport.Error(ex), true);
+                MessageBox.Show(
+                    "ComBuyDB veritabanına bağlanılamadı.\n\nLütfen SQL Server LocalDB servisinin çalıştığından ve Database\\ComBuyDB_Schema.sql betiğinin çalıştırıldığından emin olun.",
+                    "Veritabanı Bağlantı Hatası",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                var message = AppSupport.Error(ex);
+                SetStatus(message, true);
+                MessageBox.Show(message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void FinishCatalog()
+        {
+                shelfLoaded = true;
+                if (!classicMode) RefreshShelf();
+                else
+                {
+                    loading.Hide();
+                    RenderClassic();
+                }
+                SetStatus("Katalog hazır: " + _allCategories.Count + " kategori, " + _allCatalogProducts.Count + " ürün ve " + _allMarkets.Count + " market yüklendi.", false);
+        }
+
+        private void RenderClassic()
+        {
                 LoadShoppingListsState(null);
                 RebuildQuickFilterChips();
                 RenderCategoryShowcaseCards();
@@ -1920,29 +2197,13 @@ namespace ComBuy.Catalog
                     RenderMarketCards();
                 else if (_currentPage == PrimaryPage.AddedList)
                     RenderAddedListPage();
-
-                SetStatus("Katalog hazır: " + _allCategories.Count + " kategori, " + _allCatalogProducts.Count + " ürün ve " + _allMarkets.Count + " market yüklendi.", false);
-            }
-            catch (SqlException ex)
-            {
-                SetStatus("Veritabanına bağlanılamadı: " + ex.Message, true);
-                MessageBox.Show(
-                    "ComBuyDB veritabanına bağlanılamadı.\n\nLütfen SQL Server LocalDB servisinin çalıştığından ve Database\\ComBuyDB_Schema.sql betiğinin çalıştırıldığından emin olun.\n\nDetay: " + ex.Message,
-                    "Veritabanı Bağlantı Hatası",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
-            catch (Exception ex)
-            {
-                SetStatus("Hata: " + ex.Message, true);
-                MessageBox.Show(ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
 
-        private void BuildCatalogDataset()
+        private void BuildCatalogDataset(List<ProductModel> initial = null,
+            Dictionary<int, List<CatalogMarketOffer>> offersById = null)
         {
-            var dbProducts = _repository.SearchProducts(null, null);
-            _offersByProduct = _repository.GetLatestProductOffers();
+            var dbProducts = initial ?? _repository.SearchProducts(null, null);
+            _offersByProduct = offersById ?? _repository.GetLatestProductOffers();
             _marketSummaries = _repository.BuildMarketSummaries(_allMarkets, _offersByProduct);
 
             var catalog = new List<CatalogProductView>(dbProducts.Count + 8);
@@ -1998,6 +2259,7 @@ namespace ComBuy.Catalog
 
             _allCatalogProducts = catalog;
             _catalogProductById = byId;
+            if (!classicMode) return;
 
             if (_btnNavCategories != null)
                 _btnNavCategories.Text = "📂  Kategoriler (" + _allCategories.Count + ")";
@@ -2102,7 +2364,7 @@ namespace ComBuy.Catalog
                 CornerRadius = 19,
                 Margin = new Padding(0, 2, 10, 5)
             };
-            btnBackToCatGrid.Click += (s, e) => SetCatalogSubView(false);
+            btnBackToCatGrid.Click += (s, e) => { SaveCatalogStep(); SetCatalogSubView(false); };
             _flpCategoryChips.Controls.Add(btnBackToCatGrid);
 
             var countsByCategory = _allCatalogProducts
@@ -2141,6 +2403,8 @@ namespace ComBuy.Catalog
             };
             btn.Click += (s, e) =>
             {
+                if (isMarketChip ? _filterMarketId != id : _filterCategoryId != id)
+                    SaveCatalogStep();
                 if (isMarketChip)
                 {
                     _filterMarketId = id;
@@ -2455,17 +2719,22 @@ namespace ComBuy.Catalog
             if (_flpProductCards == null || _flpProductCards.Controls.Count == 0)
                 return;
 
-            int avail = Math.Max(230, _flpProductCards.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6);
+            int avail = Math.Max(230, _flpProductCards.Width - SystemInformation.VerticalScrollBarWidth - 6);
             int cols = Math.Max(1, Math.Min(5, avail / 236));
             int cardWidth = Math.Max(210, (avail / cols) - 14);
 
-            foreach (Control ctrl in _flpProductCards.Controls)
+            _flpProductCards.SuspendLayout();
+            try
             {
-                if (ctrl is CatalogProductCard)
+                foreach (Control ctrl in _flpProductCards.Controls)
                 {
-                    ctrl.Size = new Size(cardWidth, 330);
+                    if (ctrl is CatalogProductCard)
+                    {
+                        ctrl.Size = new Size(cardWidth, 330);
+                    }
                 }
             }
+            finally { _flpProductCards.ResumeLayout(true); }
         }
 
         #endregion
@@ -2856,7 +3125,7 @@ namespace ComBuy.Catalog
                     }
                     catch (Exception ex)
                     {
-                        lblError.Text = ex.Message;
+                        lblError.Text = AppSupport.Error(ex);
                         btnConfirm.Enabled = false;
                     }
                 };
@@ -2876,7 +3145,7 @@ namespace ComBuy.Catalog
                             }
                             catch (Exception ex)
                             {
-                                lblError.Text = ex.Message;
+                                lblError.Text = AppSupport.Error(ex);
                             }
                         }
                     }
@@ -2902,7 +3171,7 @@ namespace ComBuy.Catalog
                     }
                     catch (Exception ex)
                     {
-                        lblError.Text = ex.Message;
+                        lblError.Text = AppSupport.Error(ex);
                     }
                 };
 
@@ -3243,6 +3512,46 @@ namespace ComBuy.Catalog
 
         #region Secondary View: Admin / API / Price Management (Backoffice & PriceManagement.cs Compatibility)
 
+        private string BackupLocalDatabase()
+        {
+            var settings = new SqlConnectionStringBuilder(_repository.ConnectionString);
+            if (!string.Equals(settings.DataSource, @"(localdb)\MSSQLLocalDB", StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(settings.InitialCatalog, "ComBuyDB", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Bu seçenek yalnızca yerel ComBuyDB içindir.");
+
+            string directory = System.IO.Path.Combine(Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData), "ComBuy", "Backups");
+            System.IO.Directory.CreateDirectory(directory);
+            string path = System.IO.Path.Combine(directory, "ComBuyDB_" +
+                DateTime.Now.ToString("yyyyMMdd_HHmmss_fffffff", CultureInfo.InvariantCulture) + ".bak");
+            using (var connection = new SqlConnection(_repository.ConnectionString))
+            using (var command = connection.CreateCommand())
+            {
+                connection.Open();
+                command.CommandTimeout = 180;
+                command.Parameters.Add("@file", System.Data.SqlDbType.NVarChar, 4000).Value = path;
+                command.CommandText = "BACKUP DATABASE [ComBuyDB] TO DISK=@file WITH COPY_ONLY, CHECKSUM";
+                command.ExecuteNonQuery();
+                command.CommandText = "RESTORE VERIFYONLY FROM DISK=@file WITH CHECKSUM";
+                command.ExecuteNonQuery();
+                command.CommandText = @"SELECT
+                    (SELECT COUNT(*) FROM dbo.Products p WHERE NOT (" + CatalogRepository.ActiveProduct + @")),
+                    (SELECT COUNT(*) FROM dbo.Markets m WHERE NOT (" + CatalogRepository.ActiveMarket + @")),
+                    (SELECT COUNT(*) FROM dbo.ShoppingListItems i JOIN dbo.Products p ON i.ProductID=p.ProductID
+                        WHERE NOT (" + CatalogRepository.ActiveProduct + @")),
+                    (SELECT COUNT(*) FROM dbo.MarketPrices)";
+                using (var reader = command.ExecuteReader())
+                {
+                    reader.Read();
+                    return "Yedek doğrulandı.\n" + path +
+                        "\n\nKatalog dışında kalan örnek ürünler: " + reader.GetInt32(0) +
+                        "\nKatalog dışında kalan örnek marketler: " + reader.GetInt32(1) +
+                        "\nÖrnek ürünlere bağlı liste satırları: " + reader.GetInt32(2) +
+                        "\nKorunan fiyat kayıtları: " + reader.GetInt32(3);
+                }
+            }
+        }
+
         private Panel BuildAdminManagementView()
         {
             var container = new Panel
@@ -3274,7 +3583,21 @@ namespace ComBuy.Catalog
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Padding = new Padding(10, 0, 4, 0)
             };
+            var backup = CreateButton("Yedek al", CatalogGraphics.Pale, _primaryColor);
+            backup.Dock = DockStyle.Right;
+            backup.Click += async (s, e) =>
+            {
+                backup.Enabled = false;
+                try
+                {
+                    var result = await System.Threading.Tasks.Task.Run(BackupLocalDatabase);
+                    if (!IsDisposed) MessageBox.Show(this, result, "ComBuyDB yedeği", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { if (!IsDisposed) SetStatus(AppSupport.Error(ex), true); }
+                finally { if (!IsDisposed) backup.Enabled = true; }
+            };
             topBar.Controls.Add(lblAdminCaption);
+            topBar.Controls.Add(backup);
             topBar.Controls.Add(btnBack);
 
             var tabs = new TabControl
@@ -3732,9 +4055,9 @@ namespace ComBuy.Catalog
             _thumbnails.Clear();
         }
 
-        private void LoadCategories()
+        private void LoadCategories(List<CategoryModel> initial = null)
         {
-            var categories = _repository.GetCategories();
+            var categories = initial ?? _repository.GetCategories();
             _allCategories = categories;
             _suppressSelectionEvents = true;
             try
@@ -3775,9 +4098,9 @@ namespace ComBuy.Catalog
             }
         }
 
-        private void LoadMarkets()
+        private void LoadMarkets(List<MarketModel> initial = null)
         {
-            var markets = _repository.GetMarkets();
+            var markets = initial ?? _repository.GetMarkets();
             _allMarkets = markets;
             _suppressSelectionEvents = true;
             try
@@ -3791,13 +4114,13 @@ namespace ComBuy.Catalog
             }
         }
 
-        private void LoadProducts()
+        private void LoadProducts(List<ProductModel> initial = null)
         {
             try
             {
                 var search = _txtProductSearch.Text;
                 var categoryId = _apiOnly.Checked ? null : GetSelectedFilterCategoryId();
-                var products = _apiOnly.Checked ? new List<ProductModel>() : _repository.SearchProducts(search, categoryId);
+                var products = _apiOnly.Checked ? new List<ProductModel>() : initial?.ToList() ?? _repository.SearchProducts(search, categoryId);
                 _apiAmounts.Clear();
                 if (!categoryId.HasValue)
                 {
@@ -3828,7 +4151,7 @@ namespace ComBuy.Catalog
             }
             catch (Exception ex)
             {
-                SetStatus("Ürünler yüklenemedi: " + ex.Message, true);
+                SetStatus("Ürünler yüklenemedi: " + AppSupport.Error(ex), true);
             }
         }
 
@@ -4083,7 +4406,7 @@ namespace ComBuy.Catalog
             }
             catch (Exception ex)
             {
-                if (!IsDisposed) SetStatus("Aktarım tamamlanamadı. " + ex.Message, true);
+                if (!IsDisposed) SetStatus("Aktarım tamamlanamadı. " + AppSupport.Error(ex), true);
             }
             finally
             {
@@ -4336,13 +4659,15 @@ namespace ComBuy.Catalog
             }
             catch (SqlException ex)
             {
-                SetStatus("Veritabanı hatası: " + ex.Message, true);
-                MessageBox.Show("Veritabanı işlemi sırasında hata oluştu:\n" + ex.Message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                var message = AppSupport.Error(ex);
+                SetStatus(message, true);
+                MessageBox.Show(message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
-                SetStatus("Beklenmeyen hata: " + ex.Message, true);
-                MessageBox.Show(ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                var message = AppSupport.Error(ex);
+                SetStatus(message, true);
+                MessageBox.Show(message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

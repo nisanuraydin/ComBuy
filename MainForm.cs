@@ -7,6 +7,12 @@ using System.Windows.Forms;
 
 namespace ComBuy
 {
+    internal interface IHistoryPage
+    {
+        object CaptureView();
+        void RestoreView(object state);
+    }
+
     public partial class MainForm : Form
     {
         private readonly Color _navColor = Color.FromArgb(0, 40, 105);
@@ -24,6 +30,8 @@ namespace ComBuy
         private Label _pageSubtitle;
         private TableLayoutPanel _headerLayout;
         private Button _backButton;
+        private Button _forwardButton;
+        private readonly Stack<Visit> _forwardHistory = new Stack<Visit>();
         private Button _activeNavButton;
         private Form _activeChildForm;
         private PictureBox _brandLogoPictureBox;
@@ -35,13 +43,14 @@ namespace ComBuy
             new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Func<Form>> _pageFactories =
             new Dictionary<string, Func<Form>>(StringComparer.OrdinalIgnoreCase);
-        private readonly Stack<string> _navigationHistory = new Stack<string>();
+        private readonly Stack<Visit> _navigationHistory = new Stack<Visit>();
 
         public MainForm()
         {
             InitializeComponent();
             BuildShell();
             ShowHome();
+            AppSupport.TabOrder(this);
         }
 
         private void BuildShell()
@@ -145,6 +154,8 @@ namespace ComBuy
             brandPanel.Controls.Add(logoTile);
             brandPanel.Controls.Add(brand);
             brandPanel.Controls.Add(brandCaption);
+            brandPanel.AccessibleName = "ComBuy – Genel Bakış";
+            BindCardAction(brandPanel, (sender, args) => _navigationButtons["Genel Bakış"].PerformClick());
             layout.Controls.Add(brandPanel, 0, 0);
 
             var navigation = new FlowLayoutPanel
@@ -171,8 +182,8 @@ namespace ComBuy
             layout.Controls.Add(navigation, 0, 2);
 
             AddNavigationButton(navigation, "▦", "Genel Bakış", "Alışverişine genel bakış", "Özet ekranı");
-            AddNavigationButton(navigation, "▣", "Ürün ve Marketler", "Kayıtlı ürünleri ve marketleri yönet", "Ürün ve market ekranı");
-            AddNavigationButton(navigation, "◎", "Yakındaki Marketler", "Seçtiğin merkeze yakın marketleri keşfet", "Yakındaki Marketler");
+            AddNavigationButton(navigation, "▣", "Market Kataloğu", "Market seç, ürünleri ve indirimleri keşfet", "Market Kataloğu");
+            AddNavigationButton(navigation, "◎", "Yakındaki Marketler", GetNavigationSubtitle("Yakındaki Marketler"), "Yakındaki Marketler");
             AddNavigationButton(navigation, "↔", "Fiyat Karşılaştırma", "Market fiyatlarını yan yana gör", "Fiyat karşılaştırma ekranı");
             AddNavigationButton(navigation, "☷", "Alışveriş Listem", "Listeni ve sepetini planla", "Alışveriş listesi ekranı");
             AddNavigationButton(navigation, "✦", "Ürün Önerileri", "Birlikte alınan ürünleri keşfet", "Ürün önerileri ekranı");
@@ -250,8 +261,22 @@ namespace ComBuy
             };
             _backButton.FlatAppearance.BorderSize = 0;
             _backButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(218, 246, 240);
-            _backButton.Click += (sender, args) => GoBack();
-            header.Controls.Add(_backButton, 0, 0);
+            _backButton.Click += (sender, args) => MoveInHistory(_navigationHistory, _forwardHistory);
+            var history = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty, ColumnCount = 2, RowCount = 1 };
+            history.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            history.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            _forwardButton = new Button
+            {
+                Text = "İleri →", Dock = DockStyle.Fill, Margin = _backButton.Margin,
+                BackColor = _backButton.BackColor, ForeColor = _navColor, Font = _backButton.Font,
+                FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, UseVisualStyleBackColor = false
+            };
+            _forwardButton.FlatAppearance.BorderSize = 0;
+            _forwardButton.FlatAppearance.MouseOverBackColor = _backButton.FlatAppearance.MouseOverBackColor;
+            _forwardButton.Click += (sender, args) => MoveInHistory(_forwardHistory, _navigationHistory);
+            history.Controls.Add(_backButton, 0, 0);
+            history.Controls.Add(_forwardButton, 1, 0);
+            header.Controls.Add(history, 0, 0);
 
             var titleStack = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
             _pageTitle = new Label
@@ -325,7 +350,7 @@ namespace ComBuy
             };
             statusPanel.Controls.Add(new Label
             {
-                Text = "ComBuy  |  Alışveriş asistanı",
+                Text = "ComBuy v" + typeof(MainForm).Assembly.GetName().Version.ToString(3) + "  |  Alışveriş asistanı",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleRight,
                 ForeColor = _mutedColor,
@@ -413,10 +438,11 @@ namespace ComBuy
 
         private void Navigate(Button button, string title, string subtitle, string placeholder, bool recordHistory = true)
         {
-            if (recordHistory && !string.IsNullOrEmpty(_currentPageKey) &&
-                !string.Equals(_currentPageKey, title, StringComparison.OrdinalIgnoreCase))
+            if (recordHistory && title == _currentPageKey) return;
+            if (recordHistory && !string.IsNullOrEmpty(_currentPageKey))
             {
-                _navigationHistory.Push(_currentPageKey);
+                _navigationHistory.Push(CurrentVisit());
+                _forwardHistory.Clear();
             }
 
             if (_activeNavButton != null)
@@ -441,15 +467,73 @@ namespace ComBuy
                 ShowIntegrationPlaceholder(placeholder);
         }
 
-        private void GoBack()
+        private sealed class Visit
         {
-            if (_navigationHistory.Count == 0)
-                return;
+            public string Page;
+            public object State;
+            public Point Scroll;
+        }
 
-            var previousPage = _navigationHistory.Pop();
-            var button = _navigationButtons[previousPage];
-            var placeholder = previousPage == "Genel Bakış" ? "Özet ekranı" : previousPage + " ekranı";
-            Navigate(button, previousPage, GetNavigationSubtitle(previousPage), placeholder, false);
+        private bool _restoring;
+
+        private Visit CurrentVisit()
+        {
+            var offset = _pageHost.AutoScrollPosition;
+            return new Visit
+            {
+                Page = _currentPageKey,
+                State = (_activeChildForm as IHistoryPage)?.CaptureView(),
+                Scroll = new Point(-offset.X, -offset.Y)
+            };
+        }
+
+        internal void RecordStep(Form page, object before = null)
+        {
+            if (_restoring || page != _activeChildForm || !page.Visible) return;
+            var visit = CurrentVisit();
+            if (before != null) visit.State = before;
+            _navigationHistory.Push(visit);
+            _forwardHistory.Clear();
+            UpdateBackButtonState();
+        }
+
+        internal void Back() => MoveInHistory(_navigationHistory, _forwardHistory);
+
+        private void MoveInHistory(Stack<Visit> source, Stack<Visit> destination)
+        {
+            if (_restoring || source.Count == 0) return;
+            _restoring = true;
+            try
+            {
+                destination.Push(CurrentVisit());
+                var target = source.Pop();
+                if (target.Page != _currentPageKey)
+                    Navigate(_navigationButtons[target.Page], target.Page, GetNavigationSubtitle(target.Page),
+                        target.Page + " ekranı", false);
+                if (target.State != null && _activeChildForm is IHistoryPage page)
+                    page.RestoreView(target.State);
+                _pageHost.AutoScrollPosition = target.Scroll;
+            }
+            finally
+            {
+                _restoring = false;
+                UpdateBackButtonState();
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Alt | Keys.Left) || keyData == Keys.BrowserBack)
+            {
+                Back();
+                return true;
+            }
+            if (keyData == (Keys.Alt | Keys.Right) || keyData == Keys.BrowserForward)
+            {
+                MoveInHistory(_forwardHistory, _navigationHistory);
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void UpdateBackButtonState()
@@ -458,10 +542,11 @@ namespace ComBuy
             if (_backButton != null)
             {
                 _backButton.Enabled = canGoBack;
-                _backButton.Visible = canGoBack;
+                _backButton.Visible = true;
+                _forwardButton.Enabled = _forwardHistory.Count > 0;
             }
             if (_headerLayout != null && _headerLayout.ColumnStyles.Count > 0)
-                _headerLayout.ColumnStyles[0].Width = canGoBack ? 86F : 0F;
+                _headerLayout.ColumnStyles[0].Width = 164F;
         }
 
         private void SetActiveButton(Button button)
@@ -577,13 +662,13 @@ namespace ComBuy
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 2,
+                RowCount = 1,
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty
             };
             actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             actionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            actionLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+
             var heroPicture = new PictureBox
             {
                 Dock = DockStyle.Fill,
@@ -593,26 +678,6 @@ namespace ComBuy
                 Margin = new Padding(0, 0, 0, 6)
             };
             actionLayout.Controls.Add(heroPicture, 0, 0);
-            var actionButton = new RoundedPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = Color.White,
-                CornerRadius = 18,
-                BorderColor = Color.Transparent,
-                Margin = Padding.Empty
-            };
-            actionButton.Controls.Add(new Label
-            {
-                Text = "Ürünleri gör  ›",
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = _navColor,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                BackColor = Color.Transparent
-            });
-            EventHandler openProducts = (sender, args) => Navigate(_navigationButtons["Ürün ve Marketler"], "Ürün ve Marketler", GetNavigationSubtitle("Ürün ve Marketler"), "Ürün ve market ekranı");
-            BindCardAction(actionButton, openProducts);
-            actionLayout.Controls.Add(actionButton, 0, 1);
             actionCard.Controls.Add(actionLayout);
             heroLayout.Controls.Add(actionCard, 1, 0);
             hero.Controls.Add(heroLayout);
@@ -639,7 +704,7 @@ namespace ComBuy
                 Margin = Padding.Empty,
                 Padding = new Padding(0, 2, 0, 2)
             };
-            cards.Controls.Add(CreateFeatureCard("Ürün ve marketler", "Ürün kataloğunu ve alışveriş yaptığın marketleri görüntüle.", "01", "home_card_products.png", "Ürün ve Marketler"));
+            cards.Controls.Add(CreateFeatureCard("Market Kataloğu", "Ürün kataloğunu ve alışveriş yaptığın marketleri görüntüle.", "01", "home_card_products.png", "Market Kataloğu"));
             cards.Controls.Add(CreateFeatureCard("Fiyat karşılaştırma", "Farklı marketlerdeki ürün fiyatlarını tek ekranda incele.", "02", "home_card_compare.png", "Fiyat Karşılaştırma"));
             cards.Controls.Add(CreateFeatureCard("Alışveriş listeleri", "Ürünlerini listene ekle ve sepetini planla.", "03", "home_card_list.png", "Alışveriş Listem"));
             cards.Controls.Add(CreateFeatureCard("Ürün önerileri", "Birlikte alınan ürün önerilerini keşfet.", "04", "home_card_recommendations.png", "Ürün Önerileri"));
@@ -860,7 +925,7 @@ namespace ComBuy
 
         /// <summary>
         /// Takım arkadaşlarının hazırladığı formu soldaki mevcut bir menü seçeneğine bağlar.
-        /// Örnek: mainForm.RegisterPage("Ürün ve Marketler", () => new ProductMarketForm());
+        /// Örnek: mainForm.RegisterPage("Market Kataloğu", () => new ProductMarketForm());
         /// </summary>
         public void RegisterPage(string navigationTitle, Func<Form> formFactory)
         {
@@ -886,12 +951,47 @@ namespace ComBuy
         {
             switch (navigationTitle)
             {
-                case "Ürün ve Marketler": return "Kayıtlı ürünleri ve marketleri yönet";
+                case "Market Kataloğu": return "Market seç, ürünleri ve indirimleri keşfet";
+                case "Yakındaki Marketler": return "Demo bölgesi: Bandırma  •  Mahalle ara veya konumunu kullan";
                 case "Fiyat Karşılaştırma": return "Market fiyatlarını yan yana gör";
                 case "Alışveriş Listem": return "Listeni ve sepetini planla";
                 case "Ürün Önerileri": return "Birlikte alınan ürünleri keşfet";
                 default: return string.Empty;
             }
+        }
+
+        private Catalog.UrunMarketForm cachedCatalog;
+        private NearbyMarketsForm cachedNearby;
+
+        internal Form GetNearbyMarkets()
+        {
+            if (cachedNearby == null || cachedNearby.IsDisposed)
+                cachedNearby = new NearbyMarketsForm();
+            return cachedNearby;
+        }
+
+        private bool RetainPage(Control page) => page == cachedCatalog || page == cachedNearby;
+
+        internal Form GetCatalog()
+        {
+            if (cachedCatalog == null || cachedCatalog.IsDisposed)
+                cachedCatalog = new Catalog.UrunMarketForm();
+            return cachedCatalog;
+        }
+
+        internal void WarmCatalog()
+        {
+            if (IsDisposed || Disposing || cachedCatalog != null) return;
+            try
+            {
+                var page = GetCatalog();
+                page.TopLevel = false;
+                page.FormBorderStyle = FormBorderStyle.None;
+                page.Dock = DockStyle.Fill;
+                _pageHost.Controls.Add(page);
+                cachedCatalog.PrepareCatalog();
+            }
+            catch (Exception ex) { AppSupport.Log(ex); }
         }
 
         private void ClearPageHost()
@@ -902,11 +1002,18 @@ namespace ComBuy
             _pageHost.SuspendLayout();
             if (_activeChildForm != null)
             {
-                _pageHost.Controls.Remove(_activeChildForm);
-                _activeChildForm.Dispose();
+                if (RetainPage(_activeChildForm))
+                    _activeChildForm.Hide();
+                else
+                {
+                    _pageHost.Controls.Remove(_activeChildForm);
+                    _activeChildForm.Dispose();
+                }
                 _activeChildForm = null;
             }
-            _pageHost.Controls.Clear();
+            for (int i = _pageHost.Controls.Count - 1; i >= 0; i--)
+                if (!RetainPage(_pageHost.Controls[i])) _pageHost.Controls.RemoveAt(i);
+            _pageHost.AutoScrollMinSize = Size.Empty;
             _pageHost.ResumeLayout(true);
         }
 
@@ -927,16 +1034,24 @@ namespace ComBuy
             ClearPageHost();
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
+            if (childForm is Catalog.UrunMarketForm)
+                _pageHost.AutoScrollMinSize = new Size(0, 660);
+            else if (childForm is Shopping.ShoppingListForm)
+                _pageHost.AutoScrollMinSize = new Size(860, 690);
             childForm.Dock = DockStyle.Fill;
             childForm.Margin = Padding.Empty;
-            _pageHost.Controls.Add(childForm);
+            if (childForm.Parent != _pageHost) _pageHost.Controls.Add(childForm);
             _activeChildForm = childForm;
             childForm.Show();
+            if (childForm == cachedCatalog) cachedCatalog.ResumeCatalog();
+            AppSupport.TabOrder(childForm);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             ClearPageHost();
+            cachedCatalog?.Dispose();
+            cachedNearby?.Dispose();
             if (_brandLogoPictureBox != null)
                 _brandLogoPictureBox.Image = null;
             foreach (var assetImage in _assetImages.Values)

@@ -10,12 +10,18 @@ using System.Windows.Forms;
 
 namespace ComBuy
 {
-    public partial class Form1 : Form
+    public partial class Form1 : Form, IHistoryPage
     {
+        private readonly Recommendations.ProductRecommendationsControl recommendations =
+            new Recommendations.ProductRecommendationsControl { Dock = DockStyle.Fill };
+
+        object IHistoryPage.CaptureView() => recommendations.CaptureView();
+        void IHistoryPage.RestoreView(object state) => recommendations.RestoreView(state);
+
         public Form1()
         {
             InitializeComponent();
-            Controls.Add(new Recommendations.ProductRecommendationsControl { Dock = DockStyle.Fill });
+            Controls.Add(recommendations);
         }
     }
 

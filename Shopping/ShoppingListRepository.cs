@@ -202,7 +202,7 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.ShoppingLists WHERE ListID = @ListID)
         {
             const string sql = @"
 SELECT i.ListItemID, i.ListID, i.ProductID, p.ProductName, p.Brand,
-       p.Unit, p.PackageSize, i.Quantity, i.IsPurchased
+       p.Unit, p.PackageSize, i.Quantity, i.IsPurchased, p.Barcode
 FROM dbo.ShoppingListItems AS i
 INNER JOIN dbo.Products AS p ON p.ProductID = i.ProductID
 WHERE i.ListID = @ListID
@@ -228,7 +228,8 @@ ORDER BY i.IsPurchased, p.ProductName, i.ListItemID;";
                             Unit = reader.GetString(5),
                             PackageSize = reader.GetDecimal(6),
                             Quantity = reader.GetInt32(7),
-                            IsPurchased = reader.GetBoolean(8)
+                            IsPurchased = reader.GetBoolean(8),
+                            Barcode = reader.IsDBNull(9) ? null : reader.GetString(9)
                         });
                     }
                 }

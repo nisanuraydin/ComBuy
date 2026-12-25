@@ -27,7 +27,7 @@ WITH Ranked AS (
 )
 SELECT r.ProductID,m.MarketName,r.Price,r.PriceDate,r.IsDiscounted,r.Source
 FROM Ranked r JOIN dbo.Markets m ON m.MarketID=r.MarketID
-WHERE r.rn=1 ORDER BY r.ProductID,r.Price,m.MarketName,m.MarketID;";
+WHERE r.rn=1 AND " + ComBuy.Catalog.CatalogRepository.ActiveMarket + @" ORDER BY r.ProductID,r.Price,m.MarketName,m.MarketID;";
             var result = new Dictionary<int, List<MarketOffer>>();
             using (var db = new SqlConnection(DatabaseConfig.GetConnectionString()))
             using (var cmd = new SqlCommand(sql, db))

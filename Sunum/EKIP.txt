@@ -1,0 +1,8 @@
+﻿ComBuy | Ekip sürümü
+1. Windows’ta ZIP'e sağ tıklayın ve Tümünü Ayıkla'yı seçin.
+2. ComBuy klasöründe ComBuy-Baslat.exe dosyasını açın. Her seferinde bu dosyayı kullanın.
+3. İlk açılışta örnek veriler hazırlanır. Sonraki açılışlarda oluşturduğunuz listeler korunur.
+
+Windows, .NET Framework 4.8, SQL Server Express LocalDB (MSSQLLocalDB) ve Microsoft Edge WebView2 Runtime gerekir. Visual Studio gerekmez.
+LocalDB eksikse Visual Studio Installer > Değiştir > Tek tek bileşenler bölümünde LocalDB aratın veya Microsoft SQL Server Express yükleyicisinden LocalDB'yi kurun.
+Canlı harita için internet gerekir. Fiyatlar örnek veridir. Her kullanıcı kendi ComBuyEkip_20261225 veritabanıyla çalışır. Mevcut ComBuyDB kullanılmaz.

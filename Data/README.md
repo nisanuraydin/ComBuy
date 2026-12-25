@@ -5,18 +5,23 @@
 Visual Studio SQL Server Object Explorer üzerinden `(localdb)\MSSQLLocalDB` sunucusuna bağlanın. Dosyaları ayrı ayrı çalıştırın.
 
 1. Yalnızca ComBuyDB yoksa [şema](../Database/ComBuyDB_Schema.sql) dosyasını çalıştırın.
-2. Dört örnek ürün, iki market ve yedi örnek fiyat için [demo verilerini](../Database/ComBuy_SampleData.sql) yükleyin. Önceden yüklüyse geçin.
-3. [Ürün kataloğunu](../Database/ComBuy_Products.sql) çalıştırın. Bu adım mevcut barkodları atlar ve eksik kategorileri ekler. Temiz kurulumda toplam 206 ürün ve 10 kategori oluşur. Script fiyat eklemez.
-4. [Marketleri](../Database/ComBuy_Markets.sql) çalıştırın. Bandırma için beş demo market eklenir. Mevcut ad ve şehir eşleşmeleri korunur. Örnek verilerle toplam yedi market olur.
-5. [Demo fiyatlarını](../Database/ComBuy_Prices.sql) çalıştırın. Tutarlar ve indirimler örnektir. Open Food Facts yalnızca ürün bilgilerini sağlar. 18 Eylül – 18 Aralık 2026 arasında 202 ürün için 705 ürün ve market eşleşmesinde 14 haftalık toplam 9.870 fiyat oluşturulur. Aynı ürün, market ve zamandaki kayıtlar korunur. Son haftada 40 üründe birer indirim vardır.
-6. ComBuyDB'yi şemanın eski bir sürümüyle kurduysanız [Alışveriş listesi güncellemesini](../Database/ComBuy_ShoppingList_Completed.sql) çalıştırın. `ShoppingLists` tablosuna `IsCompleted` kolonunu ekler, kolon varsa bir şey yapmaz. Şemayı yeni kurduysanız gerekmez. Bu dosya çalıştırılmazsa Alışveriş Listem ekranı "Veritabanı güncel değil" uyarısı verir.
-7. ComBuy.slnx çözümünü derleyin. Ürün ve Marketler ekranında “Altınbaşak” araması yapın.
+2. [Ürün kataloğunu](../Database/ComBuy_Products.sql) çalıştırın. Mevcut barkodlar korunur. Yeni kurulumda 203 ürün ve 10 kategori oluşur.
+3. [Marketleri](../Database/ComBuy_Markets.sql) çalıştırın. Bandırma için beş market eklenir.
+4. [Demo fiyatlarını](../Database/ComBuy_Prices.sql) yalnızca başlangıç fiyatlarını yüklemek istiyorsanız çalıştırın. Mevcut fiyatları korumak için güncelleme sırasında bu adımı atlayın. Fiyatlar sentetiktir. Open Food Facts yalnızca ürün bilgilerini sağlar.
+5. ComBuyDB'yi şemanın eski bir sürümüyle kurduysanız [Alışveriş listesi güncellemesini](../Database/ComBuy_ShoppingList_Completed.sql) çalıştırın. `ShoppingLists` tablosuna `IsCompleted` kolonunu ekler, kolon varsa bir şey yapmaz. Şemayı yeni kurduysanız gerekmez. Bu dosya çalıştırılmazsa Alışveriş Listem ekranı "Veritabanı güncel değil" uyarısı verir.
+6. ComBuy.slnx çözümünü derleyin. Ürün ve Marketler ekranında “Altınbaşak” araması yapın.
 
 Git pull SQL betiklerini çalıştırmaz. Ürün kataloğu mevcut ComBuyDB üzerinde de tekrar çalıştırılabilir. Aynı barkodla kayıtlı bir üründe yerel SQL kaydınız korunur.
 
+## Eski kurulumlar
+
+İlk dört barkodsuz örnek ürün ve Bandırma’daki Örnek Market A/B aktif katalog kapsamı dışında kalır. Önceki fiyatlar ve kaydedilmiş alışveriş listeleri veritabanında korunur. Eski SQLQuery1.sql ve ComBuy_SampleData.sql dosyaları veri eklemez.
+
+Yerel ComBuyDB yedeğini almak için Ürün ve Marketler → Yönetim → Yedek al seçeneğini kullanın. Yedekler yerel uygulama verileri altındaki ComBuy/Backups klasörüne yazılır ve SQL Server ile doğrulanır.
+
 ## Çevrimdışı kullanım
 
-Derleme sırasında Data/products.json ve Assets/Products altındaki fotoğraflar uygulamanın yanına kopyalanır. 203 barkoddan 50099528 için miktar ve görsel yoktur. Bu ürün API listesinde kalır ve SQL aktarımı dışında tutulur. JSON ve SQL toplamları bu yüzden farklıdır.
+Derleme sırasında Data/products.json ve Assets/Products altındaki fotoğraflar uygulamanın yanına kopyalanır. 203 barkoddan 50099528 için miktar ve görsel yoktur. SQL kataloğunda bu ürün için örnek 50 gramlık paket kullanılır.
 
 Sonradan aktarılan kişisel ürünler %LOCALAPPDATA%\ComBuy altında kalır. Aynı barkodda yerel JSON ve fotoğraf önceliklidir. Yeni kişisel kayıtlar Git ile paylaşılmaz.
 

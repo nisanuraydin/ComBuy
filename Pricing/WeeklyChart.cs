@@ -38,7 +38,7 @@ CROSS APPLY (
     WHERE ProductID=@id AND MarketID=m.MarketID
       AND PriceDate<DATEADD(day,d.n+1,@start) AND PriceDate<=SYSDATETIME()
     ORDER BY PriceDate DESC,PriceID DESC
-) x ORDER BY MAX(CASE WHEN d.n=6 THEN x.Price END) OVER (PARTITION BY m.MarketID),m.MarketName,m.MarketID,d.n;";
+) x WHERE " + CatalogRepository.ActiveMarket + @" ORDER BY MAX(CASE WHEN d.n=6 THEN x.Price END) OVER (PARTITION BY m.MarketID),m.MarketName,m.MarketID,d.n;";
             var lines = new Dictionary<int,MarketLine>();
             var ordered = new List<MarketLine>();
             double low=double.MaxValue, high=0;
@@ -68,8 +68,9 @@ CROSS APPLY (
                     }
                 }
             }
-            catch(SqlException)
+            catch(SqlException ex)
             {
+                AppSupport.Log(ex);
                 
                 return new Label { Dock=DockStyle.Fill, Text="Fiyat geçmişi yüklenemedi.",TextAlign=ContentAlignment.MiddleCenter };
             }

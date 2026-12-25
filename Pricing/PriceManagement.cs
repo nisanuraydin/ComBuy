@@ -113,7 +113,7 @@ namespace ComBuy.Catalog
                 priceProduct.SelectedIndex=products.FindIndex(x=>x.ProductID==productId);
                 priceMarket.SelectedIndex=markets.FindIndex(x=>x.MarketID==marketId);
             }
-            catch(System.Data.SqlClient.SqlException ex) { SetStatus(ex.Message,true); return; }
+            catch(System.Data.SqlClient.SqlException ex) { SetStatus(AppSupport.Error(ex),true); return; }
             finally { loadingPrices=false; }
             LoadPriceHistory();
         }
@@ -160,7 +160,7 @@ namespace ComBuy.Catalog
                 priceHistory.CurrentCell=null;
                 if(priceHistory.Rows.Count==0) priceHint.Text="Bu markette henüz fiyat yok. İlk fiyatı ekleyebilirsiniz.";
             }
-            catch(System.Data.SqlClient.SqlException ex) { savePrice.Enabled=false; SetStatus(ex.Message,true); }
+            catch(System.Data.SqlClient.SqlException ex) { savePrice.Enabled=false; SetStatus(AppSupport.Error(ex),true); }
         }
 
         private void BeginCorrection()
@@ -180,7 +180,8 @@ namespace ComBuy.Catalog
         private void SavePriceRecord()
         {
             if(!(priceProduct.SelectedItem is ProductModel p) || !(priceMarket.SelectedItem is MarketModel m)) return;
-            if(priceTime.Value>DateTime.Now) { SetStatus("Gelecek tarihli fiyat girilemez.",true); return; }
+            _errorProvider.SetError(priceTime, "");
+            if(priceTime.Value>DateTime.Now) { _errorProvider.SetError(priceTime, "Gelecek tarihli fiyat girilemez."); SetStatus("Gelecek tarihli fiyat girilemez.",true); return; }
             var record=new MarketPriceModel { PriceID=editingPriceId,ProductID=p.ProductID,MarketID=m.MarketID,
                 Price=priceAmount.Value,PriceDate=priceTime.Value,IsDiscounted=discounted.Checked };
             bool correction=editingPriceId>0;
@@ -194,7 +195,7 @@ namespace ComBuy.Catalog
             }
             catch(Exception ex) when(ex is ArgumentException || ex is System.Data.SqlClient.SqlException)
             {
-                SetStatus(ex.Message,true);
+                SetStatus(ex is ArgumentException ? ex.Message : AppSupport.Error(ex),true);
                 return;
             }
             LoadPriceHistory();

@@ -7,6 +7,17 @@ namespace ComBuy.Catalog
 {
     public sealed class CatalogRepository
     {
+        // Match the exact seed identities, including the two brands used by the old price script.
+        internal const string ActiveProduct = @"NOT (p.Barcode IS NULL AND (
+            (ISNULL(p.Brand,N'') IN (N'Demo Marka',N'Bereket Ovası') AND p.Unit=N'kg' AND
+                ((p.ProductName=N'Pirinç 1 kg' AND p.PackageSize=1) OR
+                 (p.ProductName=N'Pirinç 2 kg' AND p.PackageSize=2))) OR
+            (ISNULL(p.Brand,N'') IN (N'Demo Marka',N'Gün Çiftliği') AND
+                ((p.ProductName=N'Süt 1 L' AND p.Unit=N'L' AND p.PackageSize=1) OR
+                 (p.ProductName=N'Yumurta 10 adet' AND p.Unit=N'adet' AND p.PackageSize=10)))))";
+        internal const string ActiveMarket = @"NOT (ISNULL(m.City,N'')=N'Bandırma'
+            AND m.MarketName IN (N'Örnek Market A',N'Örnek Market B'))";
+
         private static readonly HashSet<string> AllowedUnits =
             new HashSet<string>(StringComparer.Ordinal) { "kg", "L", "adet" };
 
@@ -176,7 +187,8 @@ WHERE CategoryID = @CategoryID;";
         {
             const string sql = @"
 SELECT MarketID, MarketName, City
-FROM dbo.Markets
+FROM dbo.Markets m
+WHERE " + ActiveMarket + @"
 ORDER BY MarketName, MarketID;";
 
             var markets = new List<MarketModel>();
@@ -303,7 +315,7 @@ SELECT
     p.PackageSize
 FROM dbo.Products AS p
 INNER JOIN dbo.Categories AS c ON c.CategoryID = p.CategoryID
-WHERE (@Search IS NULL
+WHERE " + ActiveProduct + @" AND (@Search IS NULL
        OR p.ProductName LIKE @SearchPattern
        OR ISNULL(p.Barcode, N'') LIKE @SearchPattern
        OR ISNULL(p.Brand, N'') LIKE @SearchPattern)
@@ -484,7 +496,7 @@ SELECT
     r.Source
 FROM RankedPrices AS r
 INNER JOIN dbo.Markets AS m ON m.MarketID = r.MarketID
-WHERE r.RowNum = 1
+WHERE r.RowNum = 1 AND " + ActiveMarket + @"
 ORDER BY r.ProductID, r.Price ASC, m.MarketName ASC, r.MarketID ASC;";
 
             var map = new Dictionary<int, List<CatalogMarketOffer>>();

@@ -14,12 +14,15 @@ body,#map{height:100vh;margin:0;background:#edf3fa;color:#052e65;font:14px Segoe
 <script>
 const host=document.getElementById('map');
 host.textContent='Harita yüklenemedi. İnternet bağlantını kontrol et.';
+if(!window.L) window.chrome?.webview?.postMessage('offline');
 if(window.L){
  host.textContent='';
  const map=L.map(host), group=L.layerGroup().addTo(map);
+ let tileTimer;
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
    maxZoom:19, attribution:'© <a target="_blank" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Photon API'
- }).on('tileerror',()=>document.getElementById('warning').hidden=false).addTo(map);
+ }).once('tileload',()=>requestAnimationFrame(()=>window.chrome.webview.postMessage('tiles')))
+ .on('tileerror',()=>{document.getElementById('warning').hidden=false; clearTimeout(tileTimer); tileTimer=setTimeout(()=>{if(!host.querySelector('.leaflet-tile-loaded')) window.chrome?.webview?.postMessage('offline');},1200);}).addTo(map);
  new ResizeObserver(()=>map.invalidateSize()).observe(host);
  window.chrome.webview.addEventListener('message',({data})=>{
    group.clearLayers();

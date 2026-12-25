@@ -10,14 +10,16 @@ namespace ComBuy.Recommendations
 {
     internal sealed class CatalogProduct
     {
-        public CatalogProduct(int id, string name, string category)
+        public CatalogProduct(int id, string name, string category, string barcode = null)
         {
             Id = id;
+            Barcode = barcode;
             Name = name;
             Category = category;
         }
 
         public int Id { get; }
+        public string Barcode { get; }
         public string Name { get; }
         public string Category { get; }
         public string DisplayName => $"{Name} ({Category})";
